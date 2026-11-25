@@ -60,8 +60,17 @@
   </div>
 
   <h2>Maths</h2>
-  <p class="lead" style="margin-bottom:12px">Not for the assessment. One topic at a time, to understand how the maths works.</p>
+  <p class="lead" style="margin-bottom:12px">One topic at a time, to understand how the maths works. Plus a test check for the Year 8 test on 8 December.</p>
   <div class="subjects">
+    <a class="subject maths" href="maths/test-check.html">
+      <div class="tile" style="background:#2f6b45">Ma</div>
+      <span class="status" style="color:#2f6b45">Test · 8 December</span>
+      <h2>Test check</h2>
+      <ul class="topic-list">
+        <li>Numbers and sequences</li><li>Angles and bisectors</li><li>Fractions, decimals and percentages</li><li>Probability</li><li>Expressions, equations and formulae</li>
+      </ul>
+      <div class="bar"><i id="tc-bar" style="width:0;background:#2f6b45"></i></div>
+    </a>
     <a class="subject maths" href="maths/area-volume.html">
       <div class="tile" style="background:#7c3aed">Ma</div>
       <span class="status" style="color:#7c3aed">Maths</span>
@@ -96,6 +105,7 @@
     document.getElementById('mag-bar').style.width=Math.min(100,Engine.Store.total('magnetism')/12*100)+'%';
     document.getElementById('maths-bar').style.width=Math.min(100,Engine.Store.total('area-volume')/39*100)+'%';
     document.getElementById('fd-bar').style.width=Math.min(100,Engine.Store.total('fractions-decimals')/27*100)+'%';
+    try{ const tc=JSON.parse(localStorage.getItem('lh-maths-testcheck-v1'))||{}; document.getElementById('tc-bar').style.width=Math.min(100,Object.values(tc.rate||{}).filter(r=>r==='sure').length/19*100)+'%'; }catch(e){}
     document.getElementById('xp').innerHTML=`<b>★</b> ${Engine.Store.total()} stars`;
   })();
 </script>

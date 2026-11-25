@@ -1,0 +1,110 @@
+/* ===== Maths test check page. Own colour theme: sage green. ===== */
+body.maths.tc{--t-bg:#dfeadb;--t-side:#d1e0cb;--t-dot:rgba(40,90,50,.12);--t-hair:#b9cfb1;--accent:#2f6b45;--accent-soft:#e3efe2;
+  --r-sure:#3a7a57;--r-unsure:#c08a1e;--r-notyet:#b4462f}
+.tc main{max-width:1180px}
+.tc-head{border-bottom:1px solid rgba(38,35,31,.75);padding-bottom:12px;margin-bottom:18px}
+.tc-head .code{font-size:.7rem;letter-spacing:.16em;font-weight:600;color:var(--accent);text-transform:uppercase;margin-bottom:4px}
+.tc-head h1{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:2.05rem;line-height:1.12;margin:0}
+.tc-head p{font-family:"Fraunces",Georgia,serif;font-size:1.05rem;color:var(--ink2);margin:6px 0 0;max-width:760px}
+.tc h2{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:1.25rem;margin:0 0 6px}
+.tc .card{background:#fffdf8}
+
+/* overview */
+.tc-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:20px;align-items:start}
+.tc-plan{display:flex;flex-direction:column;gap:16px;position:sticky;top:70px}
+.tc-rate .grp{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#7d8a77;margin:16px 0 4px}
+.trow{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid #efe9dc}
+.trow:last-child{border-bottom:0}
+.tname{flex:1;min-width:0;text-decoration:none;color:var(--ink);font-weight:500;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tname:hover{color:var(--accent)}
+.tcode{font:600 .7rem "Inter","Segoe UI",sans-serif;color:#8f9a89;width:22px;flex:0 0 22px}
+.best{font-size:.75rem;color:var(--muted);font-weight:400}
+.rseg{display:inline-flex;border:1px solid #ddd3bf;border-radius:3px;overflow:hidden;flex:0 0 auto}
+.rseg button{border:0;background:#fffdf8;padding:5px 10px;font:500 .78rem "Inter","Segoe UI",sans-serif;color:var(--ink2);cursor:pointer}
+.rseg button+button{border-left:1px solid #ddd3bf}
+.rseg button:hover{background:#f5f0e4}
+.rseg button.on.sure{background:#e4f0e5;color:var(--r-sure);font-weight:600}
+.rseg button.on.unsure{background:#fbf0d8;color:#8a6110;font-weight:600}
+.rseg button.on.notyet{background:#f8e4de;color:var(--r-notyet);font-weight:600}
+.rd{display:inline-block;width:8px;height:8px;border-radius:50%;flex:0 0 8px;border:1.5px solid #b9b09c;background:transparent;font-style:normal}
+.rd.sure{background:var(--r-sure);border-color:var(--r-sure)}
+.rd.unsure{background:var(--r-unsure);border-color:var(--r-unsure)}
+.rd.notyet{background:var(--r-notyet);border-color:var(--r-notyet)}
+.maths.tc .side a .rd{margin-left:auto}
+.pl{display:flex;align-items:center;gap:10px;padding:9px 10px;margin:6px 0;border:1px solid #e4dccb;border-left:3px solid var(--accent);border-radius:2px;text-decoration:none;color:var(--ink);font-weight:500;background:#fff}
+.pl:hover{background:var(--accent-soft)}
+.pl span:nth-child(2){flex:1}
+.tc-links a{color:var(--accent)}
+
+/* topic page */
+.tc-topic{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(240px,1fr);gap:20px;align-items:start}
+.tc-facts{position:sticky;top:70px}
+.tc-facts ul{margin:6px 0 0;padding-left:18px;font-family:"Fraunces",Georgia,serif;font-size:1.02rem;line-height:1.55}
+.tc-facts li{margin-bottom:6px}
+.tc-facts .rseg{margin-top:6px}
+
+/* question */
+.tc .qtop{display:flex;align-items:center;gap:12px;font-size:.8rem;color:var(--muted);margin-bottom:14px;flex-wrap:wrap}
+.tc .qtop .prog{flex:1;min-width:80px;height:4px;background:#ece4d3;border-radius:2px;overflow:hidden}
+.tc .qtop .prog i{display:block;height:100%;background:var(--accent)}
+.qtopic{font-weight:600;color:var(--accent)}
+.tcq.hasfig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
+.qfigbox{background:#fffdf8;border:1px solid #e4dccb;border-radius:2px;padding:8px;text-align:center}
+.qfigbox.small{max-width:240px;margin:8px 0}
+.qfigbox svg{width:100%;height:auto;max-height:300px}
+.tc .qtext{font-family:"Fraunces",Georgia,serif;font-size:1.25rem;line-height:1.6;margin-bottom:14px}
+.tc .qtext sup,.tc .work sup,.tc .fb sup,.tc-facts sup{font-size:.68em;line-height:0}
+.tc .ansrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tc .ansrow .num{font:inherit;font-size:1.15rem;border:1px solid #d8cdb6;border-radius:3px;padding:8px 12px;width:220px;background:#fff}
+.tc .ansrow .num:focus{outline:2px solid var(--accent);outline-offset:1px}
+.tc .ansrow .num.ok{border-color:var(--good);background:#eef6ea}
+.tc .ansrow .num.no{border-color:var(--bad);background:#f9ece8}
+.tc .ansrow+.hint{margin-top:6px}
+.opts{display:flex;flex-direction:column;gap:8px;max-width:560px}
+.opt{text-align:left;border:1px solid #d8cdb6;background:#fff;border-radius:3px;padding:10px 14px;font:1.05rem "Fraunces",Georgia,serif;cursor:pointer;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good);background:#eef6ea;box-shadow:inset 3px 0 0 var(--good)}
+.opt.wrong{border-color:var(--bad);background:#f9ece8;text-decoration:line-through}
+.tc .fb{font-size:.98rem;line-height:1.55}
+.tc .fb .ans{font-family:"Fraunces",Georgia,serif;font-size:1.1rem}
+.tc .work{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.15);font-family:"Fraunces",Georgia,serif;font-size:1.02rem}
+.tc .work>div{margin:3px 0}
+.tc .qnav{display:flex;justify-content:flex-end;margin-top:14px}
+.tc .btn.ck,.tc .btn.accent{background:var(--accent)}
+.fb.warn{background:#fff4e0;border:1px solid #f3d29c}
+
+/* sample space grid */
+table.ss{border-collapse:collapse;margin:6px 0;font-family:"Inter","Segoe UI",sans-serif;font-size:.9rem}
+table.ss th,table.ss td{border:1px solid #cfc4ad;padding:3px 9px;text-align:center;min-width:26px}
+table.ss th{background:#f3eee2;font-weight:600}
+table.ss td.hit{background:#cfe6d2;font-weight:700;color:#1f5a35}
+
+/* diagrams */
+svg.circ .c-base{fill:none;stroke:#26231f;stroke-width:1.6}
+svg.circ .c-dot{fill:#26231f}
+svg.circ .c-hi{stroke:#c2410c;stroke-width:4;fill:none;stroke-linecap:round}
+svg.circ .c-hdot{fill:#c2410c}
+svg.circ .c-fill{fill:#f6c9a8;stroke:#c2410c;stroke-width:2.5}
+svg.circ .c-o{font:italic 600 15px "Fraunces",Georgia,serif;fill:#26231f}
+svg.tree .t-br{stroke:#26231f;stroke-width:1.6}
+svg.tree .t-p{font:600 17px "Inter","Segoe UI",sans-serif;fill:#2f6b45;text-anchor:middle}
+svg.tree .t-e{font:500 17px "Fraunces",Georgia,serif;fill:#26231f}
+
+/* results */
+.res .big{font-family:"Fraunces",Georgia,serif;font-size:2.6rem;line-height:1.1}
+.res p{font-family:"Fraunces",Georgia,serif;font-size:1.05rem}
+.res .row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 16px}
+.rev{border-top:1px solid #e4dccb}
+.ri{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #efe9dc}
+.ri .mk{font-weight:700;width:18px;flex:0 0 18px}
+.ri.ok .mk{color:var(--good)}.ri.no .mk{color:var(--bad)}
+.rq{font-family:"Fraunces",Georgia,serif}
+.rq .qfig{display:none}
+.ra{font-size:.9rem;color:var(--ink2);margin-top:3px}
+.ra b{font-family:"Fraunces",Georgia,serif;font-size:1rem}
+.misslist{max-width:520px}
+
+@media (max-width:900px){ .tc-grid,.tc-topic,.tcq.hasfig{grid-template-columns:1fr} .tc-plan,.tc-facts{position:static} .trow{flex-wrap:wrap} }
+.tc .fr i i{border:0;padding:0;font-style:italic;display:inline}
+.tc .fr sup{line-height:1}
