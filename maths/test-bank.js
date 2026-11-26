@@ -283,16 +283,16 @@ window.TC=window.TC||{};
   const rng=n=>Array.from({length:n},(_,i)=>i+1);
   const spinners=()=>{ const a=R.int(3,5), b=R.int(3,6); return [rng(a),rng(b)]; };
   const samples=[
-    ()=>{ const [A,B]=spinners(); return num(`Spinner A has the numbers ${A.join(', ')}. Spinner B has the numbers ${B.join(', ')}. Both are spun.<br>How many different outcomes are there in the sample space?`,A.length*B.length,1,{
+    ()=>{ const [A,B]=spinners(); return num(`Two fair spinners have equal-sized sections. Spinner A has the numbers ${A.join(', ')}. Spinner B has the numbers ${B.join(', ')}. Both are spun.<br>How many different outcomes are there in the sample space?`,A.length*B.length,1,{
       work:[`${A.length} outcomes × ${B.length} outcomes = ${A.length*B.length}`,ssTable(A,B,'pair',()=>false)]}); },
     ()=>{ const [A,B]=spinners(); const sums=[]; A.forEach(a=>B.forEach(b=>sums.push(a+b))); const s=R.pick(sums), k=sums.filter(x=>x===s).length, n=sums.length;
-      return num(`Spinner A has the numbers ${A.join(', ')}. Spinner B has the numbers ${B.join(', ')}. Both are spun and the scores are <b>added</b>.<br>What is the probability that the total is ${s}?`,k,n,{show:FS(k,n),
+      return num(`Two fair spinners have equal-sized sections. Spinner A has the numbers ${A.join(', ')}. Spinner B has the numbers ${B.join(', ')}. Both are spun and the scores are <b>added</b>.<br>What is the probability that the total is ${s}?`,k,n,{show:FS(k,n),
         work:[ssTable(A,B,'+',v=>v===s),`${k} of the ${n} totals are ${s}: P = ${F(k,n)}${gcd(k,n)>1?' = '+FS(k,n):''}`]}); },
     ()=>{ const [A,B]=spinners(); const sums=[]; A.forEach(a=>B.forEach(b=>sums.push(a+b))); const s=R.int(4,A.length+B.length-1), k=sums.filter(x=>x>s).length, n=sums.length;
-      return num(`Spinner A has the numbers ${A.join(', ')}. Spinner B has the numbers ${B.join(', ')}. Both are spun and the scores are <b>added</b>.<br>What is the probability that the total is <b>more than</b> ${s}?`,k,n,{show:FS(k,n),
+      return num(`Two fair spinners have equal-sized sections. Spinner A has the numbers ${A.join(', ')}. Spinner B has the numbers ${B.join(', ')}. Both are spun and the scores are <b>added</b>.<br>What is the probability that the total is <b>more than</b> ${s}?`,k,n,{show:FS(k,n),
         work:[ssTable(A,B,'+',v=>v>s),`${k} of the ${n} totals are more than ${s}: P = ${F(k,n)}${gcd(k,n)>1?' = '+FS(k,n):''}`]}); },
     ()=>{ const A=rng(R.int(3,4)), B=rng(R.int(3,5)); const pr=[]; A.forEach(a=>B.forEach(b=>pr.push(a*b))); const k=pr.filter(x=>x%2===0).length, n=pr.length;
-      return num(`Spinner A has the numbers ${A.join(', ')}. Spinner B has the numbers ${B.join(', ')}. Both are spun and the scores are <b>multiplied</b>.<br>What is the probability that the answer is an even number?`,k,n,{show:FS(k,n),
+      return num(`Two fair spinners have equal-sized sections. Spinner A has the numbers ${A.join(', ')}. Spinner B has the numbers ${B.join(', ')}. Both are spun and the scores are <b>multiplied</b>.<br>What is the probability that the answer is an even number?`,k,n,{show:FS(k,n),
         work:[ssTable(A,B,'×',v=>v%2===0),`${k} of the ${n} answers are even: P = ${F(k,n)}${gcd(k,n)>1?' = '+FS(k,n):''}`]}); },
     ()=>{ const c=R.pick([2,3,4]); const k=6-c; return num(`A fair coin is flipped and a fair six-sided dice is rolled.<br>What is the probability of getting a head <b>and</b> a number greater than ${c}?`,k,12,{show:FS(k,12),
       work:['Sample space: H1 H2 H3 H4 H5 H6 T1 T2 T3 T4 T5 T6 (12 outcomes)',`Head and more than ${c}: ${rng(6).filter(x=>x>c).map(x=>'H'+x).join(', ')} (${k} outcomes)`,`P = ${F(k,12)}${gcd(k,12)>1?' = '+FS(k,12):''}`]}); }

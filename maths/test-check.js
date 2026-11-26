@@ -14,9 +14,15 @@
   const strip=h=>h.replace(/<sup>(.*?)<\/sup>/g,'^$1').replace(/<span class="fr"><i>(.*?)<\/i><i>(.*?)<\/i><\/span>/g,'$1/$2').replace(/<br>/g,' ').replace(/<[^>]+>/g,'');
 
   /* ---------- reading answers ---------- */
-  function parseNum(raw){
+  /* a unit or symbol may follow the number only when the answer itself has it (so 0.5% is not read as 0.5) */
+  function parseNum(raw,show=''){
     let s=String(raw).replace(/[−–]/g,'-').replace(/,/g,'').replace(/\s+/g,' ').trim();
-    s=s.replace(/^[a-z]\s*=\s*/i,'').replace(/^£\s*/,'').replace(/\s*(°|%|cm|degrees?|minutes?|mins?|packs?|times?)\s*$/i,'').trim();
+    s=s.replace(/^[a-z]\s*=\s*/i,'');
+    if(show.includes('£')) s=s.replace(/^£\s*/,'');
+    if(show.includes('%')) s=s.replace(/\s*%$/,'');
+    if(show.includes('°')) s=s.replace(/\s*(°|degrees?)$/i,'');
+    if(/cm/.test(show)) s=s.replace(/\s*cm$/i,'');
+    s=s.trim();
     let m=s.match(/^(-?)(\d+) (\d+) ?\/ ?(\d+)$/);
     if(m&&+m[4]){ const w=+m[2], n=+m[3], d=+m[4]; return {n:(m[1]?-1:1)*(w*d+n),d,form:'mixed',low:U.gcd(n,d)===1&&n<d}; }
     m=s.match(/^(-?\d+) ?\/ ?(-?\d+)$/); if(m&&+m[2]){ return {n:+m[1],d:+m[2],form:'frac',low:U.gcd(+m[1],+m[2])===1}; }
@@ -25,7 +31,8 @@
     return null; }
   const supMap={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'};
   function parsePoly(raw,v){
-    let s=String(raw).toLowerCase().replace(/[−–]/g,'-').replace(/\s+/g,'').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,x=>'^'+[...x].map(c=>supMap[c]).join('')).replace(/[*×]/g,'');
+    let s=String(raw).toLowerCase().replace(/[−–]/g,'-').replace(/\s+/g,'').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,x=>'^'+[...x].map(c=>supMap[c]).join(''));
+    if(/[*×]/.test(s)) return {times:true};
     if(!s) return null; if(!/^[+-]/.test(s)) s='+'+s;
     const re=/([+-])(\d+)?([a-z])?(?:\^(\d+))?/y; let pos=0; const terms=[];
     while(pos<s.length){ re.lastIndex=pos; const m=re.exec(s); if(!m||m[0].length<2) return null; if(!m[2]&&!m[3]) return null; if(m[4]&&!m[3]) return null;
@@ -37,7 +44,8 @@
   /* returns {ok, msg} or {retry: message} when the answer could not be read */
   function mark(q,val){
     if(q.kind==='num'){
-      const a=parseNum(val); if(!a) return {retry:'Type a number, for example <b>12</b>, <b>−4</b>, <b>0.35</b>, <b>3/4</b> or <b>2 1/3</b>.'};
+      const a=parseNum(val,q.show||''); if(!a&&/%\s*$/.test(val)&&parseNum(String(val).replace(/%\s*$/,''),q.show||'')) return {ok:false,msg:'Not quite. The answer is not a percentage, and a % sign changes the value (0.5% = 0.005).'};
+      if(!a) return {retry:'Type a number, for example <b>12</b>, <b>−4</b>, <b>0.35</b>, <b>3/4</b> or <b>2 1/3</b>.'};
       if(a.form==='dec'&&q.noDec) return {retry:'Give this answer as a fraction, for example <b>3/4</b>.'};
       const [N,D]=q.ans, eq=a.n*D===N*a.d;
       if(eq&&q.decOnly&&(a.form==='frac'||a.form==='mixed')) return {retry:'The question asks for a decimal, for example <b>0.75</b>.'};
@@ -46,6 +54,7 @@
       return {ok:true}; }
     if(q.kind==='poly'){
       const p=parsePoly(val,q.v); if(!p) return {retry:`Type an expression using <b>${q.v}</b>, for example <b>${q.mono?'6'+q.v+'^5':'3'+q.v+' + 4'}</b>. Use ^ for a power: <b>${q.v}^2</b>.`};
+      if(p.times) return {retry:`Write the answer without × signs, for example <b>12${q.v}</b> rather than 12 × ${q.v}.`};
       if(p.wrongVar) return {retry:`Use the letter <b>${q.v}</b> from the question.`};
       if(q.noBr&&/[()]/.test(val)) return {retry:'Expanding means writing it without brackets.'};
       if(!sameP(p.map,q.ans)) return {ok:false,msg:'Not quite.'};
@@ -55,7 +64,7 @@
       const s=String(val).replace(/\s+/g,''), m=s.match(/^([^()]*)\((.+)\)$/);
       if(!m) return {retry:`Write it with one bracket, for example <b>${q.outer[1]?'2'+q.v:'4'}(${q.v} + 3)</b>.`};
       const o=m[1]===''?{map:{0:1},terms:[[0,1]]}:parsePoly(m[1],q.v), inn=parsePoly(m[2],q.v);
-      if(!o||!inn||o.wrongVar||inn.wrongVar||o.terms.length!==1) return {retry:`Write it like <b>3(2${q.v} + 5)</b>: a term, then one bracket.`};
+      if(!o||!inn||o.wrongVar||inn.wrongVar||o.times||inn.times||o.terms.length!==1) return {retry:`Write it like <b>3(2${q.v} + 5)</b>: a term, then one bracket.`};
       const prod=U.pmul(o.map,inn.map), want=U.pmul(q.outer,q.inner);
       if(!sameP(prod,want)) return {ok:false,msg:'Not quite. Expand your answer to check it.'};
       if(!sameP(o.map,q.outer)&&!sameP(o.map,Object.fromEntries(Object.entries(q.outer).map(([k,c])=>[k,-c])))) return {ok:false,msg:'It expands correctly, but it is not <b>fully</b> factorised. Look for a bigger common factor.'};
