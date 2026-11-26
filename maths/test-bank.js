@@ -105,7 +105,13 @@ window.TC=window.TC||{};
     ()=>{ const [a,b]=lcmPair(); return num(`A red bus leaves the station every ${a} minutes. A blue bus leaves every ${b} minutes. They both leave at 9:00.<br>How many minutes later do they next leave together?`,lcm(a,b),1,{
       work:['"Together again" means a time in both lists of multiples: the LCM.'].concat(lcmWork(a,b))}); },
     ()=>{ const g=R.int(3,12), [p,q]=coprimePair(2,8); const A=g*p, B=g*q; return num(`Mia has ${A} pencils and ${B} rubbers. She shares them into identical packs, with nothing left over. Every pack has the same number of pencils and the same number of rubbers.<br>What is the greatest number of packs she can make?`,g,1,{
-      work:['The number of packs must divide both numbers: it is the HCF.'].concat(hcfWork(A,B),[`So ${g} packs, each with ${p} pencils and ${q} rubbers.`])}); }
+      work:['The number of packs must divide both numbers: it is the HCF.'].concat(hcfWork(A,B),[`So ${g} packs, each with ${p} pencils and ${q} rubbers.`])}); },
+    ()=>{ const pr=[2,3,5,7]; for(;;){ const a=pr.map(()=>R.int(0,3)), b=pr.map(()=>R.int(0,3)); a[3]=Math.min(a[3],1); b[3]=Math.min(b[3],1);
+        const val=e=>e.reduce((s,x,i)=>s*Math.pow(pr[i],x),1), A=val(a), B=val(b); if(A===B||A>1500||B>1500||a.filter(Boolean).length<2||b.filter(Boolean).length<2) continue;
+        const lo=a.map((x,i)=>Math.min(x,b[i])), hi=a.map((x,i)=>Math.max(x,b[i])), H=val(lo), Lc=val(hi); if(H===1||H===Math.min(A,B)) continue;
+        const fmt=e=>e.map((x,i)=>x?(x>1?`${pr[i]}<sup>${x}</sup>`:`${pr[i]}`):'').filter(Boolean).join(' × '), hcf=Math.random()<.5; if(!hcf&&Lc>3000) continue;
+        return num(`${A} = ${fmt(a)} and ${B} = ${fmt(b)}.<br>Use these to find the ${hcf?'highest common factor (HCF)':'lowest common multiple (LCM)'} of ${A} and ${B}.`,hcf?H:Lc,1,{
+          work:hcf?['HCF: take each prime that is in <b>both</b>, with the <b>lower</b> power.',`HCF = ${fmt(lo)}${fmt(lo)!==String(H)?' = '+H:''}`]:['LCM: take <b>every</b> prime, with the <b>higher</b> power.',`LCM = ${fmt(hi)} = ${Lc}`]}); } }
   ];
 
   /* ================= Angles and bisectors ================= */
@@ -199,7 +205,13 @@ window.TC=window.TC||{};
     ()=>{ const A=cop([2,3,4,5,6,7,8,9]), B=cop([2,3,4,5,6,7,8,9]); return fq(`Work out ${F(...A)} ÷ ${F(...B)}. Give your answer in its simplest form.`,A[0]*B[1],A[1]*B[0],[`Keep, change, flip: ${F(...A)} × ${F(B[1],B[0])}`,`= ${F(A[0]+' × '+B[1],A[1]+' × '+B[0])} = ${F(A[0]*B[1],A[1]*B[0])}`]); },
     ()=>{ const [A,B]=pairD(false), w1=R.int(1,3), w2=R.int(1,3), L=lcm(A[1],B[1]), a=A[0]*L/A[1], b=B[0]*L/B[1], tot=(w1+w2)*L+a+b;
       return fq(`Work out ${w1}${F(...A)} + ${w2}${F(...B)}. Give your answer in its simplest form.`,tot,L,[`Whole numbers: ${w1} + ${w2} = ${w1+w2}`,`Fractions: ${F(a,L)} + ${F(b,L)} = ${F(a+b,L)}${a+b>=L?' = '+MX(a+b,L):''}`,`${w1+w2} + ${MX(a+b,L)} = ${MX(tot,L)}`]); },
-    ()=>{ const A=cop([2,3,4,5,6,8]), k=R.int(2,6); return fq(`Work out ${F(...A)} ÷ ${k}. Give your answer in its simplest form.`,A[0],A[1]*k,[`${k} = ${F(k,1+'')}, so flip it: ${F(...A)} × ${F(1,k)}`,`= ${F(A[0],A[1]*k)}`]); }
+    ()=>{ const A=cop([2,3,4,5,6,8]), k=R.int(2,6); return fq(`Work out ${F(...A)} ÷ ${k}. Give your answer in its simplest form.`,A[0],A[1]*k,[`${k} = ${F(k,1+'')}, so flip it: ${F(...A)} × ${F(1,k)}`,`= ${F(A[0],A[1]*k)}`]); },
+    ()=>{ const mk=()=>{ const d=R.pick([2,3,4,5]); let n; do{ n=R.int(1,d-1); }while(gcd(n,d)>1); return [R.int(1,2),n,d]; };
+      const [w1,n1,d1]=mk(), [w2,n2,d2]=mk(), I1=w1*d1+n1, I2=w2*d2+n2;
+      return fq(`Work out ${w1}${F(n1,d1)} × ${w2}${F(n2,d2)}. Give your answer in its simplest form.`,I1*I2,d1*d2,[`Change to improper fractions: ${F(I1,d1)} × ${F(I2,d2)}`,`= ${F(I1+' × '+I2,d1+' × '+d2)} = ${F(I1*I2,d1*d2)}`]); },
+    ()=>{ const mk=()=>{ const d=R.pick([2,3,4,5]); let n; do{ n=R.int(1,d-1); }while(gcd(n,d)>1); return [R.int(1,3),n,d]; };
+      let w1,n1,d1,w2,n2,d2,I1,I2; do{ [w1,n1,d1]=mk(); [w2,n2,d2]=mk(); I1=w1*d1+n1; I2=w2*d2+n2; }while((I1*d2)%(d1*I2)===0);
+      return fq(`Work out ${w1}${F(n1,d1)} ÷ ${w2}${F(n2,d2)}. Give your answer in its simplest form.`,I1*d2,d1*I2,[`Change to improper fractions: ${F(I1,d1)} ÷ ${F(I2,d2)}`,`Keep, change, flip: ${F(I1,d1)} × ${F(d2,I2)}`,`= ${F(I1+' × '+d2,d1+' × '+I2)} = ${F(I1*d2,d1*I2)}`]); }
   ];
 
   const amounts=[
@@ -219,7 +231,13 @@ window.TC=window.TC||{};
     ()=>{ const [A,p]=pctAmt(), x=A*p/100; return num(`A bike costs £${A}. In a sale the price is reduced by ${p}%.<br>What is the sale price, in pounds?`,A-x,1,{show:`£${A-x}`,work:[`${p}% of £${A} = £${x}`,`£${A} − £${x} = £${A-x}`]}); },
     ()=>{ const [A,p]=pctAmt(), x=A*p/100; return num(`Last year a club had ${A} members. This year it has ${p}% more.<br>How many members does it have this year?`,A+x,1,{work:[`${p}% of ${A} = ${x}`,`${A} + ${x} = ${A+x}`]}); },
     ()=>{ const up=Math.random()<.5, p=R.pick([2,3,5,7,8,12,15,18,20,25,30,35,40,45,60]); const mlt=up?100+p:100-p; return num(`What single number do you multiply by to ${up?'increase':'decrease'} an amount by ${p}%?`,mlt,100,{show:dec(mlt/100),
-      work:[`${up?'Increase':'Decrease'}: 100% ${up?'+':'−'} ${p}% = ${mlt}%`,`${mlt}% = ${dec(mlt/100)}`]}); }
+      work:[`${up?'Increase':'Decrease'}: 100% ${up?'+':'−'} ${p}% = ${mlt}%`,`${mlt}% = ${dec(mlt/100)}`]}); },
+    ()=>{ for(;;){ const A=R.pick([20,40,50,80,120,200,250,400]), p=R.pick([5,10,15,20,25,30,40,50,75]), up=Math.random()<.5, B=up?A*(100+p)/100:A*(100-p)/100; if(!Number.isInteger(B)) continue;
+      return num(`A price changes from £${A} to £${B}.<br>What is the percentage ${up?'increase':'decrease'}?`,p,1,{show:`${p}%`,
+        work:[`Change: £${Math.max(A,B)} − £${Math.min(A,B)} = £${Math.abs(B-A)}`,'Percentage change = change ÷ original amount × 100',`${Math.abs(B-A)} ÷ ${A} × 100 = ${p}%`]}); } },
+    ()=>{ for(;;){ const up=Math.random()<.5, A=R.pick([20,40,60,80,120,160,200,240,300,400]), p=up?R.pick([10,20,25,50]):R.pick([10,20,25,40,50]), k=up?100+p:100-p, B=A*k/100; if(!Number.isInteger(B)) continue;
+      return num(up?`After a ${p}% increase, a price is £${B}.<br>What was the original price, in pounds?`:`In a sale, a price is reduced by ${p}%. The sale price is £${B}.<br>What was the original price, in pounds?`,A,1,{show:`£${A}`,
+        work:[`The ${up?'new':'sale'} price is 100% ${up?'+':'−'} ${p}% = ${k}% of the original.`,`1% = £${B} ÷ ${k} = £${(A/100).toFixed(2)}`,`100% = £${(A/100).toFixed(2)} × 100 = £${A}`,`(Check: ${A} × ${dec(k/100)} = ${B})`]}); } }
   ];
 
   const fdp=[
