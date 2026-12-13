@@ -58,9 +58,16 @@
       ctx.fillStyle = '#8a7f6a'; ctx.font = '600 15px "IBM Plex Mono", monospace'; ctx.fillText('INSIDE THE SMALL INTESTINE  →  food moves along', 14, 24);
       // wall tissue
       const o = outline(); const body = new Path2D(o); body.lineTo(VW,VH); body.lineTo(0,VH); body.closePath();
-      ctx.fillStyle = '#f2c4bd'; ctx.fill(body);
+      const tissue=ctx.createLinearGradient(0,100,0,VH); tissue.addColorStop(0,'#f9ddd2'); tissue.addColorStop(.55,'#efb4ab'); tissue.addColorStop(1,'#ce8c89');
+      ctx.fillStyle = tissue; ctx.fill(body);
+      ctx.save(); ctx.clip(body);
+      // Small nuclei give the cut-away tissue a biological texture.
+      ctx.fillStyle='rgba(159,76,91,.19)';
+      for(let y=116;y<VH;y+=22) for(let x=12+(Math.floor(y/22)%2)*13;x<VW;x+=27){ ctx.beginPath(); ctx.ellipse(x,y,3,2,.4,0,Math.PI*2); ctx.fill(); }
+      ctx.restore();
       // blood vessel
-      ctx.fillStyle = '#d64545'; ctx.fillRect(0, BLOOD-16, VW, 32);
+      const blood=ctx.createLinearGradient(0,BLOOD-16,0,BLOOD+16); blood.addColorStop(0,'#a42636'); blood.addColorStop(.35,'#e76665'); blood.addColorStop(1,'#aa293b');
+      ctx.fillStyle = blood; ctx.fillRect(0, BLOOD-16, VW, 32);
       ctx.fillStyle = '#fff'; ctx.font = '700 15px "Atkinson Hyperlegible", sans-serif'; ctx.fillText('blood  →  carried around the body', 14, BLOOD+5);
       // capillaries inside each villus
       const h = vh();

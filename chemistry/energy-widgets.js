@@ -287,7 +287,7 @@ window.EnergyWidgets = (function(){
       </div>
       <div class="stage"><svg viewBox="0 0 680 432" id="bsvg" aria-label="Energy level diagram: breaking and making bonds"></svg></div></div>`;
     const $=s=>el.querySelector(s), svg=$('#bsvg');
-    const atomSvg=a=>`<circle r="17" fill="${a==='H'?'#fff':R.xc}" stroke="${INK}" stroke-width="1.5"/><text y="6" text-anchor="middle" font-size="17" font-weight="700" fill="${a==='H'?INK:R.xt}">${a}</text>`;
+    const atomSvg=(a,key)=>`<defs><radialGradient id="reaction-atom-${key}" cx=".3" cy=".24" r=".8"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".4" stop-color="${a==='H'?'#fff':R.xc}"/><stop offset="1" stop-color="${a==='H'?'#b7c7d5':R.xc}"/></radialGradient></defs><circle r="17" fill="url(#reaction-atom-${key})" stroke="${INK}" stroke-width="1.5"/><path d="M-11-7q4-7 11-6" fill="none" stroke="#fff" stroke-width="1.5" opacity=".55"/><text y="6" text-anchor="middle" font-size="17" font-weight="700" fill="${a==='H'?INK:R.xt}">${a}</text>`;
     const place=()=>atoms.forEach(a=>a.el.setAttribute('transform',`translate(${a.x},${a.y})`));
     const moveTo=(pos,ms,done)=>{ const from=atoms.map(a=>[a.x,a.y]); tween(ms,e=>{ atoms.forEach((a,i)=>{ a.x=from[i][0]+(pos[i][0]-from[i][0])*e; a.y=from[i][1]+(pos[i][1]-from[i][1])*e; }); place(); },done); };
     const slot=(cx,cy,need,i)=>`<g class="bslot" data-need="${need}" data-i="${i}" transform="translate(${cx},${cy})"><rect x="-35" y="-18" width="70" height="36" rx="2" fill="#fff" stroke="${MUTED}" stroke-dasharray="4 3" stroke-width="1.5"/><text y="7" text-anchor="middle" font-size="21" class="mono" fill="${MUTED}">?</text><line x1="0" y1="18" x2="0" y2="26" stroke="${MUTED}" stroke-width="1.5"/></g>`;
@@ -306,7 +306,7 @@ window.EnergyWidgets = (function(){
         <text x="360" y="429" text-anchor="middle" font-size="17" fill="${MUTED}">progress of reaction</text>
         <text x="56" y="28" font-size="20" class="mono" fill="${INK}">${R.eq}</text>
         <g id="blv">${level(60,205,yR,`reactants|H₂ + ${R.X}₂`)}</g><g id="bover"></g><g id="bup"></g><g id="bdn"></g><g id="blbl"></g><g id="bsl"></g><g id="bat"></g>`;
-      const ay=yR-24; atoms=[['H',79,ay],['H',105,ay],[R.X,159,ay],[R.X,185,ay]].map(([a,x,y])=>{ const g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.innerHTML=atomSvg(a); $('#bat').appendChild(g); return {a,el:g,x,y}; }); place();
+      const ay=yR-24; atoms=[['H',79,ay],['H',105,ay],[R.X,159,ay],[R.X,185,ay]].map(([a,x,y],key)=>{ const g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.innerHTML=atomSvg(a,key); $('#bat').appendChild(g); return {a,el:g,x,y}; }); place();
       $('#bsl').innerHTML=slot(92,yR-74,'H–H',0)+slot(172,yR-74,`${R.X}–${R.X}`,1);
       setStep(0); $('#bq').innerHTML='';
       $('#btxt').innerHTML=`First the bonds in the reactants break. <b style="color:${BL}">Breaking bonds takes IN energy.</b><br>Drag each bond energy from the table into its <b>?</b> box.`;
@@ -368,7 +368,7 @@ window.EnergyWidgets = (function(){
   const EL={C:['#1f8a4c','#fff'],O:['#dc4a3d','#fff'],H:['#fff',INK]};
   const BE={'C–H':412,'O=O':496,'C=O':803,'O–H':463}; // internal only: sets how far a bond stretches before it snaps; never shown (not in the textbook)
   const bname=(a,b,o)=>{ const k1=a+(o===2?'=':'–')+b, k2=b+(o===2?'=':'–')+a; return BE[k1]?k1:k2; };
-  const atomSvg=(a,r)=>`<circle r="${r}" fill="${EL[a][0]}" stroke="${INK}" stroke-width="1.5"/><text y="${(r*.36).toFixed(1)}" text-anchor="middle" font-size="${Math.round(r*.95)}" font-weight="700" fill="${EL[a][1]}">${a}</text>`;
+  const atomSvg=(a,r,key)=>`<defs><radialGradient id="atom-${key}" cx=".3" cy=".24" r=".8"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".4" stop-color="${EL[a][0]}"/><stop offset="1" stop-color="${a==='H'?'#b7c7d5':EL[a][0]}"/></radialGradient></defs><circle r="${r}" fill="url(#atom-${key})" stroke="${INK}" stroke-width="1.5"/><path d="M${-r*.65} ${-r*.4}q${r*.25} ${-r*.45} ${r*.65} ${-r*.35}" fill="none" stroke="#fff" stroke-width="1.5" opacity=".55"/><text y="${(r*.36).toFixed(1)}" text-anchor="middle" font-size="${Math.round(r*.95)}" font-weight="700" fill="${EL[a][1]}">${a}</text>`;
   function bondSvg(p,q,o,col,w,gap){ const L=Math.hypot(q[0]-p[0],q[1]-p[1])||1, nx=-(q[1]-p[1])/L, ny=(q[0]-p[0])/L;
     return (o===2?[-gap,gap]:[0]).map(d=>`<line x1="${p[0]+nx*d}" y1="${p[1]+ny*d}" x2="${q[0]+nx*d}" y2="${q[1]+ny*d}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`).join(''); }
   const MOLS=[
@@ -401,7 +401,7 @@ window.EnergyWidgets = (function(){
     }
     function build(){
       svg.innerHTML=`<text x="16" y="26" font-size="15" font-weight="700">${M.n}</text><g id="pcue"></g><g id="pnote"></g><text id="ptot" x="16" y="340" font-size="14" fill="${BL}"></text><g id="pb"></g><g id="pa"></g>`;
-      A.forEach((a,k)=>{ const g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.innerHTML=(a.drag?`<circle r="27" fill="none" stroke="var(--accent)" stroke-dasharray="3 4" stroke-width="1.5" class="ring"/>`:'')+`<g class="wigw">${atomSvg(a.a,19)}</g>`;
+      A.forEach((a,k)=>{ const g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.innerHTML=(a.drag?`<circle r="27" fill="none" stroke="var(--accent)" stroke-dasharray="3 4" stroke-width="1.5" class="ring"/>`:'')+`<g class="wigw">${atomSvg(a.a,19,k)}</g>`;
         if(a.drag) g.classList.add('patom'); g.dataset.k=k; svg.querySelector('#pa').appendChild(g); a.el=g; if(!a.drag) return;
         let b0; const other=b=>A[b.i===k?b.j:b.i];
         K.svgDrag(g,svg,{start(){ cueOff(); b0=B.find(b=>!b.broken&&(b.i===k||b.j===k)); },
@@ -481,7 +481,7 @@ window.EnergyWidgets = (function(){
       if(step<2&&!(step===0&&t1>=1)&&!(step===1&&t2>=1)){ const xs=pos.map(p=>p[0]), ys=pos.map(p=>p[1]), x1=Math.min(...xs)-20, y1=Math.min(...ys)-20, w=Math.max(...xs)+20-x1, hh=Math.max(...ys)+20-y1;
         h+=`<g id="mgrab" class="grab ${step===0&&!t1||step===1&&!t2?'bob':''}"><rect x="${x1}" y="${y1}" width="${w}" height="${hh}" fill="rgba(5,150,105,.06)" stroke="var(--accent)" stroke-dasharray="6 4" stroke-width="2"/>
           <text x="${step===0?x1:x1+w/2+14}" y="${step===0?y1-8:y1+hh+34}" text-anchor="start" font-size="13" font-weight="700" fill="var(--accent)">${step===0?'drag up to break the bonds':'drag down to make new bonds'}</text>`+((step===0?!t1:!t2)?(step===0?K.arrow(x1+w+16,y1+hh-4,x1+w+16,y1-6,'var(--accent)',4,11):K.arrow(x1+w/2,y1+hh+6,x1+w/2,y1+hh+52,'var(--accent)',4,11)):'')+`</g>`; }
-      h+=pos.map((p,i)=>`<g transform="translate(${p[0]},${p[1]})" pointer-events="none">${atomSvg(KIND[i],KIND[i]==='H'?10:13)}</g>`).join('');
+      h+=pos.map((p,i)=>`<g transform="translate(${p[0]},${p[1]})" pointer-events="none">${atomSvg(KIND[i],KIND[i]==='H'?10:13,i)}</g>`).join('');
       svg.innerHTML=`<defs><marker id="mah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${INK}"/></marker></defs>`+h;
       calc(bIn,bOut);
     }

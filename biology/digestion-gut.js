@@ -12,12 +12,12 @@
         <div class="gut-stats"><span>Squeezes <b id="g-n">0</b></span><span>Distance <b id="g-d">0%</b></span></div>
       </div>
       <svg class="gut" viewBox="0 0 720 250" aria-label="Section of the gut with food inside">
-        <defs><marker id="g-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b6455"/></marker></defs>
+        <defs><linearGradient id="gut-tissue" x2="0" y2="1"><stop stop-color="#f4b09b"/><stop offset=".45" stop-color="#d9826a"/><stop offset="1" stop-color="#a94e44"/></linearGradient><linearGradient id="gut-lumen" x2="0" y2="1"><stop stop-color="#fff0e5"/><stop offset="1" stop-color="#edb69e"/></linearGradient><radialGradient id="gut-meal" cx=".32" cy=".27" r=".8"><stop stop-color="#ead4a3"/><stop offset=".6" stop-color="#c9a46a"/><stop offset="1" stop-color="#94703e"/></radialGradient><marker id="g-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b6455"/></marker></defs>
         <path id="g-path" d="M20 80 C170 80 190 185 360 185 S 560 70 700 70" fill="none" stroke="none"/>
-        <path id="g-lumen" fill="#fbe3d6"/>
+        <path id="g-lumen" fill="url(#gut-lumen)"/>
         <g id="g-rings"></g>
-        <path id="g-top" fill="none" stroke="#c96f58" stroke-width="13" stroke-linejoin="round"/>
-        <path id="g-bot" fill="none" stroke="#c96f58" stroke-width="13" stroke-linejoin="round"/>
+        <path id="g-top" fill="none" stroke="url(#gut-tissue)" stroke-width="13" stroke-linejoin="round"/>
+        <path id="g-bot" fill="none" stroke="url(#gut-tissue)" stroke-width="13" stroke-linejoin="round"/>
         <g id="g-food"></g>
         <text x="24" y="40" class="g-lbl">muscle in the gut wall</text>
         <path d="M120 46 L118 62" stroke="#6b6455" stroke-width="1.5" marker-end="url(#g-arr)"/>
@@ -57,7 +57,7 @@
       $('#g-rings').innerHTML=rings;
       const f=pt(pos), br=bolusR();
       $('#g-food').innerHTML = fibre
-        ? `<circle cx="${f.x}" cy="${f.y}" r="${br}" fill="#c9a46a" stroke="#8a6a35" stroke-width="2"/>${[[-8,-6],[6,-9],[-2,7],[9,5],[-11,4]].map(([a,b])=>`<path d="M${f.x+a-3} ${f.y+b} l6 -2" stroke="#7c8f3a" stroke-width="2.4" stroke-linecap="round"/>`).join('')}`
+        ? `<circle cx="${f.x}" cy="${f.y}" r="${br}" fill="url(#gut-meal)" stroke="#8a6a35" stroke-width="2"/>${[[-8,-6],[6,-9],[-2,7],[9,5],[-11,4]].map(([a,b])=>`<path d="M${f.x+a-3} ${f.y+b} l6 -2" stroke="#7c8f3a" stroke-width="2.4" stroke-linecap="round"/>`).join('')}`
         : `<circle cx="${f.x}" cy="${f.y}" r="${br}" fill="#8a6a35" stroke="#5e4622" stroke-width="2"/>`;
       $('#g-n').textContent=n; $('#g-d').textContent=Math.round((pos-60)/(L-110)*100)+'%';
     }

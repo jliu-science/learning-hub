@@ -38,15 +38,26 @@ window.DigestionWidgets = (function(){
         <div class="bench">
           <div class="result-label" style="margin:0 0 8px" id="res">Pick a sample and a test</div>
           <svg viewBox="0 0 200 260" id="tube">
-            <rect id="bath" x="20" y="150" width="160" height="90" rx="10" fill="#cfe8ff" opacity="0"/>
+            <defs>
+              <linearGradient id="ft-glass"><stop stop-color="#c5dce7" stop-opacity=".7"/><stop offset=".2" stop-color="#fff" stop-opacity=".15"/><stop offset=".75" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#8daebb" stop-opacity=".55"/></linearGradient>
+              <linearGradient id="ft-water" x2="0" y2="1"><stop stop-color="#def5ff"/><stop offset="1" stop-color="#7cb8d7"/></linearGradient>
+              <pattern id="ft-paper" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#fffdf7"/><path d="M1 2l3 1m2 4l2-1M2 8l1-2" stroke="#bda98a" stroke-width=".5" opacity=".3"/></pattern>
+            </defs>
+            <ellipse cx="100" cy="245" rx="69" ry="7" fill="#254350" opacity=".12"/>
+            <rect id="bath" x="20" y="150" width="160" height="90" rx="10" fill="url(#ft-water)" stroke="#6794a8" stroke-width="1.3" opacity="0"/>
             <g id="bubbles" opacity="0"></g>
             <circle id="drop" cx="100" cy="-10" r="6" fill="#e8a33a"/>
-            <path d="M75 20 L75 200 A25 25 0 0 0 125 200 L125 20" fill="#ffffff" stroke="#5d5470" stroke-width="4"/>
+            <path d="M75 20 L75 200 A25 25 0 0 0 125 200 L125 20" fill="url(#ft-glass)" stroke="#708a99" stroke-width="2.5"/>
             <clipPath id="tclip"><path d="M77 20 L77 200 A23 23 0 0 0 123 200 L123 20 Z"/></clipPath>
             <rect id="liquid" x="70" y="120" width="60" height="120" fill="#f3ead7" clip-path="url(#tclip)" style="transition:fill 1.4s"/>
             <rect id="cloud" x="70" y="120" width="60" height="120" fill="#ffffff" opacity="0" clip-path="url(#tclip)" style="transition:opacity 1.6s"/>
+            <path d="M79 25v169q0 17 10 23" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>
+            <path d="M120 26v171q0 17-8 22" fill="none" stroke="#638999" stroke-width="1" opacity=".45"/>
+            <ellipse cx="100" cy="20" rx="25" ry="4" fill="url(#ft-glass)" stroke="#708a99" stroke-width="1.5"/>
+            ${[55,75,95].map(y=>`<path d="M114 ${y}h8" stroke="#617c8b" stroke-width="1"/>`).join('')}
+            <path d="M79 121q21 6 42 0" fill="none" stroke="#fff" opacity=".65"/>
             <g id="paper" opacity="0" style="transition:opacity .5s">
-              <rect x="20" y="40" width="160" height="160" rx="6" fill="#fffdf7" stroke="#cbbfa8" stroke-width="2"/>
+              <rect x="20" y="40" width="160" height="160" rx="3" fill="url(#ft-paper)" stroke="#cbbfa8" stroke-width="2"/>
               <ellipse id="spot" cx="100" cy="120" rx="40" ry="30" fill="#f6e6b0" opacity="0" style="transition:opacity 1.4s"/>
               <circle cx="40" cy="60" r="0" fill="#ffd34d" id="lightglow"/>
             </g>

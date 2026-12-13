@@ -20,7 +20,7 @@ window.HookeWidgets = (function(){
   // coiled spring between y0 and y1 at x=cx
   function coil(cx,y0,y1,R=13,n=8){ const h=y1-y0-12, p=h/n, t=y0+6; let b='',f='';
     for(let k=0;k<n;k++){ const a=t+k*p; b+=`M${cx+R} ${a} C${cx+R*.4} ${a-3} ${cx-R*.4} ${a+p*.5-3} ${cx-R} ${a+p*.5} `; f+=`M${cx-R} ${a+p*.5} C${cx-R*.4} ${a+p*.5+4} ${cx+R*.4} ${a+p+4} ${cx+R} ${a+p} `; }
-    return `<path d="M${cx} ${y0} L${cx} ${t} L${cx+R} ${t}" fill="none" stroke="${INK}" stroke-width="2.5"/><path d="${b}" fill="none" stroke="#9ca3af" stroke-width="2.5" stroke-linecap="round"/><path d="${f}" fill="none" stroke="#374151" stroke-width="3" stroke-linecap="round"/><path d="M${cx+R} ${t+h} L${cx} ${t+h} L${cx} ${y1}" fill="none" stroke="${INK}" stroke-width="2.5"/>`; }
+    return `<path d="M${cx} ${y0} L${cx} ${t} L${cx+R} ${t}" fill="none" stroke="${INK}" stroke-width="2.5"/><path d="${b}" fill="none" stroke="#9ca3af" stroke-width="2.5" stroke-linecap="round"/><path d="${f}" fill="none" stroke="url(#mfsteel)" stroke-width="3.6" stroke-linecap="round"/><path d="M${cx+R} ${t+h} L${cx} ${t+h} L${cx} ${y1}" fill="none" stroke="${INK}" stroke-width="2.5"/>`; }
   // move a persistent SVG group with the pointer; drop(x,y) returns true to keep it where it is
   function grab(g,svg,{can,drop,home}){ let off=null;
     K.svgDrag(g,svg,{start(p){ if(can&&!can()){ off=null; shake(g); return; } const h=home(); off={x:p.x-h.x,y:p.y-h.y}; g.style.transition='none'; },
@@ -41,15 +41,15 @@ window.HookeWidgets = (function(){
     const CAL='#0f766e';
     const BOX=[{id:'A',f:3,col:'#7c3aed'},{id:'B',f:6,col:'#0e7490'},{id:'C',f:5,col:'#b45309'},{id:'D',f:4,col:'#be185d'}];
     let st='cal', bi=0, len=L0, hung=null, reading=0, moved=false, bricks=0, tags=0, found={};
-    el.innerHTML=`<div class="stage" style="padding:6px"><svg viewBox="0 0 680 440" id="mfsvg" style="max-height:min(660px,82vh)" aria-label="A spring and a ruler used to measure forces">
-      <rect x="10" y="426" width="290" height="10" rx="2" fill="#57534e"/><rect x="18" y="14" width="7" height="414" fill="#78716c"/><rect x="18" y="16" width="${CX-4}" height="7" rx="2" fill="#78716c"/>
+    el.innerHTML=`<div class="stage" style="padding:6px"><svg viewBox="0 0 680 440" id="mfsvg" style="max-height:min(660px,82vh)" aria-label="A spring and a ruler used to measure forces"><defs><linearGradient id="mfsteel" ><stop offset="0" stop-color="#203556"/><stop offset="0.25" stop-color="#7c97b6"/><stop offset="0.5" stop-color="#dfedff"/><stop offset="0.75" stop-color="#738fae"/><stop offset="1" stop-color="#304967"/></linearGradient><linearGradient id="mfrail" x2="0" y2="1"><stop offset="0" stop-color="#395370"/><stop offset="0.3333333333333333" stop-color="#dae6f8"/><stop offset="0.6666666666666666" stop-color="#819cbc"/><stop offset="1" stop-color="#263a53"/></linearGradient><linearGradient id="mfmass" ><stop offset="0" stop-color="#142543"/><stop offset="0.25" stop-color="#48688e"/><stop offset="0.5" stop-color="#243d60"/><stop offset="0.75" stop-color="#1f3556"/><stop offset="1" stop-color="#10213f"/></linearGradient><linearGradient id="mfRulerPaint" ><stop offset="0" stop-color="#e4ae54"/><stop offset="0.3333333333333333" stop-color="#ffda89"/><stop offset="0.6666666666666666" stop-color="#ffedbc"/><stop offset="1" stop-color="#ffe5a2"/></linearGradient></defs>
+      <rect x="10" y="426" width="290" height="10" rx="2" fill="url(#mfmass)"/><rect x="18" y="14" width="7" height="414" fill="url(#mfsteel)"/><rect x="18" y="16" width="${CX-4}" height="7" rx="2" fill="url(#mfrail)"/>
       <path d="M${CX} 23 L${CX} ${TOP}" stroke="${INK}" stroke-width="2.5"/>
       <g id="mfruler"></g><g id="mfscale"></g><g id="mforig"></g><g id="mfgap"></g><g id="mfbricks"></g><g id="mfspring"></g><g id="mfhook"></g><g id="mfcal"></g><g id="mfcalc"></g>
       <rect x="470" y="400" width="200" height="8" rx="2" fill="#a8a29e"/><g id="mfpile" class="hk-grab"></g><g id="mftags"></g>
       <g id="mfptr" class="hk-grab"></g><g id="mfitems"></g><g id="mfban"></g><g id="mfbtn"></g></svg></div>
       <p class="hint" style="margin:6px 0 0"><b>Estimated values:</b> this demo spring is <b>set</b> to stretch <b>2 cm per newton</b>. Real springs are different.</p>`;
     const $=s=>el.querySelector(s), svg=$('#mfsvg'), yOf=cm=>TOP+cm*PX, box=()=>BOX[bi], B=s=>s.replace(/<([^>]+)>/g,'<tspan font-weight="700">$1</tspan>');
-    let r=`<rect x="${RX-36}" y="${TOP-8}" width="36" height="${25*PX+16}" rx="2" fill="#f3e2b3" stroke="#a16207" stroke-width="1.2"/>`;
+    let r=`<rect x="${RX-36}" y="${TOP-8}" width="36" height="${25*PX+16}" rx="2" fill="url(#mfRulerPaint)" stroke="#a16207" stroke-width="1.2"/>`;
     for(let c=0;c<=25;c++){ const y=yOf(c); r+=`<line x1="${c%5?RX-8:RX-14}" y1="${y}" x2="${RX}" y2="${y}" stroke="#7c5a12" stroke-width="${c%5?.8:1.3}"/>`+(c%5?'':`<text x="${RX-33}" y="${y+4.5}" font-size="12" class="mono" fill="#5b420c">${c}</text>`); }
     $('#mfruler').innerHTML=r+`<text x="${RX-18}" y="${yOf(25)+24}" text-anchor="middle" font-size="13" fill="${MUTED}">cm</text>`;
     $('#mforig').innerHTML=`<line x1="${RX}" y1="${yOf(L0)}" x2="${CX+40}" y2="${yOf(L0)}" stroke="${OK}" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${CX+22}" y="${yOf(L0)-7}" font-size="13" font-weight="700" fill="${OK}" ${halo}>original length 5 cm</text>`;
@@ -60,7 +60,7 @@ window.HookeWidgets = (function(){
     const HOME={w:{x:495,y:366}}; BOX.forEach((b,i)=>HOME[b.id]={x:i<3?545+i*45:495,y:360});
     const items={};
     const mk=(id,html,show=true)=>{ const g=el$('g',{class:'hk-grab',transform:`translate(${HOME[id].x} ${HOME[id].y})`}); g.innerHTML=`<g>${html}</g>`; if(!show) g.style.display='none'; $('#mfitems').appendChild(g); items[id]=g; return g; };
-    mk('w',`<rect x="-20" y="0" width="40" height="34" rx="3" fill="#64748b" stroke="${INK}"/><rect x="-16" y="3" width="32" height="3" rx="1" fill="#fff" opacity=".35"/><text x="0" y="23" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1 N</text>`);
+    mk('w',`<rect x="-20" y="0" width="40" height="34" rx="3" fill="url(#mfmass)" stroke="${INK}"/><rect x="-16" y="3" width="32" height="3" rx="1" fill="#fff" opacity=".35"/><text x="0" y="23" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1 N</text>`);
     BOX.forEach(b=>mk(b.id,`<rect x="-20" y="-6" width="40" height="40" rx="3" fill="${b.col}" stroke="${INK}"/><path d="M-20 4 h40" stroke="#000" opacity=".2"/><text x="0" y="17" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${b.id}</text><text x="0" y="30" text-anchor="middle" font-size="11" fill="#fff">? N</text>`,b.id!=='D'));
     const setLen=bouncer(()=>len,v=>len=v,()=>{ drawSpring(); if(hung) items[hung].setAttribute('transform',`translate(${CX} ${yOf(len)+(hung==='w'?24:30)})`); });
     function drawSpring(){ const b=yOf(len), want=!hung&&(st==='cal'||st==='hang'||st==='final');
@@ -164,16 +164,16 @@ window.HookeWidgets = (function(){
   function band(el){
     const D=[50,75,102,130,161,193,224,252,275], TOP=34, CX=128, RX=72;   // 1 svg unit per mm
     let n=0, ext=[0], len=50, wait=false;
-    el.innerHTML=`<div class="stage" style="padding:6px"><svg viewBox="0 0 720 480" id="ebsvg" style="max-height:min(680px,84vh)" aria-label="An elastic band with weights, a results table and a graph">
-      <rect x="10" y="464" width="200" height="10" rx="2" fill="#57534e"/><rect x="18" y="12" width="7" height="454" fill="#78716c"/><rect x="18" y="14" width="124" height="7" rx="2" fill="#78716c"/>
+    el.innerHTML=`<div class="stage" style="padding:6px"><svg viewBox="0 0 720 480" id="ebsvg" style="max-height:min(680px,84vh)" aria-label="An elastic band with weights, a results table and a graph"><defs><linearGradient id="ebsteel" ><stop offset="0" stop-color="#203556"/><stop offset="0.25" stop-color="#7c97b6"/><stop offset="0.5" stop-color="#dfedff"/><stop offset="0.75" stop-color="#738fae"/><stop offset="1" stop-color="#304967"/></linearGradient><linearGradient id="ebrail" x2="0" y2="1"><stop offset="0" stop-color="#395370"/><stop offset="0.3333333333333333" stop-color="#dae6f8"/><stop offset="0.6666666666666666" stop-color="#819cbc"/><stop offset="1" stop-color="#263a53"/></linearGradient><linearGradient id="ebmass" ><stop offset="0" stop-color="#142543"/><stop offset="0.25" stop-color="#48688e"/><stop offset="0.5" stop-color="#243d60"/><stop offset="0.75" stop-color="#1f3556"/><stop offset="1" stop-color="#10213f"/></linearGradient><linearGradient id="ebRulerPaint" ><stop offset="0" stop-color="#e4ae54"/><stop offset="0.3333333333333333" stop-color="#ffda89"/><stop offset="0.6666666666666666" stop-color="#ffedbc"/><stop offset="1" stop-color="#ffe5a2"/></linearGradient></defs>
+      <rect x="10" y="464" width="200" height="10" rx="2" fill="url(#ebmass)"/><rect x="18" y="12" width="7" height="454" fill="url(#ebsteel)"/><rect x="18" y="14" width="124" height="7" rx="2" fill="url(#ebrail)"/>
       <g id="ebruler"></g><g id="ebband"></g><g id="ebcalc"></g><g id="ebtable"></g><g id="ebgraph"></g><g id="ebchk"></g><g id="ebmsg"></g><g id="ebchips"></g><g id="ebw" class="hk-grab"></g></svg></div>
       <p class="hint" style="margin:6px 0 0">These are <b>your class results</b> for an elastic band (lengths in mm).</p>`;
     const $=s=>el.querySelector(s), svg=$('#ebsvg'), y=mm=>TOP+mm;
-    let r=`<rect x="${RX-34}" y="${TOP-8}" width="38" height="316" rx="2" fill="#f3e2b3" stroke="#a16207" stroke-width="1.2"/>`;
+    let r=`<rect x="${RX-34}" y="${TOP-8}" width="38" height="316" rx="2" fill="url(#ebRulerPaint)" stroke="#a16207" stroke-width="1.2"/>`;
     for(let m=0;m<=300;m+=10){ r+=`<line x1="${m%50?RX-8:RX-14}" y1="${y(m)}" x2="${RX+4}" y2="${y(m)}" stroke="#7c5a12" stroke-width="${m%50?.8:1.3}"/>`+(m%50?'':`<text x="${RX-31}" y="${y(m)+4.5}" font-size="12" class="mono" fill="#5b420c">${m}</text>`); }
     $('#ebruler').innerHTML=r+`<text x="${RX-15}" y="${y(300)+24}" text-anchor="middle" font-size="13" fill="${MUTED}">mm</text>`;
     function drawBand(){ const b=y(len), W=7;
-      const stack=Array.from({length:n},(_,i)=>`<rect x="${CX-22}" y="${b+16+i*9}" width="44" height="8" rx="2" fill="#64748b" stroke="${INK}" stroke-width=".8"/>`).join('');
+      const stack=Array.from({length:n},(_,i)=>`<rect x="${CX-22}" y="${b+16+i*9}" width="44" height="8" rx="2" fill="url(#ebmass)" stroke="${INK}" stroke-width=".8"/>`).join('');
       $('#ebband').innerHTML=`<path d="M${CX} 21 L${CX} ${TOP}" stroke="${INK}" stroke-width="2.5"/><rect x="${CX-W/2}" y="${TOP}" width="${W}" height="${len}" rx="3.5" fill="none" stroke="#b45309" stroke-width="3.2"/>
         <path d="M${CX} ${b} l0 14" stroke="${INK}" stroke-width="2"/><line x1="${CX-24}" y1="${b+14}" x2="${CX+24}" y2="${b+14}" stroke="${INK}" stroke-width="2.5"/>${stack}
         <line x1="${RX+4}" y1="${b}" x2="${CX-6}" y2="${b}" stroke="${BLUE}" stroke-width="1.6"/><line x1="${RX+4}" y1="${y(50)}" x2="${CX+14}" y2="${y(50)}" stroke="${OK}" stroke-width="1.3" stroke-dasharray="5 4"/><text x="${CX+10}" y="${y(50)-6}" font-size="12" font-weight="700" fill="${OK}" ${halo}>original</text>
@@ -227,7 +227,7 @@ window.HookeWidgets = (function(){
       $('#ebcalc').innerHTML=`<text x="${TX}" y="420" font-size="14" font-weight="700" fill="${OK}">✓ Table complete</text><text x="${TX}" y="442" font-size="13" fill="${MUTED}">extension at 0 N is always 0</text>`; }
     // the 1 N weight to drag
     const WH={x:150,y:440}, wg=$('#ebw');
-    function drawW(){ wg.setAttribute('transform',`translate(${WH.x} ${WH.y})`); wg.innerHTML=n<8?`<g class="${n===0?'hk-wig':''}"><rect x="-22" y="-6" width="44" height="18" rx="2" fill="#64748b" stroke="${INK}"/><text x="0" y="8" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">1 N</text></g><text x="28" y="8" font-size="12" fill="${MUTED}">×${8-n}</text>`:''; }
+    function drawW(){ wg.setAttribute('transform',`translate(${WH.x} ${WH.y})`); wg.innerHTML=n<8?`<g class="${n===0?'hk-wig':''}"><rect x="-22" y="-6" width="44" height="18" rx="2" fill="url(#ebmass)" stroke="${INK}"/><text x="0" y="8" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">1 N</text></g><text x="28" y="8" font-size="12" fill="${MUTED}">×${8-n}</text>`:''; }
     grab(wg,svg,{home:()=>WH,can:()=>n<8&&!wait,drop(x,yy){ const b=y(len); if(Math.abs(x-CX)>60||yy<b-40||yy>b+130) return false;
       n++; wait=true; drawW(); setLen(D[n]); table(); makeChips(); return true; }});
     // when the weight can't be used yet, say why

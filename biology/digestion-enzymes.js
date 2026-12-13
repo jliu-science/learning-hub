@@ -5,7 +5,7 @@
   const PROT = ['#3f8f4f','#e58a2e','#8e4fa8','#4a7fc9','#d4588b','#d9533c'];   // colours as in the book diagram
 
   /* ---------- molecules drawn in the style of the textbook diagrams ---------- */
-  const hex = (cx,cy,r,fill) => `<polygon points="${Array.from({length:6},(_,i)=>{const a=Math.PI/180*(60*i);return (cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1);}).join(' ')}" fill="${fill}" stroke="#2d5a34" stroke-width="2"/>`;
+  const hex = (cx,cy,r,fill) => `<polygon points="${Array.from({length:6},(_,i)=>{const a=Math.PI/180*(60*i);return (cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1);}).join(' ')}" fill="${fill}" stroke="#2d5a34" stroke-width="2"/><path d="M${cx-r} ${cy}l${r/2} ${-r*.86}h${r}l${r/2} ${r*.86}" fill="none" stroke="#d4e8b6" stroke-width="2"/><path d="M${cx-r} ${cy}l${r/2} ${r*.86}h${r}l${r/2} ${-r*.86}" fill="none" stroke="#244d2c" stroke-width="2" opacity=".5"/>`;
   const MOL = {
     carb:{ name:'Carbohydrate (starch)', enz:'carbohydrase', prod:'sugar molecules',
       where:'Mouth (carbohydrase in saliva), stomach and small intestine',
@@ -13,7 +13,7 @@
         for(let i=0;i<7;i++) s+=`<circle class="cut" cx="${62+i*29}" cy="70" r="5" fill="#1f2a44"/>`; return s; } },
     prot:{ name:'Protein', enz:'protease', prod:'amino acids',
       where:'Stomach and small intestine. Acid in the stomach helps digestion and kills harmful microorganisms.',
-      svg(){ let s=''; PROT.forEach((c,i)=>{ const x=50+i*36; s+=`<g class="pc" data-dx="${(i-2.5)*16}" data-dy="${(i%2?-1:1)*(22+i*2)}" data-r="${(i-3)*12}"><rect x="${x}" y="52" width="36" height="36" fill="${c}" stroke="#333" stroke-width="1.5"/></g>`; });
+      svg(){ let s=''; PROT.forEach((c,i)=>{ const x=50+i*36; s+=`<g class="pc" data-dx="${(i-2.5)*16}" data-dy="${(i%2?-1:1)*(22+i*2)}" data-r="${(i-3)*12}"><rect x="${x}" y="52" width="36" height="36" rx="3" fill="${c}" stroke="#333" stroke-width="1.5"/><path d="M${x+3} 85V55h30" fill="none" stroke="#fff" stroke-width="2" opacity=".45"/><path d="M${x+4} 85h29V56" fill="none" stroke="#222" stroke-width="2" opacity=".25"/></g>`; });
         for(let i=0;i<5;i++) s+=`<circle class="cut" cx="${86+i*36}" cy="${i%2?92:48}" r="6" fill="#1f2a44"/>`; return s; } },
     lipid:{ name:'Lipid', enz:'lipase', prod:'fatty acids and glycerol',
       where:'Small intestine, helped by bile (made in the liver)',
@@ -68,7 +68,7 @@
       <div class="row" style="margin-top:10px"><button class="btn small ghost" id="bl-reset">Start again</button></div>`;
     const $=s=>el.querySelector(s), svg=$('#bl-svg'), msg=$('#bl-msg'); let bile=false, lipase=false, done=false;
     const drops = Array.from({length:14},(_,i)=>({x:70+(i%7)*76+(i>6?36:0), y:i>6?160:72, r:20}));
-    svg.innerHTML = `<circle id="bl-big" cx="300" cy="115" r="88" fill="#f2d35b" stroke="#a88a1d" stroke-width="2.5"/>
+    svg.innerHTML = `<defs><radialGradient id="bile-oil" cx=".3" cy=".25" r=".8"><stop stop-color="#fff7b8"/><stop offset=".48" stop-color="#f2d35b"/><stop offset="1" stop-color="#c49d27"/></radialGradient></defs><circle id="bl-big" cx="300" cy="115" r="88" fill="url(#bile-oil)" stroke="#a88a1d" stroke-width="2.5"/>
       <text id="bl-note" x="300" y="224" text-anchor="middle" font-size="15" font-weight="700" fill="#7a4a1a" font-family="Inter, Segoe UI, sans-serif"></text>`;
     const note=t=>{ svg.querySelector('#bl-note').textContent=t; };
     // fatty acids (green) and glycerol (yellow), drawn as in the enzyme workbench
@@ -85,7 +85,7 @@
     async function addBile(){
       bile=true; const big=svg.querySelector('#bl-big'); big.style.transition='r .6s, opacity .6s'; big.setAttribute('r',40); big.style.opacity=0;
       await sleep(300);
-      svg.insertAdjacentHTML('beforeend', drops.map((d,i)=>`<g class="bl-d" style="transform:translate(${300-d.x}px,${115-d.y}px) scale(.3)"><circle cx="${d.x}" cy="${d.y}" r="${d.r}" fill="#f2d35b" stroke="#a88a1d" stroke-width="2"/></g>`).join(''));
+      svg.insertAdjacentHTML('beforeend', drops.map((d,i)=>`<g class="bl-d" style="transform:translate(${300-d.x}px,${115-d.y}px) scale(.3)"><circle cx="${d.x}" cy="${d.y}" r="${d.r}" fill="url(#bile-oil)" stroke="#a88a1d" stroke-width="2"/></g>`).join(''));
       await sleep(30); svg.querySelectorAll('.bl-d').forEach(g=>g.style.transform='');
       note('Bile: small droplets, easier for lipase');
       msg.innerHTML='<b>Bile</b>, a substance made in the <b>liver</b>, breaks the lipids into <b>small droplets</b>. These are easier for lipase to work on.'+(lipase?'':' Now add lipase.');

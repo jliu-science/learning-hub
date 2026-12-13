@@ -3,6 +3,10 @@ window.AV=window.AV||{};
 (function(){
   const W=560, H=380;
   const LAYER=[['#dbe3f4','#e3e9f6','#93c5fd'],['#d3e8da','#dcece2','#6ee7b7'],['#f4dccd','#f7e6dc','#e9c3ae'],['#ddd6fe','#ebe5f3','#c4b5fd'],['#fbcfe8','#fce7f3','#f9a8d4'],['#fde68a','#fef3c7','#fcd34d']];
+  // Layer colours stay distinct even where faces meet. Geometry is shared with the dimension lines.
+  const paint=(id,colours,axis='')=>`<linearGradient id="${id}" ${axis}>${colours.map((c,i)=>`<stop offset="${i/(colours.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+  const cubePaint=LAYER.map(([face,top,side],i)=>paint('cubeFront'+i,[top,face,side],'x2=".25" y2="1"')).join('');
+  const roundPaint=LAYER.map(([face,top,side],i)=>paint('roundSide'+i,[side,face,top,face,side,side])).join('');
   const DK=.5, DA=35, dxk=Math.cos(DA*Math.PI/180)*DK, dyk=Math.sin(DA*Math.PI/180)*DK;
 
   /* ================= V1 cuboid ================= */
@@ -10,8 +14,8 @@ window.AV=window.AV||{};
     const s=o.s||Math.min(40,300/(l+w*dxk),250/(h+w*dyk));
     const ox=(W-(l+w*dxk)*s)/2, oy=(H+(h+w*dyk)*s)/2+(o.dy||0); const P=K.oblique(ox,oy,s,DK,DA);
     const list=[]; for(let z=0;z<h;z++) for(let y=w-1;y>=0;y--) for(let x=0;x<l;x++) list.push([x,y,z]);
-    let out=K.boxFrame(P,l,w,h);
-    out+=K.cubes(list.slice(0,n),P,(x,y,z)=>LAYER[z%LAYER.length]);
+    let out=`<defs>${cubePaint}</defs>`+K.boxFrame(P,l,w,h);
+    out+=K.cubes(list.slice(0,n),P,(x,y,z)=>{const i=z%LAYER.length;return [`url(#cubeFront${i})`,LAYER[i][1],LAYER[i][2]];});
     if(n>=l*w*h) out+=K.boxFrame(P,l,w,h).replace(/frame hid/g,'frame hid" style="display:none');
     else out+=K.boxFrame(P,l,w,h).replace(/class="frame"/g,'class="frame" style="opacity:.35"');
     out+=K.dim(P(0,0,0),P(l,0,0),o.ll||`${l} cm`,'b',20);
@@ -57,13 +61,13 @@ window.AV=window.AV||{};
     const pts=x.pts, s=32, mx=Math.max(...pts.map(p=>p[0])), mz=Math.max(...pts.map(p=>p[1]));
     const ox=(W-(mx+L*dxk)*s)/2, oy=(H+(mz+L*dyk)*s)/2+6; const P=K.oblique(ox,oy,s,DK,DA);
     const at=d=>pts.map(([u,v])=>P(u,d,v));
-    let out='';
+    let out='<defs>'+paint('prismFace',['#b5f3e7','#5bcebe'],'x2=".35" y2="1"')+'</defs>';
     pts.forEach(([u,v])=>out+=K.line(P(u,0,v),P(u,L,v),'edge'));
     const step=o.solid?0.08:1;
     for(let d=L;d>0.0001;d=+(d-step).toFixed(3)){ const k=Math.round(d); out+=K.poly(at(d),o.solid?'':'slice',o.solid?'fill:#99f6e4;stroke:none':`fill:${k%2?'#d5eaea':'#e6fbf6'}`); }
     if(o.solid) pts.forEach(([u,v])=>out+=K.line(P(u,0,v),P(u,L,v),'edge','opacity:.5'));
-    out+=K.poly(at(0),'slice front','fill:#5eead4');
-    const cx=pts.reduce((a,p)=>a+p[0],0)/pts.length, cz=pts.reduce((a,p)=>a+p[1],0)/pts.length; const C=P(cx,0,cz);
+    out+=K.poly(at(0),'slice front','fill:url(#prismFace)');
+    const cx=pts.reduce((a,p)=>a+p[0],0)/pts.length, cz=pts.reduce((a,p)=>a+p[1],0)/pts.length; const C=x===XS.L?P(2,0,.48):P(cx,0,cz);
     out+=`<text class="dl" x="${C[0]}" y="${C[1]}" style="fill:#115e59;font-size:14px">${o.al||'A = '+x.A+' cm²'}</text>`;
     out+=K.dim(P(mx,0,0),P(mx,L,0),o.ll||`${L} cm`,'b',16);
     return out;
@@ -94,13 +98,13 @@ window.AV=window.AV||{};
 
   /* ================= V3 cylinder ================= */
   function cylDraw(K,r,h,o={}){
-    const s=o.s||30, R=r*s, ry=R*.32, cx=W/2, yb=H-40-ry; let out='';
+    const s=o.s||30, R=r*s, ry=R*.32, cx=W/2, yb=H-40-ry; let out=`<defs>${roundPaint}</defs>`;
     const yz=z=>yb-z*s;
     if(o.ghost) out+=`<path d="M${cx-R} ${yz(o.ghost)}L${cx-R} ${yb}A${R} ${ry} 0 0 0 ${cx+R} ${yb}L${cx+R} ${yz(o.ghost)}" fill="none" stroke="#b9ad94" stroke-dasharray="5 4"/><ellipse cx="${cx}" cy="${yz(o.ghost)}" rx="${R}" ry="${ry}" fill="none" stroke="#b9ad94" stroke-dasharray="5 4"/>`;
     if(h===0){ out+=`<ellipse class="shape" cx="${cx}" cy="${yb}" rx="${R}" ry="${ry}" style="fill:#ddd6fe"/>`; }
     for(let z=0;z<h;z++){ const yt=yz(z+1), y0=yz(z), c=LAYER[(z+3)%LAYER.length];
-      out+=`<path d="M${cx-R} ${yt}L${cx-R} ${y0}A${R} ${ry} 0 0 0 ${cx+R} ${y0}L${cx+R} ${yt}A${R} ${ry} 0 0 1 ${cx-R} ${yt}Z" fill="${c[2]}" stroke="#3d3a33" stroke-width="1"/>`;
-      out+=`<ellipse cx="${cx}" cy="${yt}" rx="${R}" ry="${ry}" fill="${c[1]}" stroke="#3d3a33" stroke-width="1"/>`; }
+      out+=`<path d="M${cx-R} ${yt}L${cx-R} ${y0}A${R} ${ry} 0 0 0 ${cx+R} ${y0}L${cx+R} ${yt}A${R} ${ry} 0 0 1 ${cx-R} ${yt}Z" fill="url(#roundSide${(z+3)%LAYER.length})" stroke="#34496c" stroke-width=".9"/>`;
+      out+=`<ellipse cx="${cx}" cy="${yt}" rx="${R}" ry="${ry}" fill="${c[1]}" stroke="#34496c" stroke-width=".9"/>`; }
     const top=yz(h);
     out+=`<line x1="${cx}" y1="${top}" x2="${cx+R}" y2="${top}" stroke="${K.COL.r}" stroke-width="2.5"/><circle cx="${cx}" cy="${top}" r="2.5"/>`;
     out+=`<text class="dl" x="${cx+R/2}" y="${top-12}" style="fill:${K.COL.r}">${o.rl||'r = '+K.fmt(r)+' cm'}</text>`;

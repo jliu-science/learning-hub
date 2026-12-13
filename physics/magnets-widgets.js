@@ -3,8 +3,16 @@ window.MagnetWidgets = (function(){
   const K = window.Kit;
   const INK='#1d1b16', MUTED='#8a8270', LINE='#d9d1bf', NC='#d0402b', SC='#3b82c4', CU='#c2410c', LIVE='#dc2626', OFF='#9ca3af';
 
-  const bar=(x,y,w,h,left,right)=>`<rect x="${x}" y="${y}" width="${w/2}" height="${h}" fill="${left==='N'?NC:SC}" stroke="${INK}" stroke-width="2"/><rect x="${x+w/2}" y="${y}" width="${w/2}" height="${h}" fill="${right==='N'?NC:SC}" stroke="${INK}" stroke-width="2"/>
-    <text x="${x+w/4}" y="${y+h/2+6}" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">${left}</text><text x="${x+3*w/4}" y="${y+h/2+6}" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">${right}</text>`;
+  // The pole colours remain the scientific key; enamel sheen and machined edges give the bars substance.
+  let barSerial=0;
+  const bar=(x,y,w,h,left,right)=>{ const id='mgEnamel'+(++barSerial); return `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".38"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs>
+    <ellipse cx="${x+w/2}" cy="${y+h+3}" rx="${w*.49}" ry="3" fill="#2d2620" opacity=".16"/>
+    <path d="M${x} ${y}l5 -6h${w/2-5}v6Z" fill="${left==='N'?NC:SC}" stroke="${INK}" stroke-width="1"/><path d="M${x+w/2} ${y-6}h${w/2-5}l5 6h${-w/2}Z" fill="${right==='N'?NC:SC}" stroke="${INK}" stroke-width="1"/>
+    <path d="M${x+5} ${y-5}h${w-10}" stroke="#fff" opacity=".5"/>
+    <rect x="${x}" y="${y}" width="${w/2}" height="${h}" fill="${left==='N'?NC:SC}"/><rect x="${x+w/2}" y="${y}" width="${w/2}" height="${h}" fill="${right==='N'?NC:SC}"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="url(#${id})" stroke="${INK}" stroke-width="1.5"/>
+    <path d="M${x+w/2} ${y}v${h}" stroke="${INK}" stroke-opacity=".45"/><path d="M${x+3} ${y+3}h${w-6}" stroke="#fff" opacity=".55"/>
+    <text x="${x+w/4}" y="${y+h/2+6}" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">${left}</text><text x="${x+3*w/4}" y="${y+h/2+6}" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">${right}</text>`; };
 
   /* ---------------- 2.3.1 Two magnets: attract or repel ----------------
      Both magnets sit on a table and really move: unlike poles snap together, like poles push apart.
@@ -14,7 +22,8 @@ window.MagnetWidgets = (function(){
     el.innerHTML=`<div class="row"><button class="btn ghost small" id="tmfa">Flip magnet A</button><button class="btn ghost small" id="tmfb">Flip magnet B</button><button class="btn ghost small" id="tmr">Pull apart</button>
         <span class="hint"><b>Tap</b> a magnet to flip it. <b>Drag</b> to move it.</span></div>
       <div class="stage" style="margin-top:8px"><svg viewBox="0 0 640 190" id="tmsvg" aria-label="Two bar magnets on a table">
-        <rect x="0" y="${Y+H+4}" width="640" height="10" fill="#e9e1cf"/><line x1="0" y1="${Y+H+4}" x2="640" y2="${Y+H+4}" stroke="${INK}" stroke-width="1.5"/>
+        <defs><linearGradient id="tmwood" x2="0" y2="1"><stop stop-color="#f0d3a4"/><stop offset=".2" stop-color="#dcb47e"/><stop offset="1" stop-color="#a97948"/></linearGradient></defs>
+        <rect x="0" y="${Y+H+4}" width="640" height="10" fill="url(#tmwood)"/><path d="M0 124Q90 121 180 125T370 124T640 125M0 128Q180 125 320 129T640 128" fill="none" stroke="#83552f" stroke-width=".6" opacity=".4"/><line x1="0" y1="${Y+H+4}" x2="640" y2="${Y+H+4}" stroke="#795331" stroke-width="1.5"/>
         <text id="tmword" x="320" y="34" text-anchor="middle" font-size="24" font-weight="700" letter-spacing="2"></text><g id="tmarr"></g>
         <g id="tmA" class="grab"><g class="fl"></g><text x="${W/2}" y="${Y+H+36}" text-anchor="middle" font-size="15" fill="${MUTED}">magnet A</text></g>
         <g id="tmB" class="grab"><g class="fl"></g><text x="${W/2}" y="${Y+H+36}" text-anchor="middle" font-size="15" fill="${MUTED}">magnet B</text></g></svg></div>
@@ -25,11 +34,12 @@ window.MagnetWidgets = (function(){
       const p=m.ft>.5?[m.p[1],m.p[0]]:m.p; // halfway through the turn the poles swap sides
       g.querySelector('.fl').setAttribute('transform',`translate(0 ${Y+H/2}) scale(1 ${Math.max(.04,sy)}) translate(0 ${-Y-H/2})`);
       g.querySelector('.fl').innerHTML=bar(0,Y,W,H,p[0],p[1]); }
-    function draw(){ paint(A,$('#tmA')); paint(B,$('#tmB')); const g=gap(), lk=like(), f=Math.min(60,4000/((g+18)*(g+18))*14);
+    function draw(){ paint(A,$('#tmA')); paint(B,$('#tmB')); const g=gap(), lk=like(), f=16+44*Math.min(1,4000/((g+18)*(g+18))*14/60); // Keep even weak, qualitative arrows longer than their heads.
       $('#tmarr').innerHTML=stuck||g>260?'':K.arrow(A.x+W/2,Y-14,A.x+W/2+(lk?-f:f),Y-14,INK,3.5,10)+K.arrow(B.x+W/2,Y-14,B.x+W/2+(lk?f:-f),Y-14,INK,3.5,10);
       const w=$('#tmword'); w.textContent=lk?'REPEL':'ATTRACT'; w.setAttribute('fill',lk?SC:NC);
       $('#tmv').innerHTML=`Facing poles: <b>${A.p[1]}</b> and <b>${B.p[0]}</b>. ${lk?'<b>Like poles repel</b>: the magnets push each other apart.':'<b>Unlike poles attract</b>: the magnets pull together.'} ${stuck?'They have <b>snapped together</b>.':g<40?'Very close, so the force is <b>strong</b>.':g>220?'Far apart, so the force is <b>weak</b>.':'The <b>closer</b> they are, the <b>stronger</b> the force.'} Magnetic force is a <b>non-contact force</b>.`; }
-    function tick(t){ const dt=last?Math.min(32,t-last)/16:1; last=t; let moving=false;
+    const magnetStage=$('#tmsvg');
+    function tick(t){ if(!magnetStage.isConnected) return; const dt=last?Math.min(32,t-last)/16:1; last=t; let moving=false;
       [A,B].forEach(m=>{ if(m.ft>0){ m.ft=Math.min(1,m.ft+.06*dt); if(m.ft>=1){ m.ft=0; m.p=[m.p[1],m.p[0]]; } moving=true; } });
       if(!A.ft&&!B.ft&&!stuck){ const g=gap(), lk=like(), k=1600/((g+24)*(g+24)), F=lk?(g>200?0:k):-Math.max(.22,k); // unlike poles always pull in (a little force even far away)
         if(held!==A) A.v+= -F*dt; if(held!==B) B.v+= F*dt;
@@ -70,8 +80,8 @@ window.MagnetWidgets = (function(){
       return out; }
     // compass: rotates smoothly towards the field while you drag
     let cx=310, cy=60, ang=0, raf=0;
-    const needle=(s=1)=>`<path d="M0 -5 L22 0 L0 5Z" fill="${NC}"/><path d="M0 -5 L-22 0 L0 5Z" fill="#e5e7eb" stroke="${INK}" stroke-width=".8"/><circle r="2.5" fill="${INK}"/>`;
-    function paintC(){ $('#cpc').innerHTML=mode?'':`<g transform="translate(${cx} ${cy})"><circle r="30" fill="#fff" stroke="${INK}" stroke-width="2.5"/><circle r="25" fill="none" stroke="${LINE}"/><text y="-17" text-anchor="middle" font-size="9" fill="${MUTED}">N</text><g transform="rotate(${ang})">${needle()}</g></g>`; }
+    const needle=(s=1)=>`<path d="M0 -5 L22 0 L0 5Z" fill="${NC}"/><path d="M0 -5 L-22 0 L0 5Z" fill="#e5e7eb" stroke="${INK}" stroke-width=".8"/><path d="M-21 0H21L0 5Z" fill="#000" opacity=".16"/><circle r="3" fill="#bba568" stroke="#57451f" stroke-width=".8"/><circle cx="-.7" cy="-.7" r="1" fill="#fff4c7"/>`;
+    function paintC(){ $('#cpc').innerHTML=mode?'':`<g transform="translate(${cx} ${cy})"><defs><linearGradient id="cpbezel" x2=".8" y2="1"><stop stop-color="#f4e3b8"/><stop offset=".35" stop-color="#ad8e4c"/><stop offset=".55" stop-color="#f6e5b8"/><stop offset="1" stop-color="#8d7138"/></linearGradient><radialGradient id="cpglass" cx=".3" cy=".25"><stop stop-color="#fff"/><stop offset="1" stop-color="#ece9df"/></radialGradient></defs><circle cy="2" r="29" fill="#2d2620" opacity=".16"/><circle r="29" fill="url(#cpbezel)" stroke="#655332" stroke-width="1.5"/><circle r="25" fill="url(#cpglass)" stroke="#7d6b46"/>${Array.from({length:24},(_,i)=>`<path d="M0 -24v${i%6===0?4:2}" transform="rotate(${i*15})" stroke="#96866b" stroke-width="${i%6===0?1.1:.6}"/>`).join('')}<text y="-15" text-anchor="middle" font-size="8" fill="${MUTED}">N</text><g transform="rotate(${ang})">${needle()}</g><path d="M-18 -12A22 22 0 0 1 13 -19" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/></g>`; }
     function spin(){ const [fx,fy]=field(cx,cy); let t=Math.atan2(fy,fx)*180/Math.PI, d=((t-ang+540)%360)-180; ang+=d*.18; paintC(); if(Math.abs(d)>.3&&el.isConnected) raf=requestAnimationFrame(spin); else raf=0; }
     const nudge=()=>{ if(!raf) raf=requestAnimationFrame(spin); };
     function readout(x,y){ const m=field(x,y)[2], s=Math.min(1,Math.sqrt(m/0.0006)); $('#cpbar').style.width=Math.round(s*100)+'%'; $('#cpstr').innerHTML=s>.6?'strong':s>.3?'medium':'weak'; }
@@ -130,7 +140,7 @@ window.MagnetWidgets = (function(){
     const V=()=>VARS.find(v=>v.k===f);
     // 20 paper clips that stay in the DOM so they can really move (CSS transition on transform)
     const clipPath='M-3 -8 v15 a3 3 0 0 0 6 0 v-17 a4.5 4.5 0 0 0 -9 0 v19 a6 6 0 0 0 12 0 v-15';
-    $('#emclips').innerHTML=Array.from({length:NCLIP},(_,i)=>`<g class="emclip" style="transition:transform .38s cubic-bezier(.3,1.3,.5,1)"><path d="${clipPath}" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"/></g>`).join('');
+    $('#emclips').innerHTML=Array.from({length:NCLIP},(_,i)=>`<g class="emclip" style="transition:transform .38s cubic-bezier(.3,1.3,.5,1)"><path d="${clipPath}" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/><path d="${clipPath}" fill="none" stroke="#cbd5e1" stroke-width=".9" stroke-linecap="round"/></g>`).join('');
     const clips=[...el.querySelectorAll('.emclip')];
     const pileAt=i=>`translate(${196+(i%10)*18+((i*7)%5)}px,${398-Math.floor(i/10)*7}px) rotate(${84+(i*29)%18}deg)`;
     const upAt=i=>`translate(${192+(i%10)*19}px,${i<10?236:262}px) rotate(${(i*37)%14-7}deg)`;
@@ -138,18 +148,18 @@ window.MagnetWidgets = (function(){
     function circuit(){
       const needSw=!on&&tested[f][set[f]]===undefined, cur=on?LIVE:OFF, wireCol=set.wire==='copper'?'#c2410c':'#6b7280';
       const coreCol=set.core==='iron'?'#8b8f98':set.core==='steel'?'#55606e':'#dfe3e8';
-      const turns=Math.round(set.coils/2.5)+2; let coil=''; for(let i=0;i<turns;i++){ const x=186+i*(190/turns); coil+=`<path d="M${x} 186 C${x+7} 180 ${x+12} 232 ${x+5} 226" stroke="${wireCol}" stroke-width="${f==='wire'||f==='coils'?4:3.5}" fill="none"/>`; }
+      const turns=Math.round(set.coils/2.5)+2; let coil=''; for(let i=0;i<turns;i++){ const x=186+i*(190/turns); coil+=`<path d="M${x} 186 C${x+7} 180 ${x+12} 232 ${x+5} 226" stroke="url(#emcopper)" stroke-width="${f==='wire'||f==='coils'?4:3.5}" fill="none" stroke-linecap="round"/><path d="M${x+1} 187Q${x+5} 189 ${x+6} 199" stroke="${set.wire==='copper'?'#ffd1a0':'#e5e7eb'}" stroke-width=".8" fill="none" opacity=".85"/>`; }
       const hl=k=>f===k?AC:MUTED, wt=k=>f===k?700:400;
-      return `<rect x="0" y="0" width="680" height="420" fill="#fffdf8"/>
+      return `<defs><linearGradient id="emcore" x2="0" y2="1"><stop stop-color="#eef1f5"/><stop offset=".22" stop-color="${coreCol}"/><stop offset=".55" stop-color="${coreCol}"/><stop offset="1" stop-color="#48515c"/></linearGradient><linearGradient id="emcopper" x2="0" y2="1"><stop stop-color="${set.wire==='copper'?'#ffcf9b':'#d1d5db'}"/><stop offset=".3" stop-color="${wireCol}"/><stop offset=".7" stop-color="${wireCol}"/><stop offset="1" stop-color="${set.wire==='copper'?'#762c13':'#374151'}"/></linearGradient><linearGradient id="embattery" x2="1" y2="0"><stop stop-color="#e4e7eb"/><stop offset=".27" stop-color="#fff"/><stop offset="1" stop-color="#a8b0bb"/></linearGradient></defs><rect x="0" y="0" width="680" height="420" fill="#fffdf8"/>
         <line x1="20" y1="408" x2="420" y2="408" stroke="${INK}" stroke-width="2"/>
         <path d="M80 124 L80 92 L190 92 M250 92 L400 92 L400 206 L384 206 M178 206 L80 206 L80 186" fill="none" stroke="${cur}" stroke-width="3" ${on?'stroke-dasharray="10 6" class="emflow"':''}/>
-        <rect x="58" y="124" width="44" height="62" fill="#fff" stroke="${f==='pd'?AC:INK}" stroke-width="${f==='pd'?3.5:2.5}"/><rect x="72" y="117" width="16" height="7" fill="${INK}"/>
+        <rect x="58" y="124" width="44" height="62" rx="5" fill="url(#embattery)" stroke="${f==='pd'?AC:INK}" stroke-width="${f==='pd'?3.5:2.5}"/><path d="M59 130h42v11H59ZM59 177h42v7H59Z" fill="#334155"/><rect x="72" y="117" width="16" height="7" rx="2" fill="#94a3b8" stroke="#475569"/><path d="M77 134h6m-3-3v6" stroke="#fff" stroke-width="1.1"/>
         <text x="80" y="161" text-anchor="middle" font-size="15" font-weight="700" class="mono" fill="${f==='pd'?AC:INK}">${set.pd}</text>
         <g id="emsw" style="cursor:pointer"><rect x="180" y="62" width="80" height="50" fill="transparent"/><circle cx="194" cy="92" r="5" fill="${INK}"/><circle cx="246" cy="92" r="5" fill="${INK}"/>
           <line x1="194" y1="92" x2="${on?246:238}" y2="${on?92:64}" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
           <text x="220" y="${on?78:52}" text-anchor="middle" font-size="14" font-weight="700" fill="${on?LIVE:AC}">${on?'ON':needSw?'click the switch':'switch'}</text>
           ${needSw?`<circle cx="220" cy="84" r="26" fill="none" stroke="${AC}" stroke-width="3"><animate attributeName="r" values="22;34;22" dur="1.3s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.15;1" dur="1.3s" repeatCount="indefinite"/></circle>`:''}</g>
-        <rect x="178" y="190" width="206" height="32" rx="4" fill="${coreCol}" stroke="${f==='core'?AC:INK}" stroke-width="${f==='core'?3.5:2.5}"/>${coil}
+        <rect x="178" y="190" width="206" height="32" rx="4" fill="url(#emcore)" stroke="${f==='core'?AC:INK}" stroke-width="${f==='core'?3.5:2.5}"/><path d="M181 194h200M181 218h200" stroke="#fff" stroke-width=".8" opacity=".45"/><ellipse cx="181" cy="206" rx="3" ry="12" fill="${coreCol}" stroke="#58616d" stroke-width=".7"/>${coil}
         <text x="50" y="160" text-anchor="end" font-size="13" fill="${hl('pd')}" font-weight="${wt('pd')}">p.d.</text>
         <text x="281" y="180" text-anchor="middle" font-size="13" fill="${MUTED}"><tspan fill="${hl('coils')}" font-weight="${wt('coils')}">${set.coils} coils</tspan> of <tspan fill="${hl('wire')}" font-weight="${wt('wire')}">${set.wire}</tspan> wire on <tspan fill="${hl('core')}" font-weight="${wt('core')}">${set.core==='iron'?'an':'a'} ${set.core}</tspan> core</text>
         ${on||held?`<text x="281" y="318" text-anchor="middle" font-size="30" font-weight="700" class="mono" fill="${INK}" id="emcount">${held}</text><text x="281" y="338" text-anchor="middle" font-size="13" fill="${MUTED}">paper clips picked up</text>`:''}
@@ -218,6 +228,9 @@ window.MagnetWidgets = (function(){
         <radialGradient id="bbrass" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#a16207"/></radialGradient></defs>
       <rect x="0" y="0" width="680" height="440" fill="#fffdf8"/>
       <rect x="168" y="28" width="476" height="396" rx="16" fill="url(#bwood)" stroke="#b9975b" stroke-width="2"/>
+      <rect x="173" y="33" width="466" height="386" rx="12" fill="none" stroke="#fff7df" stroke-width="2" opacity=".65"/>
+      <path d="M183 66Q320 58 460 68T629 64M183 195Q295 184 418 196T629 190M183 281Q310 271 450 282T629 278M183 402Q290 390 460 402T629 398" stroke="#b89458" stroke-width=".8" opacity=".25" fill="none"/>
+      ${[[186,46],[626,46],[186,406],[626,406]].map(([x,y])=>`<circle cx="${x}" cy="${y+1}" r="5" fill="#957743" opacity=".35"/><circle cx="${x}" cy="${y}" r="4" fill="url(#bbrass)" stroke="#80642f" stroke-width=".7"/><path d="M${x-2} ${y+2}l4-4" stroke="#6a542c" stroke-width="1"/>`).join('')}
       <!-- wires -->
       <path d="M82 142 L82 118 L190 118 M190 118 L250 118 M392 120 L404 120 L404 50 L420 50 M548 164 L548 384 L190 384 M82 272 L82 314 M108 342 L132 342 L132 384 L190 384" fill="none" stroke="${W}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" ${flow}/>
       <!-- battery -->
@@ -238,7 +251,7 @@ window.MagnetWidgets = (function(){
       <text x="320" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="${live?'#b91c1c':'#78716c'}">${live?'magnetic':'not magnetic'}</text>
       <!-- gong -->
       <g transform="translate(${shake} 0)"><rect x="312" y="384" width="16" height="24" fill="#a8a29e" stroke="#57534e"/>
-        <circle cx="320" cy="322" r="66" fill="url(#bgong)" stroke="#6b4f12" stroke-width="2"/><circle cx="320" cy="322" r="44" fill="none" stroke="#f8eec6" stroke-width="2" opacity=".6"/><circle cx="320" cy="322" r="8" fill="#57534e"/></g>${waves}
+        <ellipse cx="322" cy="327" rx="65" ry="64" fill="#6b4f12" opacity=".15"/><circle cx="320" cy="322" r="66" fill="url(#bgong)" stroke="#6b4f12" stroke-width="2"/><circle cx="320" cy="322" r="62" fill="none" stroke="#fff0bd" opacity=".6"/>${[28,36,44,52].map(r=>`<circle cx="320" cy="322" r="${r}" fill="none" stroke="#7e5c18" stroke-width=".5" opacity=".25"/>`).join('')}<path d="M270 302A54 54 0 0 1 333 270" fill="none" stroke="#fff8d7" stroke-width="3" opacity=".5"/><circle cx="320" cy="322" r="8" fill="url(#bbrass)" stroke="#6b4f12"/><path d="M316 325l8-6" stroke="#6b4f12" stroke-width="2"/></g>${waves}
       <!-- armature on its hinge (bracket at the top), hammer at the bottom -->
       <rect x="418" y="38" width="24" height="16" rx="2" fill="#a8a29e" stroke="#57534e"/><circle cx="420" cy="50" r="4" fill="url(#bbrass)"/>
       <g transform="rotate(${a*8} ${BELL_PIV.x} ${BELL_PIV.y})">
@@ -366,6 +379,8 @@ window.MagnetWidgets = (function(){
         <rect x="0" y="0" width="680" height="420" fill="#fffdf8"/>
         <!-- case -->
         <rect x="146" y="34" width="340" height="370" rx="18" fill="url(#ccase)" stroke="#94a3b8" stroke-width="2.5"/>
+        <rect x="152" y="40" width="328" height="358" rx="13" fill="none" stroke="#fff" stroke-width="2"/><path d="M157 391h318" stroke="#b6bfca" stroke-width="2"/>
+        ${[[161,49],[471,49],[161,389],[471,389]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="url(#ciron)" stroke="#64748b" stroke-width=".7"/><path d="M${x-2} ${y}h4" stroke="#334155" stroke-width="1"/>`).join('')}
         <!-- wires: in → arm pivot; contact → coil; coil → out -->
         <path d="M20 ${P.y} L${P.x} ${P.y}" stroke="${col}" stroke-width="${w}" ${flow}/>
         <path d="M320 172 L320 290 L398 290 M444 352 L462 352 L462 394 L20 394" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" ${flow}/>

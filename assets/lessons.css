@@ -139,3 +139,17 @@ body.atlas.studio-v1 .stage.book-lab{background:linear-gradient(#edf4ff,#fff 58%
   .book-lab .pb-detail{grid-template-columns:1fr;padding:14px;gap:12px}
   .book-lab #pbloupe{max-width:270px;margin:auto}
 }
+
+/* A quiet surface behind equipment. Graphs and scales keep their own grids. */
+body.atlas.studio-v1 .stage:not(.book-lab),
+body.atlas.studio-v1 .bench,
+body.atlas.studio-v1 .vx > :first-child,
+body.atlas.studio-v1.maths .msplit > .mleft,
+body.atlas.studio-v1.maths .mleft.mfull{
+  background:linear-gradient(165deg,#f1f6ff 0%,#fff 52%,#f6f9fe 100%)!important;
+}
+body.atlas.studio-v1 .stage:has(#dsvg){padding:0!important;overflow:hidden}
+body.atlas.studio-v1 .stage #dsvg{max-width:none!important;max-height:none!important}
+body.atlas.studio-v1 .stage :is(#lfsvg,#sssvg,#chsvg,#spsvg,#mfsvg,#ebsvg){
+  filter:none;display:block;margin-inline:auto
+}
