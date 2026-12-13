@@ -16,9 +16,9 @@ const L1 = {
   hook:'With a magnet you can make something move without even touching it. How?',
   goals:['Describe how magnets interact','Describe how magnetic field diagrams tell you about the direction and strength of a magnetic field','Explain observations about navigation using the Earth’s magnetic field'],
   keywords:[
-    {word:'Magnet',t:'magnet',def:'Has two magnetic poles: a north-seeking pole and a south-seeking pole.',example:"A bar magnet attracts iron clips."},
-    {word:'Magnetic poles',t:'magnet',def:'The two ends of a magnet: north-seeking and south-seeking. Like poles repel, unlike poles attract.',example:"Two north poles repel each other."},
-    {word:'Magnetic field',t:'field',def:'The region around a magnet where a magnetic material feels a force.',example:"A compass needle turns near a bar magnet."},
+    {word:'Magnet',t:'magnet',def:'Has two magnetic poles: a north-seeking pole and a south-seeking pole.',example:"A bar magnet attracts a steel paper clip."},
+    {word:'Magnetic poles',t:'magnet',def:'The two ends of a magnet: north-seeking and south-seeking. Like poles repel, unlike poles attract.',example:"Two north-seeking poles repel each other."},
+    {word:'Magnetic field',t:'field',def:'The region around a magnet where a magnetic material feels a force.',example:"A compass needle lines up with the magnetic field near a bar magnet."},
     {word:'Magnetic force',t:'field',def:'The force on iron, steel, cobalt or nickel in a magnetic field. It is a non-contact force.',example:"A magnet pulls an iron nail towards it without touching it."},
     {word:'Magnetic field lines',t:'field',def:'Lines that show the magnetic field. They go from the north pole to the south pole, and are closer together where the field is stronger.',example:"Outside a bar magnet, arrows point from north to south."},
     {word:'Permanent magnet',t:'magnet',def:'A magnet that has its own magnetic field.',example:"A fridge magnet stays magnetic without a current."},
@@ -90,7 +90,7 @@ const L2 = {
     {word:'Solenoid',t:'electro',def:'Lots of loops of wire wound together to make a coil.',example:"A wire wound into a long coil forms a solenoid."},
     {word:'Electromagnet',t:'electro',def:'A solenoid with a current flowing through it. You can turn it on and off.',example:"A current in a coil can magnetise an iron core."},
     {word:'Core',t:'material',def:'A magnetic material in the centre of the coil. It makes the electromagnet much stronger.',example:"An iron rod inside a coil strengthens its magnetic field."},
-    {word:'Magnetise',t:'material',def:'To make a material into a magnet. Iron is easy to magnetise but loses its magnetism easily.',example:"A nearby magnet can temporarily magnetise an iron nail."}
+    {word:'Magnetise',t:'material',def:'To make a material into a magnet. Iron is easy to magnetise but loses its magnetism easily.',example:"Current in a coil can magnetise an iron core."}
   ],
   summary:[
     ['field','A wire with an electric current flowing through it has a <b>magnetic field</b> around it. The field lines are <b>circles</b>. In a circular loop of wire, the field lines at the centre are straight.'],
@@ -148,9 +148,9 @@ const L3 = {
   hook:'High-speed trains that use electromagnets can go faster than a Formula 1 car. They don’t have an engine. How do they work?',
   goals:['Explain why you choose an electromagnet rather than a permanent magnet for a purpose','Describe how electric bells, circuit breakers and loudspeakers work'],
   keywords:[
-    {word:'Electric bell',t:'device',def:'A circuit with an electromagnet, a switch and a battery. A ‘make and break’ switch keeps it ringing.',example:"An electromagnet attracts an armature to move the hammer."},
-    {word:'Circuit breaker',t:'device',def:'A safety device that switches off a circuit if the current is too large. It is a resettable switch.',example:"A large current can trip the switch and break the circuit."},
-    {word:'Loudspeaker',t:'device',def:'A coil, a cone and a magnet. The changing current makes the cone move in and out to make sound.',example:"A changing current in the coil makes the cone vibrate."}
+    {word:'Electric bell',t:'device',def:'A circuit with an electromagnet, a switch and a battery. A ‘make and break’ switch keeps it ringing.',example:"The electromagnet attracts the iron armature, moving the hammer to strike the bell."},
+    {word:'Circuit breaker',t:'device',def:'A safety device that switches off a circuit if the current is too large. It is a resettable switch.',example:"A large current makes the electromagnet attract the iron catch and break the circuit."},
+    {word:'Loudspeaker',t:'device',def:'A coil, a cone and a magnet. The changing current makes the cone move in and out to make sound.',example:"The magnet attracts and repels the coil, making the cone move in and out."}
   ],
   summary:[
     ['device','Press a doorbell switch and you complete a circuit. The <b>electric bell</b> contains an <b>electromagnet</b> that attracts the <b>iron armature</b>, which hits the bell.'],
@@ -207,11 +207,11 @@ Engine.start({
   final:{
     intro:'Mix it all together. A <b>selection</b> of the textbook’s End-of-Big-Idea questions (not all of them).',
     commandWords:[
-      ['State / Name','Give a short answer. One word or a phrase is fine.',"Name a magnetic material."],
-      ['Describe','Say what happens, step by step. No need to say why.',"Describe how a compass needle moves near a bar magnet."],
-      ['Explain','Say what happens AND why. Use “because” or “so”.',"Explain why an electromagnet can lift iron clips."],
-      ['Suggest','Use what you know to work out an answer to something new.',"Suggest a change that would make an electromagnet stronger."],
-      ['Draw','Draw a clear diagram. Field lines need arrows from N to S.',"Draw the field around a bar magnet and add arrows outside it."]
+      ['State / Name','Give a short answer. One word or a phrase is fine.',"Name a magnetic material.",{answer:'Iron is a magnetic material.',points:['Iron (or steel, cobalt or nickel)'],page:'36'}],
+      ['Describe','Say what happens, step by step. No need to say why.',"Describe how a compass needle moves near a bar magnet.",{answer:'The compass needle turns until it lines up with the magnetic field at its position. Its north-seeking end points in the direction of the field at that point.',points:['Needle turns to line up with the local magnetic field','North-seeking end points along the local field line in the direction of the arrow'],page:'37'}],
+      ['Explain','Say what happens AND why. Use “because” or “so”.',"Explain why an electromagnet with an iron core can lift steel paper clips.",{answer:'A current in the coil creates a magnetic field and magnetises the iron core, strengthening the field. Steel paper clips are magnetic, so the electromagnet attracts them.',points:['Current in the coil creates a magnetic field','The iron core is magnetised and strengthens the field','Steel paper clips are attracted by the magnetic force'],page:'38–39'}],
+      ['Suggest','Use what you know to work out an answer to something new.',"Suggest a change that would make an electromagnet stronger.",{answer:'Wind more turns of wire around the coil.',points:['Increase the number of turns of wire (or increase current or use an iron core)'],page:'39'}],
+      ['Draw','Draw a clear diagram. Field lines need arrows from N to S.',"Draw the field around a bar magnet and add arrows outside it.",{answer:'Draw curved field lines leaving the north-seeking pole and entering the south-seeking pole. Add arrows pointing from north to south outside the magnet, with lines closest together near the poles.',points:['Field lines curve from one pole to the other','Arrows outside point from north-seeking to south-seeking pole','Lines are closer together near the poles'],page:'37',diagram:'magnet'}]
     ],
     apply:[
       {scenario:'Two pairs of bar magnets. In diagram A they are placed S N | S N, so a north-seeking pole faces a south-seeking pole. In diagram B they are placed N S | S N, so two south-seeking poles face each other.',question:'Describe what would happen to the magnets in diagrams A and B.',marks:2,

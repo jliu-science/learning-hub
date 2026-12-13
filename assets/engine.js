@@ -61,6 +61,51 @@
   const dots = n => `<span class="dots">${[0,1,2].map(i=>`<i class="${i<n?'f':''}"></i>`).join('')}</span>`;
 
   /* ---------- flip cards ---------- */
+  function questionFigure(id){
+    if(id!=='energy') return '';
+    return `<svg class="energy-reading" viewBox="0 -10 260 135" role="img" aria-label="Daily energy in kJ for children aged 5 to 11. Both bars reach the fourth tick above zero. Each tick represents 2 000 kJ.">
+      <text x="8" y="6">Daily energy (kJ) · Ages 5–11</text>
+      ${[0,2,4,6,8,10].map(n=>`<path d="M53 ${102-8*n}H250" stroke="#cbd8e9"/><text x="47" y="${106-8*n}" text-anchor="end">${n?n+' 000':0}</text>`).join('')}
+      <path d="M84 102V38H130V102Z" fill="#23756e"/><path d="M174 102V38H220V102Z" fill="#bc5c28"/>
+      <text x="107" y="118" text-anchor="middle">Boys</text><text x="197" y="118" text-anchor="middle">Girls</text>
+    </svg>`;
+  }
+  function answerDiagram(id){
+    if(id==='leaf') return `<svg viewBox="0 0 260 184" role="img" aria-label="Equal arrows show air resistance upwards and weight downwards on a falling leaf.">
+      <path d="M100 72 Q62 97 100 112 Q138 97 100 72" fill="#dba24a" stroke="#875119" stroke-width="2"/>
+      <path d="M100 75V111" stroke="#875119" stroke-width="2"/>
+      <path fill="#08689a" d="M97 70V28H90L100 12L110 28H103V70Z"/>
+      <path fill="#b83e32" d="M97 114V156H90L100 172L110 156H103V114Z"/>
+      <text x="118" y="38" fill="#08689a">Air resistance</text><text x="118" y="157" fill="#b83e32">Weight</text>
+    </svg>`;
+    if(id==='magnet') return `<svg viewBox="0 0 260 184" role="img" aria-label="Magnetic field lines curve from N to S outside a bar magnet and are closer together near the poles.">
+      ${[1,-1].map(sign=>`<g transform="translate(0 92) scale(1 ${sign})">
+        ${[[2,12,77],[7,34,47],[12,60,25]].map(([a,c,y])=>`<path d="M81 ${a} C${c} ${a} ${c} ${y} 130 ${y} S${260-c} ${a} 179 ${a}" stroke="#245981" stroke-width="1.8" fill="none"/>
+        <path d="M125 ${y-4}l11 4-11 4Z" fill="#245981"/>`).join('')}
+      </g>`).join('')}
+      <path fill="#b43d33" d="M81 78h49v28H81z"/><path fill="#205788" d="M130 78h49v28h-49z"/>
+      <g fill="white" text-anchor="middle"><text x="105" y="97">N</text><text x="155" y="97">S</text></g>
+    </svg>`;
+    return '';
+  }
+  function answerPanel({answer,points,page,diagram}){
+    const panel=h('details',{class:'model-answer',hidden:''});
+    const label=points.length===1?'1 mark':points.length+' marks';
+    panel.appendChild(h('summary',{},`<span>Check answer</span><small>${label}</small>`));
+    const body=h('div',{class:'answer-body'},'<strong>Model answer</strong>'+answerDiagram(diagram));
+    const response=h('p');
+    response.textContent=answer;
+    body.append(response,h('strong',{},'Marking points'));
+    const list=h('ol');
+    points.forEach(point=>{
+      const item=h('li');
+      item.textContent=point;
+      list.appendChild(item);
+    });
+    body.append(list,h('small',{},'Textbook '+(page.includes('–')?'pp. ':'p. ')+page));
+    panel.appendChild(body);
+    return panel;
+  }
   function flipCards(words,wide=false,exam=false){
     const g=h('div',{class:'flips'+(wide?' wide':'')+(exam?' commands':'')});
     words.forEach((w,i)=>{
@@ -70,16 +115,25 @@
       const example=w.example?'<span class="card-example"><strong>'+(exam?'Try this':'Example')+'</strong>'+w.example+'</span>':'';
       b.innerHTML=`<span class="in">
         <span class="f"><span class="card-title">${mark}${w.word}</span><span class="card-action">Tap to flip &#8635;</span></span>
-        <span class="b" aria-hidden="true"><strong class="card-term">${w.word}</strong><span>${w.def}</span>${example}</span>
+        <span class="b" aria-hidden="true"><strong class="card-term">${w.word}</strong><span>${w.def}</span>${example}${questionFigure(w.guide?.figure)}</span>
       </span>`;
       const front=b.querySelector('.f'), back=b.querySelector('.b');
+      const panel=exam && w.guide ? answerPanel(w.guide) : null;
       b.onclick=()=>{
         const shown=b.classList.toggle('flipped');
         b.setAttribute('aria-pressed',String(shown));
         front.setAttribute('aria-hidden',String(shown));
         back.setAttribute('aria-hidden',String(!shown));
+        if(panel){
+          panel.hidden=!shown;
+          if(!shown) panel.open=false;
+        }
       };
-      g.appendChild(b);
+      if(panel){
+        const wrap=h('div',{class:'command-card'});
+        wrap.append(b,panel);
+        g.appendChild(wrap);
+      }else g.appendChild(b);
     });
     return g;
   }
@@ -623,8 +677,8 @@
     setAccent('#7c3aed'); header(c,'Whole topic','Final challenge',F.intro,null,[last.id,last.short],['glossary','Key word bank'],'trophy');
     const pool=[]; TOPIC.lessons.forEach(l=>l.quiz.forEach(q=>{ if(q.type!=='order') pool.push(q); }));
     tabs(c,[
-      {id:'exam',label:'Exam technique',render(p,goTab){ const d=card('Command words','What does each instruction ask you to do? Flip a card to check, then try the example question.');
-        d.appendChild(flipCards(F.commandWords.map(([word,def,example])=>({word,def,example})),true,true)); p.appendChild(d);
+      {id:'exam',label:'Exam technique',render(p,goTab){ const d=card('Command words','Flip a card and try the question. Open “Check answer” and give yourself one mark for each point you covered.');
+        d.appendChild(flipCards(F.commandWords.map(([word,def,example,guide])=>({word,def,example,guide})),true,true)); p.appendChild(d);
         p.appendChild(stepBridge({kicker:'Step 1 of 3 · Exam technique',text:'Ready to test the whole topic? Try 15 mixed questions across every lesson.',nextLabel:'Step 2: Mixed quiz (15) →',onNext:()=>goTab('quiz')}));
       }},
       {id:'quiz',label:'Mixed quiz',badge:15,render(p,goTab){ const d=card(); p.appendChild(d);

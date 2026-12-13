@@ -19,14 +19,14 @@ const L1 = {
   goals:['Sketch the forces when there are contact forces','Describe what happens when the resultant force is zero','Describe what affects friction and drag, and how to reduce them'],
   keywords:[
     {word:'Contact force',t:'balance',def:'A force that acts when surfaces are in contact, e.g. friction and air resistance.',example:"A hand pushes a door."},
-    {word:'Newton (N)',t:'balance',def:'The unit forces are measured in.',example:"A force meter might read 3 N."},
+    {word:'Newton (N)',t:'balance',def:'The unit forces are measured in.',example:"The force stretching the spring in the textbook example is 3 N."},
     {word:'Friction',t:'friction',def:'A contact force between two surfaces sliding (or trying to slide) across each other. It grips objects.',example:"Friction slows a sliding book."},
     {word:'Drag force',t:'drag',def:'The force slowing an object down as it moves through a fluid, such as air or water.',example:"A parachute experiences drag as it falls."},
     {word:'Air resistance',t:'drag',def:'The drag force on an object moving through air.',example:"A falling leaf feels an upward force from the air."},
-    {word:'Water resistance',t:'drag',def:'The drag force on an object moving through water.',example:"A swimmer feels a force opposing forward motion."},
-    {word:'Resultant force',t:'balance',def:'The overall force on an object when all the forces are added up.',example:"5 N right and 3 N left give 2 N right."},
-    {word:'Equilibrium',t:'balance',def:'When the resultant force is zero. The object stays still or moves at a steady speed in the same direction.',example:"At terminal speed, air resistance balances weight."},
-    {word:'Streamlined',t:'drag',def:'Shaped so it reduces air (or water) resistance.',example:"A smooth, tapered shape reduces drag in water."},
+    {word:'Water resistance',t:'drag',def:'The drag force on an object moving through water.',example:"A dolphin swimming through water experiences water resistance."},
+    {word:'Resultant force',t:'balance',def:'The overall force on an object when all the forces are added up.',example:"A falling leaf speeds up while its weight is greater than air resistance."},
+    {word:'Equilibrium',t:'balance',def:'When the resultant force is zero. The object stays still or moves at a steady speed in the same direction.',example:"A falling leaf moves at a steady speed when air resistance balances its weight."},
+    {word:'Streamlined',t:'drag',def:'Shaped so it reduces air (or water) resistance.',example:"A cyclist tucks her arms in to become more streamlined."},
     {word:'Lubrication',t:'friction',def:'Using oil or grease to reduce friction.',example:"Oil reduces friction between moving metal parts."}
   ],
   summary:[
@@ -96,14 +96,14 @@ const L2 = {
   hook:'Why don’t you fall through the chair you’re sitting on? The chair changes shape, or deforms, when you sit on it. This produces the force that pushes you up.',
   goals:['Describe how forces deform objects','Explain how solid surfaces provide a support force','Use Hooke’s Law and explain what a linear relationship means'],
   keywords:[
-    {word:'Deformation',t:'squash',def:'When forces change the shape of an object.',example:"A stretched rubber band changes shape."},
-    {word:'Compression',t:'squash',def:'What happens when forces squash an object.',example:"A cushion is compressed when you sit on it."},
-    {word:'Tension',t:'spring',def:'What happens when forces stretch an object.',example:"A taut rope pulls on both ends."},
-    {word:'Reaction force',t:'squash',def:'The support force from a chair or the floor, pushing back up on you.',example:"A table pushes upwards on a book."},
-    {word:'Extension',t:'spring',def:'The amount that something stretches when you exert a force on it.',example:"A spring that grows from 5 cm to 7 cm extends by 2 cm."},
+    {word:'Deformation',t:'squash',def:'When forces change the shape of an object.',example:"A golf ball deforms when it is hit."},
+    {word:'Compression',t:'squash',def:'What happens when forces squash an object.',example:"A chair is compressed slightly when you sit on it."},
+    {word:'Tension',t:'spring',def:'What happens when forces stretch an object.',example:"A bungee cord is in tension as it stretches."},
+    {word:'Reaction force',t:'squash',def:'The support force from a chair or the floor, pushing back up on you.',example:"The floor pushes upwards on you with a reaction force."},
+    {word:'Extension',t:'spring',def:'The amount that something stretches when you exert a force on it.',example:"A spring stretched from 4 cm to 6 cm has an extension of 2 cm."},
     {word:'Elastic limit',t:'spring',def:'Stretch a spring past this point and it will not go back to its original length.',example:"A spring stretched too far stays longer after unloading."},
-    {word:'Hooke’s Law',t:'spring',def:'If the extension doubles when you double the force, the object obeys Hooke’s Law.',example:"In the proportional range, doubling the load doubles the extension."},
-    {word:'Linear relationship',t:'spring',def:'A straight-line graph through the origin (0,0): force and extension are proportional.',example:"Equal increases in force give equal increases in extension on a straight-line graph."}
+    {word:'Hooke’s Law',t:'spring',def:'If the extension doubles when you double the force, the object obeys Hooke’s Law.',example:"For a spring obeying Hooke’s Law, doubling the force doubles its extension."},
+    {word:'Linear relationship',t:'spring',def:'A straight-line graph through the origin (0,0): force and extension are proportional.',example:"A spring obeying Hooke’s Law gives a straight-line force–extension graph through the origin."}
   ],
   summary:[
     ['squash','Forces can change the shape of objects: this is <b>deformation</b>. Squashing causes <b>compression</b>. Stretching causes <b>tension</b>.'],
@@ -174,10 +174,10 @@ const L3 = {
   keywords:[
     {word:'Pivot',t:'moment',def:'The point something turns around, e.g. the hinge of a door.',example:"A door turns about its hinges."},
     {word:'Moment',t:'moment',def:'The turning effect of a force. Moment = force × perpendicular distance from the pivot.',example:"The same push turns a door more easily farther from the hinges."},
-    {word:'Newton metres (Nm)',t:'moment',def:'The unit of a moment.',example:"A 4 N force at a perpendicular distance of 0.5 m gives 2 Nm."},
-    {word:'Law of moments',t:'moment',def:'In equilibrium, the sum of the clockwise moments = the sum of the anticlockwise moments.',example:"Opposite moments of 5 Nm each balance a see-saw."},
-    {word:'Centre of gravity',t:'gravity',def:'The point where all the weight of an object seems to act. Also called the centre of mass.',example:"A chair tips if the line of its weight passes beyond its base."},
-    {word:'Centre of mass',t:'gravity',def:'Another name for the centre of gravity.',example:"A uniform ruler balances at its midpoint."}
+    {word:'Newton metres (Nm)',t:'moment',def:'The unit of a moment.',example:"On the see-saw, 1 000 N acting 0.5 m from the pivot gives a moment of 500 Nm."},
+    {word:'Law of moments',t:'moment',def:'In equilibrium, the sum of the clockwise moments = the sum of the anticlockwise moments.',example:"On a balanced see-saw, a 500 Nm clockwise moment equals a 500 Nm anticlockwise moment."},
+    {word:'Centre of gravity',t:'gravity',def:'The point where all the weight of an object seems to act. Also called the centre of mass.',example:"A chair can topple when its centre of gravity moves beyond its base."},
+    {word:'Centre of mass',t:'gravity',def:'Another name for the centre of gravity.',example:"The weight of a chair seems to act through its centre of mass."}
   ],
   summary:[
     ['moment','When you open a door you use a <b>turning force</b>. It acts a certain distance from a <b>pivot</b>.'],
@@ -235,12 +235,12 @@ Engine.start({
   final:{
     intro:'Mix it all together. These questions need ideas from more than one lesson, like the real assessment.',
     commandWords:[
-      ['State / Name','Give a short answer. One word or a phrase is fine.',"Name the unit of force."],
-      ['Describe','Say what happens, step by step. No need to say why.',"Describe how the extension changes as you add weights."],
-      ['Explain','Say what happens AND why. Use “because” or “so”.',"Explain why a falling leaf eventually reaches a steady speed."],
-      ['Suggest','Use what you know to work out an answer to something new.',"Suggest how to reduce friction between moving parts."],
-      ['Sketch','Draw a simple diagram. Label the forces with arrows.',"Sketch the forces on a leaf falling at a steady speed."],
-      ['Calculate','Show your working and give the unit, e.g. N or Nm.',"Calculate the moment of a 6 N force acting at a perpendicular distance of 0.5 m."]
+      ['State / Name','Give a short answer. One word or a phrase is fine.',"Name the unit of force.",{answer:'The newton (N).',points:['newton (N)'],page:'20'}],
+      ['Describe','Say what happens, step by step. No need to say why.',"Describe how the extension changes as you increase the force on a spring obeying Hooke’s Law.",{answer:'The extension increases in direct proportion to the force. If the force doubles, the extension doubles.',points:['Extension increases as force increases','Doubling the force doubles the extension'],page:'23'}],
+      ['Explain','Say what happens AND why. Use “because” or “so”.',"Explain why a falling leaf eventually reaches a steady speed.",{answer:'As the leaf speeds up, air resistance increases until it equals the leaf’s weight. The resultant force is then zero, so the leaf falls at a steady speed.',points:['Air resistance increases as the leaf speeds up','Air resistance eventually equals weight','The resultant force is zero, so speed stays steady'],page:'21'}],
+      ['Suggest','Use what you know to work out an answer to something new.',"Suggest how to reduce friction between moving parts.",{answer:'Lubricate the moving parts with oil or grease.',points:['Use oil or grease as a lubricant'],page:'21'}],
+      ['Sketch','Draw a simple diagram. Label the forces with arrows.',"Sketch the forces on a leaf falling at a steady speed.",{answer:'Draw a leaf with an upward arrow labelled air resistance and an equal-length downward arrow labelled weight.',points:['Upward arrow labelled air resistance','Equal-length downward arrow labelled weight'],page:'21',diagram:'leaf'}],
+      ['Calculate','Show your working and give the unit, e.g. N or Nm.',"A girl pushes at right angles to a door with a force of 5 N. The handle is 0.75 m from the hinge. Calculate the moment about the hinge.",{answer:'Moment = force × perpendicular distance from pivot = 5 N × 0.75 m = 3.75 Nm.',points:['Multiply the force by the perpendicular distance from the hinge (5 N × 0.75 m).','Give the moment as 3.75 Nm.'],page:'25'}]
     ],
     apply:[
       {scenario:'A bird dives into a lake to catch a fish and moves through the water at a steady speed.',question:'Explain how the bird can be in equilibrium. Name the forces.',marks:3,

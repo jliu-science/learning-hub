@@ -363,3 +363,31 @@ body.atlas.studio-v1 .flip .b strong{color:#ffda91!important;font-weight:650}
 @media(max-width:900px){body.atlas.studio-v1 .flips.commands{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){body.atlas.studio-v1 .flips.commands{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){body.atlas.studio-v1 .flip .in{transition:none}}
+.atlas .command-card{display:grid;min-width:0;grid-template-rows:auto auto;align-content:start;gap:0}
+@supports(grid-template-rows:subgrid){
+  .atlas .command-card{grid-row:span 2;grid-template-rows:subgrid}
+}
+.atlas .command-card .flip{width:100%}
+.atlas .command-card .flip:not(.flipped) .energy-reading{display:none}
+.atlas .command-card .energy-reading{display:block;width:min(100%,285px);margin:auto;background:#f8fbff;fill:#132d51;font:500 12px Inter,"Segoe UI",sans-serif;border-radius:9px}
+.atlas .command-card .model-answer{
+  align-self:start;min-width:0;margin-top:6px;background:#fff;border:1px solid #c5d6e8;
+  border-radius:13px;color:#173156;font:400 15px/1.5 Inter,"Segoe UI",sans-serif
+}
+.atlas .model-answer summary{
+  cursor:pointer;display:flex;align-items:center;gap:8px;min-height:46px;
+  padding:9px 14px;color:#154d65;font-weight:650;list-style:none
+}
+.atlas .model-answer summary::-webkit-details-marker{display:none}
+.atlas .model-answer summary:hover{background:#e7f3f7;border-radius:12px}
+.atlas .model-answer summary:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 2px 4px 3px}
+.atlas .model-answer[open] summary:after{transform:rotate(225deg);margin-top:7px}
+.atlas .model-answer summary small{margin-left:auto;padding:2px 8px;background:#e7f4ef;color:#15594b;border-radius:10px;font-size:12px;white-space:nowrap}
+.atlas .answer-body{margin:0 15px;padding:14px 0;border-top:1px solid #d7e2ed;overflow-wrap:anywhere}
+.atlas .answer-body strong{color:#154d65;font-size:14px}
+.atlas .answer-body p{margin:5px 0 15px;white-space:pre-line}
+.atlas .answer-body ol{margin:6px 0 12px;padding-left:22px}
+.atlas .answer-body li{margin:5px 0}
+.atlas .answer-body li::marker{color:#176b60;font-weight:650}
+.atlas .answer-body small{color:#53657d}
+.atlas .answer-body svg{display:block;width:min(100%,280px);margin:8px auto;background:#f3f7fc;border-radius:10px;font:600 14px Inter,"Segoe UI",sans-serif}
