@@ -1,6 +1,6 @@
 /* Home-page check-in card & Weather Buddy.
-   Default is an original copyright-free screenprint Weather Buddy SVG that transforms with your mood;
-   the Picture studio (studio.js) lets each child use their own drawing or favourite character instead. */
+   Uses procedural HiDPI Canvas 2D textured illustrations (seeded gradients + editorial grain)
+   with lightweight ambient motion; Studio (studio.js) still lets learners use their own drawing. */
 (function(){
   const host=document.getElementById('buddy'); if(!host) return;
   const KEY='lh-mood-v1', d=new Date(), pad=n=>String(n).padStart(2,'0'), T=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -17,60 +17,113 @@
     {k:'grumpy', t:'Grumpy',  c:'#b91c1c', bg:'#fcecec', a:'shake', say:'Same face as me. Let’s fix that.',    f:`<path d="M7 7.5l4 2M19 7.5l-4 2" ${S}/>${eyes}<path d="M8 18q5-4 10 0" ${S}/>`}
   ];
 
-  /* Modern borderless screenprint / paper-cut weather illustrations (cohesive with subject covers) */
-  const INK='#233044';
-  const FL=`stroke="${INK}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"`;
-  const rays=(cx,cy,r1,r2,col='#f59e0b')=>Array.from({length:10},(_,i)=>{
-    const a=i*Math.PI/5, x1=(cx+Math.cos(a)*r1).toFixed(1), y1=(cy+Math.sin(a)*r1).toFixed(1), x2=(cx+Math.cos(a)*r2).toFixed(1), y2=(cy+Math.sin(a)*r2).toFixed(1);
-    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`;
-  }).join('');
-  const cloud='M38 106h82a21 21 0 0 0 2-41.9A29 29 0 0 0 65 53a23 23 0 0 0-23 23c0 1.3.1 2.6.3 3.8A17.5 17.5 0 0 0 38 106z';
-  const cheeks=(y=89)=>`<ellipse cx="59" cy="${y}" rx="6" ry="3.2" fill="#f47280" opacity=".5"/><ellipse cx="101" cy="${y}" rx="6" ry="3.2" fill="#f47280" opacity=".5"/>`;
-  const DEFS=`<defs>
-    <filter id="wb-sh" x="-20%" y="-20%" width="140%" height="145%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#1e293b" flood-opacity=".12"/></filter>
-    <linearGradient id="wb-sun" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd95a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
-    <linearGradient id="wb-cld" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e8eff7"/></linearGradient>
-  </defs>`;
-  const WEATHER={
-    default:`${DEFS}<circle cx="106" cy="48" r="34" fill="#fde68a" opacity=".45"/>${rays(106,48,25,33,'#f59e0b')}<circle cx="106" cy="48" r="21" fill="url(#wb-sun)"/>
-      <g filter="url(#wb-sh)"><path d="${cloud}" fill="url(#wb-cld)"/></g>
-      <circle cx="68" cy="82" r="3.2" fill="${INK}"/><circle cx="92" cy="82" r="3.2" fill="${INK}"/>
-      ${cheeks(88)}<path d="M74 90q6 5.5 12 0" fill="none" ${FL}/>`,
-    happy:`${DEFS}<circle cx="80" cy="66" r="48" fill="#fef08a" opacity=".5"/>${rays(80,66,36,47,'#f59e0b')}
-      <g filter="url(#wb-sh)"><circle cx="80" cy="66" r="31" fill="url(#wb-sun)"/></g>
-      <circle cx="68" cy="62" r="3.5" fill="${INK}"/><circle cx="92" cy="62" r="3.5" fill="${INK}"/>
-      <ellipse cx="58" cy="71" rx="6" ry="3.2" fill="#ef4444" opacity=".45"/><ellipse cx="102" cy="71" rx="6" ry="3.2" fill="#ef4444" opacity=".45"/>
-      <path d="M69 74q11 11 22 0" fill="none" ${FL}/>`,
-    excited:`${DEFS}<path d="M26 92a54 54 0 0 1 108 0" fill="none" stroke="#f47280" stroke-width="7" stroke-linecap="round" opacity=".85"/>
-      <path d="M33 92a47 47 0 0 1 94 0" fill="none" stroke="#fbbf24" stroke-width="7" stroke-linecap="round" opacity=".9"/>
-      <path d="M40 92a40 40 0 0 1 80 0" fill="none" stroke="#34d399" stroke-width="7" stroke-linecap="round" opacity=".85"/>
-      <path d="M47 92a33 33 0 0 1 66 0" fill="none" stroke="#60a5fa" stroke-width="7" stroke-linecap="round" opacity=".85"/>
-      <g filter="url(#wb-sh)"><circle cx="80" cy="88" r="26" fill="url(#wb-sun)"/></g>
-      <path d="M66 83q4.5-6 9 0M85 83q4.5-6 9 0" fill="none" ${FL}/>
-      <path d="M71 92h18q-1 9.5-9 9.5t-9-9.5z" fill="#e11d48"/>
-      <path d="M24 40l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5zM136 34l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#f59e0b"/>`,
-    calm:`${DEFS}<circle cx="80" cy="74" r="46" fill="#bae6fd" opacity=".35"/>
-      <g filter="url(#wb-sh)"><path d="${cloud}" fill="#e0f2fe"/></g>
-      <path d="M63 82q5.5 4.5 11 0M86 82q5.5 4.5 11 0" fill="none" ${FL}/>
-      ${cheeks(89)}<path d="M74 91q6 4.5 12 0" fill="none" ${FL}/>`,
-    tired:`${DEFS}<path d="M108 24a20 20 0 1 0 20 28 15.5 15.5 0 1 1-20-28z" fill="#fbbf24"/>
-      <g filter="url(#wb-sh)"><path d="${cloud}" fill="#e8eafc"/></g>
-      <path d="M63 83h10M87 83h10" fill="none" ${FL}/>
-      <circle cx="80" cy="93" r="3.5" fill="#94a3b8"/>
-      <text x="124" y="38" font-family="Fraunces,Georgia,serif" font-weight="600" font-size="16" fill="#6366f1">z</text>
-      <text x="135" y="26" font-family="Fraunces,Georgia,serif" font-weight="600" font-size="12" fill="#818cf8">z</text>`,
-    worried:`${DEFS}<g filter="url(#wb-sh)"><path d="${cloud}" fill="#e2e8f0"/></g>
-      <path d="M61 74l10-3.5M99 74l-10-3.5" fill="none" ${FL}/>
-      <circle cx="68" cy="83" r="3.2" fill="${INK}"/><circle cx="92" cy="83" r="3.2" fill="${INK}"/>
-      <path d="M72 94q4-3.5 8 0t8 0" fill="none" ${FL}/>
-      <path d="M58 114q3.5 7 0 10.5t0-10.5zM80 117q3.5 7 0 10.5t0-10.5zM102 114q3.5 7 0 10.5t0-10.5z" fill="#38bdf8"/>`,
-    grumpy:`${DEFS}<g filter="url(#wb-sh)"><path d="${cloud}" fill="#cbd5e1"/></g>
-      <path d="M61 75l12 4.5M99 75l-12 4.5" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>
-      <circle cx="68" cy="84" r="3.2" fill="${INK}"/><circle cx="92" cy="84" r="3.2" fill="${INK}"/>
-      <path d="M72 95q8-5.5 16 0" fill="none" ${FL}/>
-      <path d="M83 106l-8 13h7l-4 12 13-15h-7l5-10z" fill="#f59e0b"/>`
-  };
-  const weatherSvg=k=>`<svg class="nz-wsvg" viewBox="0 0 160 134" aria-hidden="true">${WEATHER[k]||WEATHER.default}</svg>`;
+  /* Procedural Canvas 2D observatory orbs (2x HiDPI, volumetric shading, tilted rings, editorial grain) */
+  const TAU=Math.PI*2;
+  const artCache={};
+  function makeRand(seed){ let s=seed; return ()=>(s=s*16807%2147483647)/2147483647; }
+  function addGrain(ctx,w,h,seed,amp=14){
+    const rand=makeRand(seed), img=ctx.getImageData(0,0,w,h), p=img.data;
+    for(let i=0;i<p.length;i+=4) if(p[i+3]>16){
+      const n=(rand()-.5)*amp;
+      p[i]=Math.max(0,Math.min(255,p[i]+n));
+      p[i+1]=Math.max(0,Math.min(255,p[i+1]+n));
+      p[i+2]=Math.max(0,Math.min(255,p[i+2]+n));
+    }
+    ctx.putImageData(img,0,0);
+  }
+  function drawStar(ctx,x,y,r,col){
+    ctx.save(); ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x,y-r);
+    for(const k of [1,-1]){ ctx.quadraticCurveTo(x,y,x+k*r*.72,y); ctx.quadraticCurveTo(x,y,x,y+k*r); }
+    ctx.fill(); ctx.restore();
+  }
+  function drawOrb(ctx,cx,cy,r,stops,bandCol,tilt,ringCols,seed){
+    const rand=makeRand(seed);
+    const arc=(rad,h,s,e,col,w)=>{ ctx.strokeStyle=col; ctx.lineWidth=w; ctx.beginPath(); ctx.ellipse(0,0,rad,h,0,s,e); ctx.stroke(); };
+    // Soft ambient glow
+    const halo=ctx.createRadialGradient(cx,cy,r*.4,cx,cy,r*1.85);
+    halo.addColorStop(0,stops[1]+'44'); halo.addColorStop(1,stops[1]+'00');
+    ctx.fillStyle=halo; ctx.beginPath(); ctx.arc(cx,cy,r*1.85,0,TAU); ctx.fill();
+
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(tilt);
+    // Back ring half
+    if(ringCols) ringCols.forEach(([rad,w,col])=>arc(rad,rad*.26,Math.PI,TAU,col,w));
+    // Volumetric sphere
+    ctx.save();
+    const g=ctx.createRadialGradient(-r*.45,-r*.5,r*.06,-r*.35,-r*.4,r*1.75);
+    stops.forEach((col,i)=>g.addColorStop(i/(stops.length-1),col));
+    ctx.shadowColor='rgba(12,22,46,.22)'; ctx.shadowBlur=12; ctx.shadowOffsetY=4;
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.fill();
+    ctx.shadowColor='transparent';
+    ctx.clip();
+    // Subtle planetary surface bands
+    for(let i=-28;i<28;i++){
+      const t=i/28, rx=r*Math.sqrt(Math.max(0,1-t*t));
+      ctx.beginPath(); ctx.ellipse(0,t*r,rx,.2*rx,0,0,Math.PI);
+      ctx.lineWidth=rand()*1.6+.3;
+      ctx.strokeStyle=i%7===0?bandCol[0]:bandCol[1];
+      ctx.globalAlpha=rand()*.22; ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    // Rim light
+    const rim=ctx.createRadialGradient(-r*.28,-r*.3,r*.45,-r*.28,-r*.3,r*1.32);
+    rim.addColorStop(0,'rgba(255,255,255,0)'); rim.addColorStop(.82,'rgba(8,14,38,.28)'); rim.addColorStop(1,'rgba(255,255,255,.35)');
+    ctx.fillStyle=rim; ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.fill();
+    ctx.restore();
+    // Front ring half
+    if(ringCols) ringCols.forEach(([rad,w,col])=>arc(rad,rad*.26,0,Math.PI,col,w));
+    ctx.restore();
+  }
+  function renderBuddyArt(k){
+    const key=k||'default';
+    if(artCache[key]) return artCache[key];
+    const W=128, H=112, cv=document.createElement('canvas');
+    cv.width=W*2; cv.height=H*2;
+    const ctx=cv.getContext('2d'); ctx.scale(2,2);
+    const cx=64, cy=56;
+
+    if(key==='default'){
+      drawOrb(ctx,cx,cy,28,['#e8ffff','#7cd4f8','#3874dc','#1c318f','#0e163f'],['#0c1d63','#c4f6ff'],-.34,[[46,2.8,'#e5a454'],[41,1.3,'#ffe9b3'],[52,.8,'rgba(147,197,253,.65)']],728);
+      drawStar(ctx,20,26,5.5,'#e5a454'); drawStar(ctx,108,82,4,'#60a5fa');
+      ctx.fillStyle='#f6a856'; ctx.beginPath(); ctx.arc(104,34,4.2,0,TAU); ctx.fill();
+    }else if(key==='happy'){
+      drawOrb(ctx,cx,cy,30,['#fffbe6','#fde047','#f59e0b','#c26d0a','#78350f'],['#92400e','#fef9c3'],-.18,[[44,1.2,'rgba(245,158,11,.55)'],[50,.8,'rgba(251,191,36,.35)']],101);
+      drawStar(ctx,22,24,6,'#f59e0b'); drawStar(ctx,106,30,4.5,'#eab308'); drawStar(ctx,102,84,4,'#f59e0b');
+    }else if(key==='excited'){
+      drawOrb(ctx,cx,cy,27,['#fff7ed','#fdba74','#ea580c','#b91c1c','#58111a'],['#7c2d12','#ffedd5'],-.42,[[46,3,'#fb923c'],[41,1.2,'#fef08a'],[52,1,'rgba(244,114,182,.6)']],202);
+      ctx.fillStyle='#fde047'; ctx.beginPath(); ctx.arc(24,72,4.5,0,TAU); ctx.fill();
+      ctx.fillStyle='#fb7185'; ctx.beginPath(); ctx.arc(105,34,3.8,0,TAU); ctx.fill();
+      drawStar(ctx,26,24,5.5,'#ea580c'); drawStar(ctx,104,82,5,'#f59e0b');
+    }else if(key==='calm'){
+      drawOrb(ctx,cx,cy,29,['#f0fdfa','#99f6e4','#14b8a6','#0f766e','#113b3d'],['#134e4a','#ccfbf1'],-.12,[[47,1.6,'rgba(45,212,191,.65)'],[52,.8,'rgba(153,246,228,.55)']],303);
+      drawStar(ctx,22,30,4.5,'#14b8a6'); drawStar(ctx,106,76,4,'#2dd4bf');
+    }else if(key==='tired'){
+      // Sculpted twilight crescent moon inside subtle orbit ring
+      ctx.save(); ctx.translate(cx,cy); ctx.rotate(-.25);
+      ctx.strokeStyle='rgba(129,140,248,.45)'; ctx.lineWidth=1.1;
+      ctx.beginPath(); ctx.ellipse(0,0,46,15,0,0,TAU); ctx.stroke();
+      ctx.restore();
+      const mc=document.createElement('canvas'); mc.width=W*2; mc.height=H*2;
+      const mx=mc.getContext('2d'); mx.scale(2,2);
+      const mg=mx.createRadialGradient(cx-12,cy-14,3,cx,cy,36);
+      mg.addColorStop(0,'#eef2ff'); mg.addColorStop(.45,'#818cf8'); mg.addColorStop(1,'#312e81');
+      mx.fillStyle=mg; mx.beginPath(); mx.arc(cx,cy,28,0,TAU); mx.fill();
+      mx.globalCompositeOperation='destination-out';
+      mx.beginPath(); mx.arc(cx+13,cy-8,23,0,TAU); mx.fill();
+      ctx.drawImage(mc,0,0,W,H);
+      drawStar(ctx,92,34,5.5,'#6366f1'); drawStar(ctx,26,76,4,'#818cf8'); drawStar(ctx,104,70,3.2,'#a5b4fc');
+    }else if(key==='worried'){
+      drawOrb(ctx,cx,cy,28,['#fefce8','#fcd34d','#b45309','#6b3410','#2d180a'],['#451a03','#fde68a'],.28,[[45,1.8,'rgba(180,83,9,.5)'],[49,.9,'rgba(148,163,184,.55)']],505);
+      ctx.fillStyle='#94a3b8'; ctx.beginPath(); ctx.arc(24,38,3.6,0,TAU); ctx.arc(105,74,3,0,TAU); ctx.fill();
+    }else if(key==='grumpy'){
+      drawOrb(ctx,cx,cy,28,['#fee2e2','#f87171','#b91c1c','#7f1d1d','#2b090c'],['#450a0a','#fecaca'],.36,[[46,2.8,'#dc2626'],[41,1.1,'#fbbf24']],606);
+      drawStar(ctx,104,28,5,'#dc2626');
+    }
+
+    addGrain(ctx,W*2,H*2,728+key.charCodeAt(0)*41,13);
+    artCache[key]=cv.toDataURL('image/png');
+    return artCache[key];
+  }
+  const weatherArt=k=>`<img class="nz-wsvg" src="${renderBuddyArt(k)}" alt="" width="128" height="112" aria-hidden="true">`;
   const face=m=>`<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" ${S}/>${m.f}</svg>`;
 
   const css=`
@@ -96,7 +149,7 @@
   .nz-pick h4{margin:0 0 10px;font-family:"Fraunces",Georgia,serif;font-size:1rem;font-weight:600;color:#1d1b16}
   .nz-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
   .nz-grid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:0;border-radius:12px;background:rgba(24,23,19,.045);cursor:pointer;font:600 .8rem "Inter",sans-serif;color:var(--c);transition:background .15s,transform .15s}
-  .nz-grid button svg{width:25px;height:25px}
+  .nz-grid button img{width:42px;height:35px;object-fit:contain;display:block}
   .nz-grid button:hover,.nz-grid button.on{background:color-mix(in srgb,var(--c) 14%,#fff);transform:translateY(-1px)}
   .nz-make{margin-top:10px;width:100%;border:0;border-radius:10px;background:rgba(24,23,19,.055);padding:8px;font:600 .8rem "Inter",sans-serif;color:#2b2720;cursor:pointer;transition:background .15s}
   .nz-make:hover{background:rgba(24,23,19,.1)}
@@ -124,7 +177,7 @@
     host.style.setProperty('--c',m?m.c:'#3d362b');
     host.style.setProperty('--mbg',m?m.bg:'#fffdf9');
     const pic=mine?`<img class="nz-own" src="${mine.src}" alt="${esc(name)}">${m?`<span class="nz-badge" style="--c:${m.c}">${face(m)}</span>`:''}`
-      :weatherSvg(m?m.k:'default');
+      :weatherArt(m?m.k:'default');
     host.innerHTML=`
       <button class="nz-btn" type="button" aria-label="${esc(name)}: pick your mood" aria-expanded="${open}"><span class="nz-pic">${pic}</span></button>
       <div class="nz-info">
@@ -133,7 +186,7 @@
       </div>
       <button class="nz-tag" type="button">${m?`${face(m)}<span>Change</span>`:'<span>Pick mood ▾</span>'}</button>
       <button class="nz-edit" type="button" title="Customise your buddy" aria-label="Make your own buddy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
-      ${open?`<div class="nz-pick" role="dialog" aria-label="Pick your mood"><h4>How are you feeling today?</h4><div class="nz-grid">${M.map(x=>`<button type="button" data-k="${x.k}" style="--c:${x.c}" class="${m&&m.k===x.k?'on':''}">${face(x)}${x.t}</button>`).join('')}</div><button type="button" class="nz-make">Make your own buddy →</button></div>`:''}`;
+      ${open?`<div class="nz-pick" role="dialog" aria-label="Pick your mood"><h4>How are you feeling today?</h4><div class="nz-grid">${M.map(x=>`<button type="button" data-k="${x.k}" style="--c:${x.c}" class="${m&&m.k===x.k?'on':''}">${weatherArt(x.k)}${x.t}</button>`).join('')}</div><button type="button" class="nz-make">Make your own buddy →</button></div>`:''}`;
     host.querySelectorAll('.nz-btn,.nz-tag').forEach(el=>el.onclick=e=>{ e.stopPropagation(); open=!open; render(); });
     host.querySelectorAll('.nz-edit,.nz-make').forEach(el=>el.onclick=e=>{ e.stopPropagation(); open=false; render(); if(window.Studio) Studio.open('buddy',()=>render()); });
     host.querySelectorAll('.nz-grid button').forEach(b=>b.onclick=e=>{ e.stopPropagation();
