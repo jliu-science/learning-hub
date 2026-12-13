@@ -86,7 +86,7 @@
     drawSide(null); const d=daysLeft();
     const order={notyet:0,unsure:1,none:2,sure:3}, rated=ALL.filter(t=>S.rate[t.id]).length;
     const plan=ALL.slice().filter(t=>S.rate[t.id]!=='sure').sort((a,b)=>order[S.rate[a.id]||'none']-order[S.rate[b.id]||'none']).slice(0,3);
-    main.innerHTML=`<div class="tc-head"><div class="code">Year 8 maths test · Tuesday 8 December, period 4</div><h1>Test check</h1>
+    main.innerHTML=`<div class="tc-head"><div class="code">Year 8 maths · Revision</div><h1>Test check</h1>
       <p>${d>0?`<b>${d}</b> day${d===1?'':'s'} to go.`:d===0?'The test is today.':'The test has happened.'} Be honest with yourself, then practise the topics you are least sure about. Every answer is marked straight away, with the working.</p></div>
       <div class="tc-grid">
         <section class="card tc-rate"><h2>1 · How sure are you?</h2><p class="hint">${rated}/${ALL.length} rated. You can change these any time.</p>
@@ -98,7 +98,7 @@
           </section>
           <section class="card"><h2>Mixed check</h2><p class="hint">One question from each of the ${ALL.length} topics, mixed up, like a real test. It shows which topics need more work.</p>
             <a class="btn accent" href="#mixed">Start the mixed check</a>${S.mixed!==undefined?`<p class="hint" style="margin-top:8px">Last mixed check: <b>${S.mixed}/${ALL.length}</b></p>`:''}</section>
-          <section class="card tc-links"><h2>More practice</h2><p class="hint">Your teacher suggested <a href="https://corbettmaths.com/5-a-day/" target="_blank" rel="noopener">Corbettmaths 5-a-day</a> and <a href="https://mathsbot.com" target="_blank" rel="noopener">MathsBot</a>.</p></section>
+          <section class="card tc-links"><h2>More practice</h2><p class="hint">For extra practice, try <a href="https://corbettmaths.com/5-a-day/" target="_blank" rel="noopener">Corbettmaths 5-a-day</a> and <a href="https://mathsbot.com" target="_blank" rel="noopener">MathsBot</a>.</p></section>
         </aside>
       </div>`;
     wireRates(main,()=>{ const y=window.scrollY; overview(); window.scrollTo(0,y); }); }

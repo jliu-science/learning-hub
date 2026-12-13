@@ -18,30 +18,85 @@ window.EnergyWidgets = (function(){
       <div class="ctl"><h4>1. Choose an experiment</h4><div id="tx" class="col"></div>
         <h4>2. Run it</h4><div class="row"><button class="btn" id="tmix" disabled>Mix them</button><button class="btn ghost small" id="twait" disabled>Leave it for a while</button></div>
         <p class="hint">Both substances start at room temperature, 20 °C. The thermometer is <b>in the mixture</b>, so it shows the temperature of the reacting mixture, not the room.</p></div>
-      <div><div class="stage"><svg viewBox="0 0 380 280" id="tsvg" aria-label="Beaker with a thermometer">
-        <text x="14" y="22" class="mono" font-size="12" fill="${MUTED}" id="tlbl">No experiment chosen</text>
-        <path d="M40 80 L40 240 Q40 256 56 256 L224 256 Q240 256 240 240 L240 80" fill="#fdfcf8" stroke="${INK}" stroke-width="2.5"/>
-        <rect id="tliq" x="42" y="150" width="196" height="104" fill="#cfe6f5" opacity=".85"/>
+      <div><div class="stage"><svg viewBox="0 0 400 280" id="tsvg" aria-label="Beaker with a thermometer">
+        <defs>
+          <linearGradient id="gl-body" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ffffff" stop-opacity=".85"/>
+            <stop offset=".15" stop-color="#f1f5f9" stop-opacity=".35"/>
+            <stop offset=".82" stop-color="#e2e8f0" stop-opacity=".25"/>
+            <stop offset="1" stop-color="#cbd5e1" stop-opacity=".7"/>
+          </linearGradient>
+          <linearGradient id="gl-liq" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#7dd3fc" stop-opacity=".75"/>
+            <stop offset=".5" stop-color="#bae6fd" stop-opacity=".62"/>
+            <stop offset="1" stop-color="#38bdf8" stop-opacity=".8"/>
+          </linearGradient>
+          <linearGradient id="gl-liq-hot" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#fdba74" stop-opacity=".78"/>
+            <stop offset=".5" stop-color="#fed7aa" stop-opacity=".65"/>
+            <stop offset="1" stop-color="#fb923c" stop-opacity=".82"/>
+          </linearGradient>
+          <linearGradient id="gl-liq-cold" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#67e8f9" stop-opacity=".8"/>
+            <stop offset=".5" stop-color="#cffafe" stop-opacity=".68"/>
+            <stop offset="1" stop-color="#22d3ee" stop-opacity=".85"/>
+          </linearGradient>
+          <linearGradient id="th-stem" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#e2e8f0"/><stop offset=".35" stop-color="#ffffff"/><stop offset="1" stop-color="#cbd5e1"/>
+          </linearGradient>
+          <radialGradient id="th-bulb" cx=".35" cy=".35" r=".65">
+            <stop offset="0" stop-color="#ff7b7b"/><stop offset=".55" stop-color="#dc2626"/><stop offset="1" stop-color="#991b1b"/>
+          </radialGradient>
+          <filter id="st-sh" x="-15%" y="-10%" width="135%" height="130%">
+            <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0f172a" flood-opacity=".12"/>
+          </filter>
+        </defs>
+        <text x="16" y="22" class="mono" font-size="11.5" font-weight="600" fill="#64748b" id="tlbl">No experiment chosen</text>
+        <ellipse cx="140" cy="259" rx="102" ry="9" fill="#0f172a" opacity=".09"/>
+        <ellipse cx="140" cy="82" rx="100" ry="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+        <path id="tliq" d="M43 152 L43 238 Q43 253 58 253 L222 253 Q237 253 237 238 L237 152 Z" fill="url(#gl-liq)"/>
+        <ellipse id="tmen" cx="140" cy="152" rx="97" ry="8" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1"/>
         <g id="tbub"></g>
-        <rect x="149" y="36" width="22" height="200" rx="11" fill="#fff" stroke="${INK}" stroke-width="2"/>
-        <circle cx="160" cy="232" r="14" fill="${RED}" stroke="${INK}" stroke-width="2"/>
-        <rect id="tcol" x="155.5" y="100" width="9" height="136" fill="${RED}"/>
+        <g filter="url(#st-sh)">
+          <rect x="149" y="32" width="22" height="204" rx="11" fill="url(#th-stem)" stroke="#64748b" stroke-width="1.5"/>
+          <rect id="tcol" x="156" y="100" width="8" height="136" rx="4" fill="#dc2626"/>
+          <line x1="154" y1="40" x2="154" y2="216" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+          <circle cx="160" cy="232" r="14.5" fill="url(#th-bulb)" stroke="#7f1d1d" stroke-width="1.4"/>
+        </g>
         <g id="tticks"></g>
-        <text x="315" y="150" text-anchor="middle" font-size="34" font-weight="700" id="tread" fill="${INK}">20.0</text>
-        <text x="315" y="174" text-anchor="middle" font-size="14" fill="${MUTED}">°C</text>
+        <path d="M40 82 L40 239 Q40 256 57 256 L223 256 Q240 256 240 239 L240 82" fill="url(#gl-body)" stroke="#475569" stroke-width="2"/>
+        <ellipse cx="140" cy="82" rx="100" ry="10" fill="none" stroke="#64748b" stroke-width="1.6"/>
+        <path d="M54 96 V236" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".65"/>
+        <g stroke="#64748b" stroke-width="1.2" opacity=".45">
+          <line x1="216" y1="130" x2="230" y2="130"/><line x1="220" y1="165" x2="230" y2="165"/><line x1="216" y1="200" x2="230" y2="200"/>
+        </g>
+        <g filter="url(#st-sh)">
+          <rect x="266" y="100" width="118" height="86" rx="12" fill="#ffffff" stroke="#dbe3ee" stroke-width="1.3"/>
+          <text x="325" y="121" text-anchor="middle" font-size="10" font-weight="700" letter-spacing=".1em" fill="#64748b">MIXTURE TEMP</text>
+          <text x="320" y="156" text-anchor="middle" font-size="31" font-weight="700" id="tread" fill="#0f172a">20.0</text>
+          <text x="364" y="144" text-anchor="middle" font-size="13" font-weight="600" fill="#64748b">°C</text>
+          <text x="325" y="175" text-anchor="middle" font-size="11" font-weight="600" id="tdelta" fill="#64748b">Room temp</text>
+        </g>
       </svg></div>
-      <div class="verdict" id="tver">Pick an experiment on the left.</div></div></div>
+      <div class="verdict" id="tver">Pick an experiment from the panel.</div></div></div>
       <div class="logwrap"><table class="logtable"><thead><tr><th>Experiment</th><th>Start</th><th>End</th><th>Change</th><th>Type</th></tr></thead><tbody id="tlog"><tr><td colspan="5" class="hint">Your results appear here.</td></tr></tbody></table></div>`;
     const $=s=>el.querySelector(s); const Y=t=>218-(t/40)*168; // 0 °C → y 218, 40 °C → y 50
     $('#tticks').innerHTML=[0,10,20,30,40].map(t=>`<line x1="171" y1="${Y(t)}" x2="178" y2="${Y(t)}" stroke="${INK}"/><text x="182" y="${Y(t)+4}" font-size="11" class="mono" fill="${INK}">${t}</text>`).join('');
-    const draw=()=>{ $('#tcol').setAttribute('y',Y(T)); $('#tcol').setAttribute('height',232-Y(T)); $('#tread').textContent=T.toFixed(1); };
+    const draw=()=>{
+      $('#tcol').setAttribute('y',Y(T)); $('#tcol').setAttribute('height',232-Y(T)); $('#tread').textContent=T.toFixed(1);
+      const liq=$('#tliq'), men=$('#tmen'), dl=$('#tdelta'), d=T-20;
+      if(liq) liq.setAttribute('fill',T>21.2?'url(#gl-liq-hot)':T<18.8?'url(#gl-liq-cold)':'url(#gl-liq)');
+      if(men){ men.setAttribute('fill',T>21.2?'#ffedd5':T<18.8?'#ecfeff':'#e0f2fe'); men.setAttribute('stroke',T>21.2?'#fdba74':T<18.8?'#67e8f9':'#7dd3fc'); }
+      if(dl){ if(Math.abs(d)<.15){ dl.textContent='20.0 °C baseline'; dl.setAttribute('fill','#64748b'); }
+        else{ dl.textContent=`${d>0?'+':'−'}${Math.abs(d).toFixed(1)} °C ${d>0?'warmer':'cooler'}`; dl.setAttribute('fill',d>0?'#c2410c':'#0369a1'); } }
+    };
     const animate=(to,ms,done)=>{ busy=true; const from=T, t0=performance.now();
       const step=now=>{ const k=Math.min(1,(now-t0)/ms); const e=1-Math.pow(1-k,3); T=from+(to-from)*e; draw(); if(k<1) requestAnimationFrame(step); else { busy=false; done&&done(); } };
       requestAnimationFrame(step); };
     const bubbles=on=>{ $('#tbub').innerHTML=on?Array.from({length:14},(_,i)=>`<circle cx="${55+Math.random()*80}" cy="${170+Math.random()*80}" r="${2+Math.random()*3}" fill="#fff" opacity=".8"><animate attributeName="cy" from="${250}" to="${152}" dur="${1+Math.random()*1.4}s" repeatCount="indefinite" begin="${Math.random()}s"/></circle>`).join(''):''; };
     K.choices($('#tx'),EXPTS.map(e=>e.n),i=>{ if(busy) return; ex=EXPTS[i]; answered=false; T=20; draw(); bubbles(false);
       $('#tlbl').textContent=`${ex.a} + ${ex.b}`; $('#tmix').disabled=false; $('#twait').disabled=true;
-      $('#tliq').setAttribute('y',150); $('#tver').innerHTML=`<b>${ex.n}</b> (${ex.src}). Start temperature 20 °C. Press <b>Mix them</b>.`; });
+      $('#tver').innerHTML=`<b>${ex.n}</b> (${ex.src}). Start temperature 20 °C. Press <b>Mix them</b>.`; });
     $('#tmix').onclick=()=>{ if(!ex||busy) return; $('#tmix').disabled=true; bubbles(true); $('#tver').textContent='Mixing… watch the thermometer.';
       animate(ex.end,2600,()=>{ bubbles(false); const d=ex.end-20;
         $('#tver').innerHTML=`The thermometer <b>in the mixture</b> went from 20 °C to <b>${ex.end} °C</b> (${d>0?'+':''}${d} °C): the mixture got <b>${d>0?'hotter':'colder'}</b>. Is this change exothermic or endothermic?
@@ -75,31 +130,59 @@ window.EnergyWidgets = (function(){
         <div class="lb-head"><span class="lb-n" id="lbn"></span><span class="lb-t" id="lbt"></span><span class="lb-eq" id="lbeq"></span></div>
         <div class="lb-ask" id="lbask">Is this change <button type="button" data-t="exo">exothermic</button> or <button type="button" data-t="endo">endothermic</button> ?</div>
         <div class="lb-dia"><div class="lb-note" id="lbnote"></div><svg viewBox="0 0 520 300" id="lbsvg" aria-label="Energy level diagram">
-          <defs><marker id="lbah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${INK}"/></marker></defs>
-          <line x1="40" y1="282" x2="40" y2="14" stroke="${INK}" stroke-width="1.6" marker-end="url(#lbah)"/><line x1="40" y1="282" x2="505" y2="282" stroke="${INK}" stroke-width="1.6" marker-end="url(#lbah)"/>
-          <text x="24" y="150" transform="rotate(-90 24 150)" text-anchor="middle" font-size="13" fill="${MUTED}">energy</text>
-          <text x="272" y="298" text-anchor="middle" font-size="12" fill="${MUTED}">progress of reaction</text>
-          <line x1="70" y1="${RY}" x2="205" y2="${RY}" stroke="${INK}" stroke-width="3.5"/><text x="137" y="${RY-10}" text-anchor="middle" font-size="13" id="lbr"></text>
-          <text x="137" y="${RY+20}" text-anchor="middle" font-size="11" fill="${MUTED}">reactants</text>
+          <defs>
+            <marker id="lbah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
+            <linearGradient id="exo-band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb923c" stop-opacity=".08"/><stop offset="1" stop-color="#ea580c" stop-opacity=".22"/></linearGradient>
+            <linearGradient id="endo-band" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#38bdf8" stop-opacity=".08"/><stop offset="1" stop-color="#0284c7" stop-opacity=".22"/></linearGradient>
+            <filter id="lb-sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0f172a" flood-opacity=".14"/></filter>
+          </defs>
+          <line x1="44" y1="278" x2="44" y2="16" stroke="#475569" stroke-width="1.8" marker-end="url(#lbah)"/>
+          <line x1="44" y1="278" x2="504" y2="278" stroke="#475569" stroke-width="1.8" marker-end="url(#lbah)"/>
+          <text x="24" y="148" transform="rotate(-90 24 148)" text-anchor="middle" font-size="12" font-weight="600" letter-spacing=".06em" fill="#64748b">ENERGY</text>
+          <text x="274" y="296" text-anchor="middle" font-size="11.5" font-weight="600" letter-spacing=".05em" fill="#64748b">PROGRESS OF REACTION</text>
+          <g filter="url(#lb-sh)">
+            <rect x="68" y="${RY-3}" width="140" height="6" rx="3" fill="#1e293b"/>
+          </g>
+          <text x="138" y="${RY-12}" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" id="lbr"></text>
+          <text x="138" y="${RY+20}" text-anchor="middle" font-size="11" font-weight="500" fill="#64748b">reactants</text>
           <g id="lbarr"></g>
-          <g id="lbp"><rect x="290" y="0" width="160" height="40" fill="transparent" id="lbhit"/><line id="lbpl" x1="300" x2="440" stroke-width="3.5"/>
-            <text id="lbpt" x="370" text-anchor="middle" font-size="13"></text><text id="lbps" x="370" text-anchor="middle" font-size="11" fill="${MUTED}">products</text>
-            <path id="lbcue" fill="none" stroke="var(--accent)" stroke-width="2"/><text id="lbcuet" x="452" font-size="12" fill="var(--accent)"></text></g>
+          <g id="lbp">
+            <rect x="285" y="0" width="195" height="44" fill="transparent" id="lbhit"/>
+            <line id="lbpl" x1="300" x2="440" stroke-width="5" stroke-linecap="round"/>
+            <g id="lbknob" filter="url(#lb-sh)" style="display:none">
+              <circle id="lbkc" cx="454" cy="172" r="12" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+              <path id="lbkp" d="M450 170l4-4 4 4M450 174l4 4 4-4" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <text id="lbpt" x="370" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a"></text>
+            <text id="lbps" x="370" text-anchor="middle" font-size="11" font-weight="500" fill="#64748b">products</text>
+            <path id="lbcue" fill="none" stroke="var(--accent)" stroke-width="2"/><text id="lbcuet" x="472" font-size="11.5" font-weight="600" fill="var(--accent)"></text>
+          </g>
         </svg></div>
       </div></div>`;
     const $=s=>el.querySelector(s), svg=$('#lbsvg');
     function note(txt,col){ const n=$('#lbnote'); n.innerHTML=txt||''; n.style.color=INK; n.style.borderColor=col||'transparent'; n.style.display=txt?'':'none'; n.classList.remove('fadein'); void n.offsetWidth; n.classList.add('fadein'); }
     function draw(){
-      const g=!picked;
-      $('#lbpl').setAttribute('y1',py); $('#lbpl').setAttribute('y2',py); $('#lbpl').setAttribute('stroke',g?MUTED:INK); $('#lbpl').setAttribute('stroke-dasharray',g?'6 5':'');
-      $('#lbpt').setAttribute('y',py-10); $('#lbps').setAttribute('y',py+20); $('#lbhit').setAttribute('y',py-22);
+      const g=!picked, col=c&&c.type==='exo'?'#d94e28':BL;
+      $('#lbpl').setAttribute('y1',py); $('#lbpl').setAttribute('y2',py);
+      $('#lbpl').setAttribute('stroke',g?'#94a3b8':done?col:'#1e293b');
+      $('#lbpl').setAttribute('stroke-dasharray',g?'7 6':'');
+      $('#lbpt').setAttribute('y',py-12); $('#lbps').setAttribute('y',py+21); $('#lbhit').setAttribute('y',py-22);
+      const knob=$('#lbknob');
+      if(knob){
+        knob.style.display=picked&&!done?'':'none';
+        $('#lbkc').setAttribute('cy',py); $('#lbkc').setAttribute('fill',col);
+        $('#lbkp').setAttribute('d',`M450 ${py-2}l4-4 4 4M450 ${py+2}l4 4 4-4`);
+      }
       $('#lbp').style.cursor=picked&&!done?'grab':'default';
-      const d=py-RY;
-      $('#lbarr').innerHTML=Math.abs(d)<6?'':`<line x1="205" y1="${RY}" x2="300" y2="${RY}" stroke="${MUTED}" stroke-dasharray="4 4"/>`+K.arrow(252,RY,252,py,d>0?RED:BL,3,10)+
-        `<text x="244" y="${RY+d/2+4}" text-anchor="end" font-size="12" fill="${d>0?RED:BL}">${d>0?'energy given out':'energy taken in'}</text>`+
-        (done?`<text x="262" y="${RY+d/2+4}" font-size="13" font-weight="700" letter-spacing=".06em" fill="${d>0?RED:BL}">${d>0?'EXOTHERMIC':'ENDOTHERMIC'}</text>`:'');
-      const cue=picked&&!done&&Math.abs(d)<6;
-      $('#lbcue').setAttribute('d',cue?(c.type==='exo'?`M366 ${py+30} l4 5 l4 -5 M366 ${py+38} l4 5 l4 -5`:`M366 ${py-28} l4 -5 l4 5 M366 ${py-36} l4 -5 l4 5`):'');
+      const d=py-RY, topY=Math.min(RY,py), hY=Math.abs(d);
+      $('#lbarr').innerHTML=hY<6?'':
+        `<rect x="208" y="${topY}" width="92" height="${hY}" rx="4" fill="url(#${d>0?'exo-band':'endo-band'})"/>`+
+        `<line x1="208" y1="${RY}" x2="300" y2="${RY}" stroke="#94a3b8" stroke-dasharray="4 4"/>`+
+        K.arrow(254,RY,254,py,d>0?'#d94e28':BL,3,10)+
+        `<text x="246" y="${RY+d/2+4}" text-anchor="end" font-size="12" font-weight="600" fill="${d>0?'#c2410c':BL}">${d>0?'energy given out':'energy taken in'}</text>`+
+        (done?`<text x="264" y="${RY+d/2+4}" font-size="12.5" font-weight="700" letter-spacing=".06em" fill="${d>0?'#c2410c':BL}">${d>0?'EXOTHERMIC':'ENDOTHERMIC'}</text>`:'');
+      const cue=picked&&!done&&hY<6;
+      $('#lbcue').setAttribute('d',cue?(c.type==='exo'?`M450 ${py+20} l4 5 l4 -5 M450 ${py+28} l4 5 l4 -5`:`M450 ${py-20} l4 -5 l4 5 M450 ${py-28} l4 -5 l4 5`):'');
       $('#lbcue').setAttribute('class',cue?'lb-pulse':''); $('#lbcuet').setAttribute('y',py+4); $('#lbcuet').textContent=cue?(c.type==='exo'?'drag down':'drag up'):'';
     }
     const tw=(to,ms,done2)=>{ const f=py; tween(ms,e=>{ py=f+(to-f)*e; draw(); },done2); };

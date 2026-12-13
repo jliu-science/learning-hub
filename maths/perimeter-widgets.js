@@ -1,5 +1,5 @@
 /* ===== Perimeter and circumference: interactive "Explore" and "See why" widgets =====
-   Cues, running totals and sums are drawn ON the diagram (joe: Dora watches the picture). */
+   Cues, running totals and sums are drawn ON the diagram (jie: the student watches the picture). */
 window.AV=window.AV||{};
 (function(){
   const W=760, H=420, S=32, OX=84, OY=372, COLS=12, ROWS=10;      // grid: 1 square = 1 cm

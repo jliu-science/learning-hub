@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="180" viewBox="0 0 760 180">
+  <defs>
+    <pattern id="dust" width="147" height="79" patternUnits="userSpaceOnUse">
+      <path fill="#cedfff" opacity=".65" d="M11 36h1v1h-1zM70 46h1v1h-1zM71 7h1v1h-1zM140 61h1v1h-1zM34 66h1v1h-1z"/>
+      <circle cx="121" cy="18" r="1" fill="#fff" opacity=".64"/>
+    </pattern>
+    <radialGradient id="ice" cx=".24" cy=".16" r=".88">
+      <stop stop-color="#d5fcff"/><stop offset=".42" stop-color="#639eea"/><stop offset="1" stop-color="#25448f"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#dust)" d="M0 0h760v180H0z"/>
+  <g transform="translate(550 96) rotate(-18)" fill="none" stroke="#a1c5ff" stroke-opacity=".34">
+    <ellipse rx="259" ry="88"/><ellipse rx="208" ry="65" stroke-dasharray="2 5"/>
+    <ellipse rx="334" ry="116"/><circle cx="-259" r="4" fill="#ffcd75"/>
+    <circle cx="156" cy="-43" r="12" fill="url(#ice)"/>
+    <circle cx="43" cy="64" r="3" fill="#fff1bd"/>
+  </g>
+  <path fill="#ffe5a9" d="M390 32q0 6 5 6-5 0-5 6 0-6-5-6 5 0 5-6M687 130q0 8 6 8-6 0-6 8 0-8-6-8 6 0 6-8"/>
+</svg>

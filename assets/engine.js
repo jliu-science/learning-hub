@@ -40,7 +40,13 @@
   const shade = (hex,a) => hex+a;
 
   /* ---------- progress storage (safe if blocked) ---------- */
-  const KEY='dora-science-progress';
+  const KEY='lh-science-progress';
+  /* one-time move of the older storage names to the lh- names, so progress saved before the rename carries over */
+  try{ const ends=['-science-progress','-mood-v1','-flashcards-v1'];
+    for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!k||k.indexOf('lh-')===0) continue;
+      let n=null; for(const e of ends) if(k.endsWith(e)&&k.indexOf('-')===k.length-e.length) n='lh'+e;
+      const mm=/^[a-z]+(-music-.+)$/.exec(k); if(mm) n='lh'+mm[1];
+      if(n&&localStorage.getItem(n)===null) localStorage.setItem(n,localStorage.getItem(k)); } }catch(e){}
   const Store = {
     all(){ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return Store._mem||(Store._mem={}); } },
     save(d){ try{ localStorage.setItem(KEY,JSON.stringify(d)); }catch(e){ Store._mem=d; } },
@@ -126,7 +132,8 @@
   }
 
   /* ---------- quiz: one question at a time ---------- */
-  function quiz(el,questions,id,onDone){
+  function quiz(el,questions,id,onDone,opts){
+    opts=opts||{};
     let i=0, score=0; const log=[];
     const draw=()=>{
       el.innerHTML='';
@@ -162,10 +169,16 @@
       const pct=score/questions.length; const stars= pct===1?3: pct>=.75?2: pct>=.5?1:0;
       if(id) Store.setStars(id,stars); if(stars===3) confetti();
       w.innerHTML=`<div class="result card"><div class="hint">Your score</div><div class="big">${score} / ${questions.length}</div><div class="stars">${'★'.repeat(stars)}<span style="color:#d1d5db">${'★'.repeat(3-stars)}</span></div>
-        <p>${stars===3?'Every answer right.':stars===2?'Nearly there. Have another go for all three stars.':stars===1?'Look at the ones you missed below, then try again.':'Read through the Learn tab first, then come back.'}</p>
-        <div class="row" style="justify-content:center"><button class="btn accent" id="again">Try again (new order)</button></div>
+        <p>${stars===3?'Every answer right.':stars===2?'Nearly there. Have another go for all three stars.':stars===1?'Look at the ones you missed below, then try again.':'Read through the Learn step first, then come back.'}</p>
+        <div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap">
+          ${stars<2&&opts.onReview?`<button class="btn ghost" id="qrev" type="button">${opts.reviewLabel||'← Review Learn'}</button>`:''}
+          <button class="btn${opts.onNext?' ghost':' accent'}" id="again" type="button">Try again (new order)</button>
+          ${opts.onNext?`<button class="btn jb-go" id="qnext" type="button">${opts.nextLabel||'Next step →'}</button>`:''}
+        </div>
         <div class="review">${log.map(([t,ok,a])=>`<div>${ok?'✓':'✗'} &nbsp;${t}${ok?'':`<span class="ans">Correct answer: <b>${a}</b></span>`}</div>`).join('')}</div></div>`;
-      w.querySelector('#again').onclick=()=>quiz(el,shuffle(questions),id,onDone);
+      w.querySelector('#again').onclick=()=>quiz(el,shuffle(questions),id,onDone,opts);
+      const qn=w.querySelector('#qnext'); if(qn) qn.onclick=opts.onNext;
+      const qr=w.querySelector('#qrev'); if(qr) qr.onclick=opts.onReview;
       onDone&&onDone();
     };
     draw();
@@ -286,14 +299,54 @@
     const on=n.querySelector('.on'); if(on&&window.innerWidth<900) on.scrollIntoView({inline:'center',block:'nearest'});
     $('#xp').innerHTML=`<b>★</b> ${Store.total()} stars`;
   }
+  function stepBridge(o){
+    const bar=h('div',{class:'journey-bridge'});
+    const txt=h('div',{class:'jb-txt'},`<span class="jb-kicker">${o.kicker||''}</span><span class="jb-msg">${o.text||''}</span>`);
+    const act=h('div',{class:'jb-act'});
+    if(o.backLabel&&o.onBack){ const bk=h('button',{type:'button',class:'btn ghost small'},o.backLabel); bk.onclick=o.onBack; act.appendChild(bk); }
+    if(o.nextLabel){
+      if(o.nextHref){ act.appendChild(h('a',{class:'btn jb-go',href:o.nextHref},o.nextLabel)); }
+      else if(o.onNext){ const nx=h('button',{type:'button',class:'btn jb-go'},o.nextLabel); nx.onclick=o.onNext; act.appendChild(nx); }
+    }
+    bar.append(txt,act); return bar;
+  }
   function tabs(main,defs,active,base){
-    const bar=h('div',{class:'tabbar',role:'tablist'}); const panel=h('div');
-    defs.forEach(t=>{ const b=h('button',{class:t.id===active?'on':'',role:'tab'},`${t.label}${t.badge?` <span class="badge">${t.badge}</span>`:''}`); b.onclick=()=>{ history.replaceState(null,'','#'+base+'/'+t.id); show(t.id); }; t.btn=b; bar.appendChild(b); });
-    const show=id=>{ defs.forEach(t=>t.btn.classList.toggle('on',t.id===id)); panel.innerHTML=''; (defs.find(t=>t.id===id)||defs[0]).render(panel); };
-    main.append(bar,panel); show(active);
+    const bar=h('div',{class:'tabbar journey-bar',role:'tablist','aria-label':'Lesson steps'}); const panel=h('div',{class:'tab-panel'});
+    const seen=new Set(); let curId=active||defs[0].id;
+    const syncBtns=()=>{
+      defs.forEach((t,idx)=>{
+        const isOn=t.id===curId, isDone=!isOn&&seen.has(t.id);
+        t.btn.classList.toggle('on',isOn);
+        t.btn.classList.toggle('done',isDone);
+        t.btn.setAttribute('aria-selected',isOn?'true':'false');
+        const num=t.btn.querySelector('.step-n');
+        if(num) num.textContent=isDone?'✓':String(idx+1);
+      });
+    };
+    const go=(id,scroll)=>{
+      if(curId) seen.add(curId);
+      curId=(defs.find(t=>t.id===id)||defs[0]).id;
+      seen.add(curId);
+      history.replaceState(null,'','#'+base+'/'+curId);
+      syncBtns();
+      panel.innerHTML='';
+      (defs.find(t=>t.id===curId)||defs[0]).render(panel,nextId=>go(nextId,true));
+      if(scroll){ const topEl=main.querySelector('.studio-mast')||bar; topEl.scrollIntoView({behavior:'smooth',block:'start'}); }
+    };
+    defs.forEach((t,idx)=>{
+      if(idx>0) bar.appendChild(h('span',{class:'step-arr','aria-hidden':'true'},'→'));
+      const b=h('button',{type:'button',class:t.id===curId?'on':'',role:'tab'},`<span class="step-n">${idx+1}</span><span class="step-lbl">${t.label}</span>${t.badge?` <span class="badge">${t.badge}</span>`:''}`);
+      b.onclick=()=>go(t.id,false); t.btn=b; bar.appendChild(b);
+    });
+    const lh=document.body.classList.contains('studio-v1')&&main.querySelector('.lhead');
+    if(lh){ const mast=h('div',{class:'studio-mast'}); main.insertBefore(mast,lh); mast.append(lh,bar); main.appendChild(panel); }
+    else main.append(bar,panel);
+    seen.add(curId); syncBtns();
+    (defs.find(t=>t.id===curId)||defs[0]).render(panel,nextId=>go(nextId,true));
   }
   function header(main,code,title,text,goals,prev,next,ic){
-    main.appendChild(h('div',{class:'lhead'},`<div class="ttl">${ic?`<span class="ico lg">${svgIcon(ic,30)}</span>`:''}<div><div class="code">${code}</div><h1>${title}</h1>${text?`<p>${text}</p>`:''}${goals?`<div class="goals">${goals.map(g=>`<span>${g}</span>`).join('')}</div>`:''}</div></div>
+    const gHtml=goals&&goals.length?`<details class="goals-pop"><summary>Goals (${goals.length})</summary><div class="goals-list">${goals.map(g=>`<span>${g}</span>`).join('')}</div></details>`:'';
+    main.appendChild(h('div',{class:'lhead'},`<div class="ttl">${ic?`<span class="ico lg">${svgIcon(ic,26)}</span>`:''}<div class="ttl-body"><div class="lhead-row"><span class="code">${code}</span><h1>${title}</h1>${gHtml}</div>${text?`<p>${text}</p>`:''}</div></div>
       <div class="pn">${prev?`<a class="btn ghost small" href="#${prev[0]}">← ${prev[1]}</a>`:''}${next?`<a class="btn ghost small" href="#${next[0]}">${next[1]} →</a>`:''}</div>`));
   }
   function renderLesson(l,tab){
@@ -301,19 +354,122 @@
     const idx=TOPIC.lessons.indexOf(l), pv=TOPIC.lessons[idx-1], nx=TOPIC.lessons[idx+1];
     setAccent(l.accent||LESSON_COL[idx%LESSON_COL.length]);
     header(c,'Lesson '+l.code,l.title,l.hook,l.goals,pv&&[pv.id,pv.short],nx?[nx.id,nx.short]:['final','Final challenge'],l.ico||['diet','test','energy','organ','enzyme','other'][idx]);
-    tabs(c,[
-      {id:'explore',label:'Explore',badge:(l.widgets||[]).length,render(p){ const pills=h('div',{class:'pills'}); const box=card(); p.append(pills,box);
-        const show=i=>{ pills.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',i===j)); const w=l.widgets[i]; box.innerHTML=`<h2>${w.title}</h2>${w.intro?`<p class="sub">${w.intro}</p>`:''}`; const d=h('div'); box.appendChild(d); w.render(d,{sorter,matcher,toast,confetti,h,shuffle}); if(window.Kit&&Kit.after) Kit.after(d,w); };
-        l.widgets.forEach((w,i)=>{ const b=h('button',{},w.title); b.onclick=()=>show(i); pills.appendChild(b); }); show(0); }},
-      {id:'learn',label:'Learn',render(p){ const g=h('div',{class:'grid2'});
+    const hasExp=(l.widgets||[]).length>0, totSteps=hasExp?4:3, sNum=n=>hasExp?n:n-1;
+    const defs=[];
+    if(hasExp) defs.push({id:'explore',label:'Explore',badge:l.widgets.length,render(p,goTab){
+      const isStudio=document.body.classList.contains('studio-v1');
+      const box=card(); box.classList.add('stage-card');
+      const bar=h('div',{class:'stage-bar'}), pills=h('div',{class:'pills'}), sub=h('p',{class:'sub'}), stage=h('div',{class:'stage-body'});
+      bar.appendChild(pills); box.append(bar,sub,stage); p.appendChild(box);
+      const seenActs=new Set([0]);
+      const buildInsp=(i,w)=>{
+        const head=h('div',{class:'insp-head'});
+        head.appendChild(h('div',{class:'insp-kicker'},`Step 1 of ${totSteps} · Explore (${i+1}/${l.widgets.length})`));
+        const list=h('div',{class:'insp-acts'});
+        l.widgets.forEach((x,j)=>{
+          const isCur=j===i, wasSeen=!isCur&&seenActs.has(j);
+          const b=h('button',{type:'button',class:(isCur?'on':'')+(wasSeen?' seen':'')},`<span class="ia-n">${wasSeen?'✓':(j+1)}</span><span>${x.title}</span>`);
+          b.onclick=()=>show(j); list.appendChild(b);
+        });
+        head.appendChild(list);
+        if(w.intro) head.appendChild(h('p',{class:'insp-sub'},w.intro));
+        return head;
+      };
+      const buildNext=i=>{
+        const foot=h('div',{class:'insp-next'});
+        const isLast=i>=l.widgets.length-1, allSeen=seenActs.size>=l.widgets.length;
+        if(!isLast){
+          const nb=h('button',{type:'button',class:'insp-act-next'},`<span>Next activity (${i+2}/${l.widgets.length}): <b>${l.widgets[i+1].title}</b></span><span aria-hidden="true">→</span>`);
+          nb.onclick=()=>show(i+1); foot.appendChild(nb);
+        }
+        if(isLast||allSeen){
+          foot.appendChild(h('div',{class:'insp-done-note'},`✓ All ${l.widgets.length} activities explored · Up next`));
+          const lb=h('button',{type:'button',class:'btn jb-go full'},`Step 2: Learn key ideas →`);
+          lb.onclick=()=>goTab('learn'); foot.appendChild(lb);
+        } else {
+          const lb=h('button',{type:'button',class:'insp-learn-link'},`Finished exploring? Continue to <b>Step 2: Learn →</b>`);
+          lb.onclick=()=>goTab('learn'); foot.appendChild(lb);
+        }
+        return foot;
+      };
+      const show=i=>{ seenActs.add(i); pills.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',i===j)); const w=l.widgets[i];
+        sub.innerHTML=w.intro||''; sub.style.display=!isStudio&&w.intro?'':'none'; bar.style.display=isStudio?'none':''; stage.innerHTML='';
+        w.render(stage,{sorter,matcher,toast,confetti,h,shuffle});
+        if(isStudio){
+          const insp=buildInsp(i,w), nextBox=buildNext(i), sim=stage.querySelector(':scope > .sim'), lab=stage.querySelector(':scope > .lab');
+          const vxSide=stage.querySelector(':scope > .vx > .vx-side'), spSide=stage.querySelector(':scope > .spell > .spell-side');
+          if(sim){
+            const topCh=stage.querySelector(':scope > .ch'), stBox=sim.querySelector('.stage'), ctl=sim.querySelector(':scope > .ctl, :scope > .spell-side'), log=stage.querySelector(':scope > .logwrap');
+            if(topCh&&stBox){ topCh.classList.add('canvas-ch'); stBox.insertBefore(topCh,stBox.firstChild); }
+            if(log&&stBox&&stBox.parentElement) stBox.parentElement.appendChild(log);
+            if(ctl){ ctl.classList.add('ctl'); ctl.insertBefore(insp,ctl.firstChild); ctl.appendChild(nextBox); }
+          }else if(lab){
+            const bench=lab.querySelector(':scope > .bench'), ctl=lab.querySelector(':scope > .controls'), log=stage.querySelector(':scope > .logwrap');
+            if(log&&bench){ const col=h('div',{class:'lab-main'}); lab.insertBefore(col,bench); col.append(bench,log); }
+            if(ctl){ ctl.insertBefore(insp,ctl.firstChild); ctl.appendChild(nextBox); }
+          }else if(vxSide||spSide){
+            const side=vxSide||spSide; side.classList.add('ws-rpanel'); side.insertBefore(insp,side.firstChild); side.appendChild(nextBox);
+          }else{
+            const wrap=h('div',{class:'sim ws-game'}), gStage=h('div',{class:'stage ws-game-stage'}), gCtl=h('div',{class:'ctl ws-game-ctl'});
+            while(stage.firstChild) gStage.appendChild(stage.firstChild);
+            gCtl.append(insp,nextBox); wrap.append(gCtl,gStage); stage.appendChild(wrap);
+          }
+        }
+        if(window.Kit&&Kit.after) Kit.after(stage,w); };
+      l.widgets.forEach((w,i)=>{ const b=h('button',{type:'button'},w.title); b.onclick=()=>show(i); pills.appendChild(b); }); show(0);
+      p.appendChild(stepBridge({
+        kicker:`Step 1 of ${totSteps} · Explore`,
+        text:'Tried the interactive lab? Move to Step 2 to lock in the key words and lesson summary.',
+        nextLabel:'Step 2: Learn key ideas →',
+        onNext:()=>goTab('learn')
+      }));
+    }});
+    defs.push(
+      {id:'learn',label:'Learn',render(p,goTab){ const g=h('div',{class:'grid2'});
         const k=card('Key words','Say what each word means, then tap the card to check.'); k.appendChild(flipCards(l.keywords));
         const s=card('Summary'); const ul=h('ol',{class:'summary'}); l.summary.forEach(x=>ul.appendChild(h('li',{},`${icon(x[0],toneKey(x[0])||tone(x[1]))}<span>${x[1]}</span>`))); s.appendChild(ul);
         if(l.memory) s.appendChild(h('div',{class:'memory'},`<b>Remember</b> ${l.memory}`));
         if(l.fact) s.appendChild(h('div',{class:'foul'},l.fact[1]));
-        g.append(k,s); p.appendChild(g); }},
-      {id:'quiz',label:'Quiz',badge:l.quiz.length,render(p){ const d=card(); p.appendChild(d); quiz(d,l.quiz,TOPIC.id+'-'+l.id,()=>nav(l.id)); }},
-      {id:'apply',label:'Apply it',badge:l.apply.length,render(p){ p.appendChild(h('p',{class:'hint',style:'margin-top:-6px'},'You don\'t need to have memorised these. Work them out from what you know, write your answer, then press Submit.')); const d=h('div'); p.appendChild(d); applyQs(d,l.apply,l.id); }}
-    ],tab||((l.widgets||[]).length?'explore':'learn'),l.id);
+        g.append(k,s); p.appendChild(g);
+        p.appendChild(stepBridge({
+          kicker:`Step ${sNum(2)} of ${totSteps} · Learn`,
+          text:`Ready to see what stuck? Take the ${l.quiz.length}-question quiz to earn up to 3 stars.`,
+          backLabel:hasExp?'← Step 1: Explore':null,
+          onBack:hasExp?()=>goTab('explore'):null,
+          nextLabel:`Step ${sNum(3)}: Take the Quiz (${l.quiz.length}) →`,
+          onNext:()=>goTab('quiz')
+        }));
+      }},
+      {id:'quiz',label:'Quiz',badge:l.quiz.length,render(p,goTab){ const d=card(); p.appendChild(d);
+        quiz(d,l.quiz,TOPIC.id+'-'+l.id,()=>nav(l.id),{
+          nextLabel:`Step ${sNum(4)}: Apply it (${l.apply.length}) →`,
+          onNext:()=>goTab('apply'),
+          reviewLabel:`← Review Step ${sNum(2)}: Learn`,
+          onReview:()=>goTab('learn')
+        });
+        p.appendChild(stepBridge({
+          kicker:`Step ${sNum(3)} of ${totSteps} · Quiz`,
+          text:'Up next: apply what you know to real-world exam scenarios with instant feedback.',
+          backLabel:`← Step ${sNum(2)}: Learn`,
+          onBack:()=>goTab('learn'),
+          nextLabel:`Step ${sNum(4)}: Apply it (${l.apply.length}) →`,
+          onNext:()=>goTab('apply')
+        }));
+      }},
+      {id:'apply',label:'Apply it',badge:l.apply.length,render(p,goTab){
+        p.appendChild(h('p',{class:'hint',style:'margin-top:-6px'},'You don\'t need to have memorised these. Work them out from what you know, write your answer, then press Submit.'));
+        const d=h('div'); p.appendChild(d); applyQs(d,l.apply,l.id);
+        p.appendChild(stepBridge({
+          kicker:`Step ${sNum(4)} of ${totSteps} · Apply it`,
+          text:nx?`Finished this lesson? Continue straight to Lesson ${nx.code} · ${nx.short}.`:'Finished every lesson in this topic? Try the whole-topic Final challenge.',
+          backLabel:`← Step ${sNum(3)}: Quiz`,
+          onBack:()=>goTab('quiz'),
+          nextLabel:nx?`Next lesson: ${nx.short} →`:'Final challenge →',
+          nextHref:'#'+(nx?nx.id:'final')
+        }));
+      }}
+    );
+    tabs(c,defs,tab||(hasExp?'explore':'learn'),l.id);
   }
   function renderFinal(tab){
     const m=$('#main'); m.innerHTML=''; const c=h('div',{class:'content'}); m.appendChild(c); const F=TOPIC.final;
@@ -321,10 +477,17 @@
     setAccent('#7c3aed'); header(c,'Whole topic','Final challenge',F.intro,null,[last.id,last.short],['glossary','Key word bank'],'trophy');
     const pool=[]; TOPIC.lessons.forEach(l=>l.quiz.forEach(q=>{ if(q.type!=='order') pool.push(q); }));
     tabs(c,[
-      {id:'exam',label:'Exam technique',render(p){ const d=card('Command words','The first word of a question tells you what kind of answer is needed.'); d.appendChild(h('div',{class:'cmd'},F.commandWords.map(w=>`<div><b>${w[0]}</b>${w[1]}</div>`).join(''))); p.appendChild(d); }},
-      {id:'quiz',label:'Mixed quiz',badge:15,render(p){ const d=card(); p.appendChild(d); quiz(d,shuffle(pool).slice(0,15),TOPIC.id+'-final',()=>nav('final')); }},
-      {id:'apply',label:'Big questions',badge:F.apply.length,render(p){ const d=h('div'); p.appendChild(d); applyQs(d,F.apply,'final'); }}
-    ],tab||'quiz','final');
+      {id:'exam',label:'Exam technique',render(p,goTab){ const d=card('Command words','The first word of a question tells you what kind of answer is needed.'); d.appendChild(h('div',{class:'cmd'},F.commandWords.map(w=>`<div><b>${w[0]}</b>${w[1]}</div>`).join(''))); p.appendChild(d);
+        p.appendChild(stepBridge({kicker:'Step 1 of 3 · Exam technique',text:'Ready to test the whole topic? Try 15 mixed questions across every lesson.',nextLabel:'Step 2: Mixed quiz (15) →',onNext:()=>goTab('quiz')}));
+      }},
+      {id:'quiz',label:'Mixed quiz',badge:15,render(p,goTab){ const d=card(); p.appendChild(d);
+        quiz(d,shuffle(pool).slice(0,15),TOPIC.id+'-final',()=>nav('final'),{nextLabel:`Step 3: Big questions (${F.apply.length}) →`,onNext:()=>goTab('apply')});
+        p.appendChild(stepBridge({kicker:'Step 2 of 3 · Mixed quiz',text:'Finish off with the extended multi-mark questions.',backLabel:'← Step 1: Exam technique',onBack:()=>goTab('exam'),nextLabel:`Step 3: Big questions (${F.apply.length}) →`,onNext:()=>goTab('apply')}));
+      }},
+      {id:'apply',label:'Big questions',badge:F.apply.length,render(p,goTab){ const d=h('div'); p.appendChild(d); applyQs(d,F.apply,'final');
+        p.appendChild(stepBridge({kicker:'Step 3 of 3 · Big questions',text:'Review every definition in the A–Z key word bank.',backLabel:'← Step 2: Mixed quiz',onBack:()=>goTab('quiz'),nextLabel:'Key word bank →',nextHref:'#glossary'}));
+      }}
+    ],tab||'exam','final');
   }
   function renderGlossary(){
     const m=$('#main'); m.innerHTML=''; const c=h('div',{class:'content'}); m.appendChild(c);
@@ -341,5 +504,5 @@
     else renderLesson(TOPIC.lessons.find(l=>l.id===id)||TOPIC.lessons[0],tab);
     nav(id); window.scrollTo(0,0);
   }
-  window.Engine={ markAnswer, tone, toneKey, vars, svg:(k,n)=>svgIcon(k,n), start(t){ TOPIC=t; document.title=t.title+' · Revision'; window.addEventListener('hashchange',route); route(); }, Store, sorter, matcher, drag, toast, confetti, shuffle, h };
+  window.Engine={ markAnswer, tone, toneKey, vars, svg:(k,n)=>svgIcon(k,n), start(t){ TOPIC=t; document.title=t.title+' · Revision'; window.addEventListener('hashchange',route); route(); }, Store, sorter, matcher, drag, toast, confetti, shuffle, h, stepBridge };
 })();

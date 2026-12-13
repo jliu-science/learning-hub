@@ -26,10 +26,46 @@ window.ForcesWidgets = (function(){
         <h4>2. Push: drag the slider</h4>${K.range('Push force',0,12,1,0,'# N')}
         <div class="row" style="margin-top:6px"><button class="btn ghost small" id="pbzero">Let go (push = 0 N)</button><button class="btn ghost small" id="pbback">Book back to start</button></div>
         <ol class="steps-list" id="pbst" hidden><li>Push gently. Does the book move?</li><li>Push harder until it moves.</li><li>Let go and watch the book.</li></ol></div>
-      <div><div id="pbban" ${BAN}></div><div class="verdict" id="pbv" style="margin:0 0 8px;min-height:4.6em"></div><div class="stage"><svg viewBox="0 0 520 314" id="pbsvg" aria-label="A book being pushed along a table">
-        <defs><pattern id="pbrough" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#e2d3b0"/><circle cx="1.5" cy="1.5" r="1" fill="#a68a55"/><circle cx="4.5" cy="4" r=".8" fill="#8f7444"/></pattern><clipPath id="pblens"><circle cx="438" cy="222" r="70"/></clipPath></defs><g id="pbtick"></g><rect id="pbtable" x="0" y="130" width="520" height="16" fill="#e9e1cf"/><rect id="pbsheen" x="0" y="130" width="520" height="4" fill="#facc15" opacity="0"/><line x1="0" y1="130" x2="520" y2="130" stroke="${INK}" stroke-width="2"/>
-        <g id="pbbook"><rect x="0" y="80" width="${BW}" height="50" fill="#fdfcf8" stroke="${INK}" stroke-width="2.5"/><rect x="0" y="80" width="${BW}" height="11" fill="#c7d2fe" stroke="${INK}" stroke-width="2.5"/><text x="${BW/2}" y="118" text-anchor="middle" font-size="17" fill="${MUTED}">book</text></g>
-        <g id="pbarr"></g><text id="pbstate" x="260" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="${INK}"></text><g id="pbmag"></g></svg></div>
+      <div><div id="pbban" ${BAN}></div><div class="verdict" id="pbv" style="margin:0 0 8px;min-height:4.6em"></div><div class="stage book-lab"><svg viewBox="0 0 520 182" id="pbsvg" role="img" aria-label="A blue science book on a table. Push acts to the right and friction opposes sliding.">
+        <defs>
+          <linearGradient id="pbcloth" x2="0" y2="1"><stop stop-color="#548ee1"/><stop offset=".18" stop-color="#2757a1"/><stop offset=".84" stop-color="#14366b"/><stop offset="1" stop-color="#081e41"/></linearGradient>
+          <linearGradient id="pbpages" x2="0" y2="1"><stop stop-color="#b7a787"/><stop offset=".23" stop-color="#fffdf1"/><stop offset=".82" stop-color="#f7f1dc"/><stop offset="1" stop-color="#cabb9b"/></linearGradient>
+          <linearGradient id="pbwood" x2="0" y2="1"><stop stop-color="#e9b87a"/><stop offset=".18" stop-color="#ffe5b7"/><stop offset=".9" stop-color="#d89d63"/><stop offset="1" stop-color="#a97143"/></linearGradient>
+          <pattern id="pbgrain" y="130" width="120" height="20" patternUnits="userSpaceOnUse">
+            <rect width="120" height="20" fill="url(#pbwood)"/>
+            <path d="M0 6Q24 4 52 7T120 6M0 13C44 11 78 18 120 13M23 10Q41 8 69 11" stroke="#88531e" stroke-width=".6" fill="none" opacity=".28"/>
+          </pattern>
+          <pattern id="pbrough" width="8" height="6" patternUnits="userSpaceOnUse"><rect width="8" height="6" fill="#cfa377"/><path d="M0 3l2-2 3 3 3-1" stroke="#936648" fill="none"/><circle cx="4" cy="1" r=".7" fill="#ffeaca"/></pattern>
+          <radialGradient id="pbshadow"><stop stop-color="#39200c" stop-opacity=".55"/><stop offset="1" stop-color="#39200c" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect id="pbtable" y="130" width="520" height="20"/>
+        <g id="pbtick"></g>
+        <rect id="pbsheen" y="127" width="520" height="4" fill="#ffbe1a" opacity="0"/>
+        <g id="pbbook">
+          <ellipse cx="57" cy="131" rx="80" ry="4.5" fill="url(#pbshadow)"/>
+          <path d="M2 86l17-16h100l-15 16Z" fill="#5583c8" stroke="#224c87"/>
+          <path d="M104 86l15-16v44l-15 15" fill="url(#pbpages)" stroke="#344c71"/>
+          ${[92,96,99,106,112,115,119,122].map(y=>`<path d="M104 ${y}l15-16" stroke="#a99370" stroke-width=".55"/>`).join('')}
+          <path d="M104 86l15-16v4l-15 16M104 125l15-16v5l-15 16" fill="#122f61"/>
+          <path d="M86 74l10-1-11 11-5-3-6 2Z" fill="#ffce76"/>
+          <rect x="0" y="85" width="104" height="45" rx="4" fill="url(#pbcloth)" stroke="#102e59"/>
+          <path d="M8 86v43M12 86v43M92 86v43M96 86v43" stroke="#efc378" stroke-width="1.4"/>
+          <path d="M3 87h98" stroke="#9ecbff" opacity=".8"/>
+          <text x="52" y="112" text-anchor="middle" font-size="12" font-weight="600" letter-spacing="1" fill="#fff1ca">SCIENCE</text>
+        </g>
+        <g id="pbarr"></g><text id="pbstate" x="260" y="33" text-anchor="middle" font-size="16" font-weight="600" fill="#173564"></text>
+        <g id="pbpoint"><circle r="5" fill="#fff" stroke="#214b90" stroke-width="1.5"/><circle r="2" fill="#214b90"/></g>
+      </svg>
+      <div class="pb-detail">
+        <svg id="pbloupe" viewBox="0 0 220 112" role="img" aria-label="Magnified contact between the book cover and the table">
+          <defs><linearGradient id="pbblue" x2="0" y2="1"><stop stop-color="#153c79"/><stop offset="1" stop-color="#5185cc"/></linearGradient></defs>
+          <g id="pbmag"></g>
+          <g text-anchor="middle" font-size="13" font-weight="600">
+            <text x="110" y="25" fill="white">Book cover</text><text x="110" y="98" fill="#59320f">Table</text>
+          </g>
+        </svg>
+        <div><strong>Contact close-up</strong><p id="pbcap"></p></div>
+      </div></div>
       <div class="readout"><span>push <b id="pbp">0 N</b></span><span>friction <b id="pbf">0 N</b></span><span>resultant <b id="pbr">0 N</b></span></div>
       <p class="hint" style="margin:4px 0 0"><b>Estimated values:</b> the textbook gives <b>no formula</b> for friction, so the most each surface can grip is <b>made up</b>: smooth <b>4 N</b>, rough <b>10 N</b>, rough + oil <b>5 N</b>.</p>
       <table class="tbl" style="margin-top:10px;width:100%;font-size:.88rem"><thead><tr><th style="text-align:left">Surface</th><th style="text-align:left">The book starts to move at</th></tr></thead><tbody id="pblog"><tr><td colspan="2" class="hint">Try each surface. Results appear here.</td></tr></tbody></table></div></div>`;
@@ -37,37 +73,39 @@ window.ForcesWidgets = (function(){
     const fric=()=>v>0||push>S.max?S.max:push;            // grips (matches push) until it slides
     // zoom lens under the book: the bumps on the bottom of the book and the top of the table
     const rnd=k=>{ const t=Math.sin(k*12.9898)*43758.5453; return t-Math.floor(t); };
-    function mag(){ const C={x:438,y:222}, R=70, P=14, amp=S.amp*1.9, gap=S.oil?9:0, bx=X0+Math.min(x,CAM)+BW/2;
-      const teeth=(base,dir,shift,seed)=>{ let d=`M${C.x-R-30} ${base}`; const k0=Math.floor(shift/P), fr=shift-k0*P;
-        for(let k=-1;k<12;k++){ const xx=C.x-R-30+k*P-fr, h=amp*(.55+.45*rnd(k+k0+seed)); d+=` L${xx+P*.25} ${base} L${xx+P*.5} ${base+dir*h} L${xx+P*.75} ${base}`; } return d; };
-      const by=C.y-amp*.5-gap/2, ty=C.y+amp*.5+gap/2;
-      const book=teeth(by,1,P/2,7)+` L${C.x+R+30} ${by} L${C.x+R+30} ${C.y-R-5} L${C.x-R-30} ${C.y-R-5}Z`;
-      const table=teeth(ty,-1,off,1)+` L${C.x+R+30} ${ty} L${C.x+R+30} ${C.y+R+5} L${C.x-R-30} ${C.y+R+5}Z`;
-      const cap=S.oil?'The <b>oil</b> (yellow) fills the gaps between the bumps, so they slide past each other more easily: <b>less friction</b>.'
-        :(v===0?'The bumps on the book and on the table <b>lock together</b>, so friction <b>grips</b> the book.':'The bumps <b>catch</b> on each other as they slide past. That is <b>friction</b>, acting against the movement.')
-        +(S.n==='Smooth surface'?' A “smooth” surface is <b>actually rough</b>: its bumps are smaller, so there is <b>less friction, but not zero</b>.':'');
-      $('#pbmag').innerHTML=`<circle cx="${bx}" cy="139" r="9" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="3 3"/>
-        <path d="M${bx-6} 146 L${C.x-48} ${C.y-36} M${bx+6} 146 L${C.x+40} ${C.y-45}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 4" fill="none"/>
-        <g clip-path="url(#pblens)"><rect x="${C.x-R}" y="${C.y-R}" width="${2*R}" height="${2*R}" fill="#fff"/>
-          ${S.oil?`<rect x="${C.x-R}" y="${by-4}" width="${2*R}" height="${ty-by+8}" fill="#facc15" opacity=".5"/>`:''}
-          <path d="${table}" fill="${S.n==='Smooth surface'?'#e6d3aa':'#d9bf86'}" stroke="#7c5c2a" stroke-width="1.6" stroke-linejoin="round"/>
-          ${[0,1,2].map(k=>`<path d="M${C.x-R} ${ty+16+k*12} q30 ${k%2?4:-4} 60 0 t60 0" stroke="#b08a4a" stroke-width="1" fill="none" opacity=".6"/>`).join('')}
-          <path d="${book}" fill="#c7d2fe" stroke="#3730a3" stroke-width="1.6" stroke-linejoin="round"/>
-          ${[0,1,2].map(k=>`<line x1="${C.x-R}" y1="${by-14-k*10}" x2="${C.x+R}" y2="${by-14-k*10}" stroke="#a5b4fc" stroke-width="1"/>`).join('')}
-          <text x="${C.x}" y="${C.y-R+18}" text-anchor="middle" font-size="12" font-weight="700" fill="#3730a3">book</text>
-          <text x="${C.x}" y="${C.y+R-10}" text-anchor="middle" font-size="12" font-weight="700" fill="#7c5c2a">table</text>
-</g>
-        <circle cx="${C.x}" cy="${C.y}" r="${R}" fill="none" stroke="#334155" stroke-width="5"/><circle cx="${C.x}" cy="${C.y}" r="${R-3}" fill="none" stroke="#fff" stroke-width="1.2" opacity=".7"/>
-        <text x="${C.x}" y="${C.y+R+17}" text-anchor="middle" font-size="12" fill="${MUTED}">zoomed in</text>
-        <foreignObject x="10" y="180" width="340" height="128"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13.5px;line-height:1.45;color:#3b3a36;padding-top:4px">${cap}</div></foreignObject>`;
-      $('#pbtable').setAttribute('fill',S.n==='Smooth surface'?'#efe6d2':'url(#pbrough)'); $('#pbsheen').setAttribute('opacity',S.oil?.6:0); }
+    // Sample two uneven profiles. Keep them just touching, or separated by a film of oil.
+    function mag(){
+      const top=[],bottom=[], a=S.amp;
+      const height=(z,seed)=>{
+        const i=Math.floor(z), t=z-i, f=t*t*(3-2*t);
+        return (1-f)*rnd(i+seed)+f*rnd(i+1+seed);
+      };
+      let contact=0;
+      for(let i=0;i<=220;i+=2){
+        const u=a*(height(i/11,13)+.4*height(i/4,9));
+        const w=a*(height((i+off)/10,25)+.4*height((i+off)/4,7));
+        top.push(u);bottom.push(w);contact=Math.max(contact,u+w);
+      }
+      const gap=(contact+(S.oil?9:0))/2;
+      const edge=(points,sign)=>points.map((h,i)=>`L${2*i} ${(56+sign*(h-gap)).toFixed(1)}`).join('');
+      $('#pbmag').innerHTML=`<rect width="220" height="112" fill="${S.oil?'#ffca32':'#f5f9ff'}"/>
+        <path d="M0 -2${edge(top,1)}V-2Z" fill="url(#pbblue)" stroke="#183e76" stroke-width="1.1"/>
+        <path d="M0 114${edge(bottom,-1)}V114Z" fill="#f1cb98" stroke="#956735" stroke-width="1.1"/>
+        <path d="M0 77Q30 71 78 76T160 75T220 76M0 87Q28 82 58 86M155 101Q184 95 220 98" fill="none" stroke="#b37940" opacity=".4"/>`;
+      $('#pbpoint').setAttribute('transform',`translate(${X0+Math.min(x,CAM)+BW-8} 130)`);
+      $('#pbcap').textContent=S.oil?'The yellow layer of oil separates the bumps. The book slides more easily because friction is lower.':
+        S===SURF[0]?'Even a smooth table has tiny bumps. They can catch on the book cover and resist sliding.':
+        'Larger bumps can catch on the book cover. In this model, it takes a stronger push to start the book moving.';
+      $('#pbtable').setAttribute('fill',S===SURF[0]?'url(#pbgrain)':'url(#pbrough)');
+      $('#pbsheen').setAttribute('opacity',S.oil?.9:0);
+    }
     function draw(){ const bx=X0+Math.min(x,CAM), f=fric(), p=push, r=v>0||p>S.max?p-f:0;
       const sh=Math.max(0,x-CAM)%45;
-      $('#pbtick').innerHTML=Array.from({length:12},(_,i)=>`<line x1="${i*45-sh}" y1="146" x2="${i*45-sh}" y2="156" stroke="${MUTED}"/>`).join('');
+      $('#pbtick').innerHTML=Array.from({length:12},(_,i)=>`<line x1="${i*45-sh}" y1="150" x2="${i*45-sh}" y2="154" stroke="${MUTED}"/>`).join('');
       $('#pbbook').setAttribute('transform',`translate(${bx} 0)`);
       $('#pbarr').innerHTML=(p?K.arrow(bx-10-p*9,105,bx-4,105,PUSH,6,12)+`<text x="${bx-14}" y="94" text-anchor="end" font-size="16" font-weight="700" fill="${PUSH}" paint-order="stroke" stroke="#fffdf7" stroke-width="4">push ${p} N</text>`:'')+
-        (f?K.arrow(bx+BW/2+f*4.5,140,bx+BW/2-f*4.5,140,FRIC,6,12)+`<text x="${bx+BW/2}" y="168" text-anchor="middle" font-size="16" font-weight="700" fill="${FRIC}">friction ${f} N</text>`:'');
-      $('#pbstate').textContent=v===0?(p?'Not moving':moved?'Stopped':''):r>0?'Speeding up →':r<0?'Slowing down…':'Steady speed →';
+        (f?K.arrow(bx+BW/2+f*4.5,140,bx+BW/2-f*4.5,140,FRIC,6,12)+`<text x="${bx+BW/2}" y="173" text-anchor="middle" font-size="16" font-weight="700" fill="${FRIC}">friction ${f} N</text>`:'');
+      $('#pbstate').textContent=v===0?(p?'Not moving':moved?'Stopped':'At rest'):r>0?'Speeding up →':r<0?'Slowing down…':'Steady speed →';
       $('#pbp').textContent=p+' N'; $('#pbf').textContent=f+' N'+(v===0&&p>0?` (most it can grip: ${S.max} N)`:v>0?' (sliding)':''); $('#pbr').textContent=r>0?r+' N forwards':r<0?(-r)+' N backwards':'0 N';
       $('#pbv').innerHTML=v===0?(p===0?(moved?`The book has <b>stopped</b>. ${S.oil?'Oil means <b>less friction</b>, so it slides further.':S.n==='Smooth surface'?'Even a smooth surface has <b>friction</b>. It acts against the sliding, so the book slows down and stops.':'<b>Friction</b> acts against the sliding, so the book slows down and stops.'} No push, so no friction now.`:'Drag the <b>push</b> slider to push the book.')
           :`The book does <b>not</b> move, so the forces must be <b>balanced</b> (resultant force zero). Friction grips it and matches your push: <b>${p} N</b> each way. Push harder and friction grows too, up to <b>${S.max} N</b> on this surface. More than that, and the book moves.`)
@@ -76,7 +114,7 @@ window.ForcesWidgets = (function(){
         :r<0?`Push (${p} N) is smaller than friction (${f} N): the resultant force is <b>backwards</b>, so the book <b>slows down</b>. While it is still sliding, friction stays at ${f} N.`
         :`Push = friction (${f} N): the <b>resultant force is zero</b>, so the book keeps moving at a <b>steady speed</b>.`; }
     function mark(i){ if(i>=0) done[i]=true; [...$('#pbst').children].forEach((li,k)=>{ li.classList.toggle('done',done[k]); li.classList.toggle('on',!done[k]&&done.slice(0,k).every(Boolean)); });
-      stepBanner($('#pbban'),done,['← Push <b>gently</b>: drag the <b>push</b> slider on the left to a small force. Does the book move?','← Push <b>harder</b>: keep dragging the slider up until the book <b>moves</b>.','← <b>Let go</b>: drag the slider back to 0 N (or press <b>Let go</b>) and watch the book.'],'← Now choose another <b>surface</b> on the left and compare when the book starts to move.',[()=>el.querySelector('.kit-range'),()=>el.querySelector('.kit-range'),()=>$('#pbzero'),()=>$('#pbs')]); }
+      stepBanner($('#pbban'),done,['Push <b>gently</b>: drag the <b>Push force</b> slider in the panel to a small force. Does the book move?','Push <b>harder</b>: keep dragging the slider up until the book <b>moves</b>.','<b>Let go</b>: drag the slider back to 0 N (or press <b>Let go</b>) and watch the book.'],'Now choose another <b>surface</b> in the panel and compare when the book starts to move.',[()=>el.querySelector('.kit-range'),()=>el.querySelector('.kit-range'),()=>$('#pbzero'),()=>$('#pbs')]); }
     function log(){ if(logged[S.n]) return; const tb=$('#pblog'); if(!Object.keys(logged).length) tb.innerHTML=''; logged[S.n]=1;
       tb.insertAdjacentHTML('beforeend',`<tr><td>${S.n}</td><td class="mono">${push} N</td></tr>`); }
     function tick(t){ const dt=last?Math.min(.05,(t-last)/1000):1/60; last=t;
@@ -129,7 +167,7 @@ window.ForcesWidgets = (function(){
         K.arrow(LX,y+20,LX,y+20+WL,W,5,11)+`<text x="${LX-10}" y="${y+16+WL}" text-anchor="end" font-size="15" font-weight="700" fill="${W}" paint-order="stroke" stroke="#eef3e6" stroke-width="4">weight</text>`+
         (A>3?K.arrow(LX,y-20,LX,y-20-A,AIR,5,11)+`<text x="${LX+10}" y="${y-14-A}" font-size="15" font-weight="700" fill="${AIR}" paint-order="stroke" stroke="#eef3e6" stroke-width="4">air resistance</text>`:'');
       // on the diagram: a "drag me" cue beside the leaf while it should be dragged
-      $('#lfhint').innerHTML=asking?(bt=>`<g><rect x="22" y="${bt}" width="146" height="42" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/><text x="95" y="${bt+17}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">← Answer the question</text><text x="95" y="${bt+34}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">on the left to go on</text></g>`)(y+124>314?y-126:y+82):dragging?`<g class="tgt"><text x="${LX-32}" y="${y+2}" text-anchor="end" font-size="14" font-weight="700" fill="${PUSH}" paint-order="stroke" stroke="#eef3e6" stroke-width="4">drag</text>${K.arrow(LX-46,y+8,LX-46,y+38,PUSH,3,8)}</g>`:'';
+      $('#lfhint').innerHTML=asking?(bt=>`<g><rect x="22" y="${bt}" width="146" height="42" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/><text x="95" y="${bt+17}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">Answer the question</text><text x="95" y="${bt+34}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">in the panel to go on →</text></g>`)(y+124>314?y-126:y+82):dragging?`<g class="tgt"><text x="${LX-32}" y="${y+2}" text-anchor="end" font-size="14" font-weight="700" fill="${PUSH}" paint-order="stroke" stroke="#eef3e6" stroke-width="4">drag</text>${K.arrow(LX-46,y+8,LX-46,y+38,PUSH,3,8)}</g>`:'';
       $('#lfgraph').innerHTML=graph(); marks();
       $('#lfa').textContent=Math.round(air*100)+'%'; $('#lfres').textContent=eq?'zero (balanced)':'down'; }
     let pulse=null;

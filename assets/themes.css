@@ -1,4 +1,4 @@
-/* ===== Subject page colours (2026-11-16, joe: physics and chemistry pages "a bit dull").
+/* ===== Subject page colours (2026-11-16, jie: physics and chemistry pages "a bit dull").
    Same recipe as the maths topic themes: pale lively page colour + faint dot grid, tinted sidebar,
    cards stay paper-white with a soft shadow so diagrams and text read clearly. ===== */
 body.theme-forces{--t-bg:#e3e6fb;--t-side:#d5daf6;--t-dot:rgba(40,60,170,.12);--t-hair:#c3c9ee}   /* contact forces: periwinkle */

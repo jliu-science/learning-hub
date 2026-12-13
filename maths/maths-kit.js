@@ -94,13 +94,19 @@
   const split=(el,wide)=>{ const g=h('div',{class:'msplit'+(wide?' wide':'')}); const a=h('div',{class:'mleft'}), b=h('div',{class:'mright'}); g.append(a,b); el.appendChild(g); return {stage:a,panel:b}; };
   const formula=html=>`<div class="formula">${html}</div>`;
   /* step-through explainer: steps = [{t:'html', at(i)}]; calls go(i) */
+  let stepEndFn=null;
   function steps(panel,list,go,opts={}){
+    const endFn=stepEndFn;
     let i=0; const box=h('div',{class:'msteps'}); panel.appendChild(box);
-    const draw=()=>{ box.innerHTML=`<div class="snav">${list.map((s,k)=>`<button class="${k===i?'on':k<i?'done':''}" data-k="${k}">${k+1}</button>`).join('')}<span class="hint">Step ${i+1} of ${list.length}</span></div>
+    const draw=()=>{
+      const endHtml=opts.end||(endFn?'<button type="button" class="btn small jb-go mstep-next">Step 3: Practice →</button>':'');
+      box.innerHTML=`<div class="snav">${list.map((s,k)=>`<button class="${k===i?'on':k<i?'done':''}" data-k="${k}">${k+1}</button>`).join('')}<span class="hint">Step ${i+1} of ${list.length}</span></div>
       <div class="stext">${list[i].t}</div>
-      <div class="row">${i>0?'<button class="btn ghost small pv">← Back</button>':''}<span style="flex:1"></span>${i<list.length-1?'<button class="btn small nx">Next step →</button>':(opts.end||'')}</div>`;
+      <div class="row">${i>0?'<button class="btn ghost small pv">← Back</button>':''}<span style="flex:1"></span>${i<list.length-1?'<button class="btn small nx">Next step →</button>':endHtml}</div>`;
       box.querySelectorAll('.snav button').forEach(b=>b.onclick=()=>{ i=+b.dataset.k; draw(); go(i,true); });
-      const pv=$('.pv',box), nx=$('.nx',box); pv&&(pv.onclick=()=>{ i--; draw(); go(i,true); }); nx&&(nx.onclick=()=>{ i++; draw(); go(i); });
+      const pv=$('.pv',box), nx=$('.nx',box), mn=$('.mstep-next',box);
+      pv&&(pv.onclick=()=>{ i--; draw(); go(i,true); }); nx&&(nx.onclick=()=>{ i++; draw(); go(i); });
+      mn&&endFn&&(mn.onclick=endFn);
     };
     draw(); go(0,true); return { get i(){ return i; } };
   }
@@ -141,7 +147,8 @@
     if(dp!==null&&Math.abs(val-q.ans)<=Math.pow(10,-dp)*1.5) return 'close';
     return 'no';
   }
-  function practice(el,gens,id,n,onDone,intro){
+  function practice(el,gens,id,n,onDone,opts){
+    opts=opts||{};
     n=n||8; const order=[]; while(order.length<n){ E.shuffle(gens).forEach(g=>order.length<n&&order.push(g)); }
     const qs=order.map(g=>g(R)); let i=0, score=0; const log=[];
     const draw=()=>{
@@ -207,9 +214,14 @@
       const pct=score/qs.length, stars=pct===1?3:pct>=.75?2:pct>=.5?1:0; if(id) E.Store.setStars(id,stars);
       el.innerHTML=`<div class="result card"><div class="hint">Your score</div><div class="big">${score} / ${qs.length}</div><div class="stars">${'★'.repeat(stars)}<span style="color:#d1d5db">${'★'.repeat(3-stars)}</span></div>
         <p>${stars===3?'Every answer right.':stars===2?'Nearly there. A new set has different numbers, so have another go.':stars===1?'Look back at See why, then try a new set.':'Go through Explore and See why first, then come back.'}</p>
-        <div class="row" style="justify-content:center"><button class="btn accent" id="again">New set of questions</button></div>
+        <div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap">
+          ${stars<2&&opts.onReview?`<button class="btn ghost" id="mrev" type="button">← Review Step 2: See why</button>`:''}
+          <button class="btn${opts.nextHref?' ghost':' accent'}" id="again" type="button">New set of questions</button>
+          ${opts.nextHref?`<a class="btn jb-go" href="${opts.nextHref}">${opts.nextLabel||'Next lesson →'}</a>`:''}
+        </div>
         <div class="review">${log.map(([t,ok])=>`<div>${ok?'✓':'✗'} &nbsp;${t.replace(/<[^>]+>/g,'')}</div>`).join('')}</div></div>`;
-      $('#again',el).onclick=()=>practice(el,gens,id,n,onDone);
+      $('#again',el).onclick=()=>practice(el,gens,id,n,onDone,opts);
+      const mr=$('#mrev',el); if(mr&&opts.onReview) mr.onclick=opts.onReview;
       onDone&&onDone();
     };
     draw();
@@ -238,10 +250,38 @@
       <div class="pn">${prev?`<a class="btn ghost small" href="#${prev[0]}">← ${prev[1]}</a>`:''}${next?`<a class="btn ghost small" href="#${next[0]}">${next[1]} →</a>`:''}</div>`));
   }
   function tabs(c,defs,active,base){
-    const bar=h('div',{class:'tabbar',role:'tablist'}), panel=h('div',{class:'mpanel-tab'});
-    defs.forEach(t=>{ const b=h('button',{class:t.id===active?'on':'',role:'tab'},t.label); b.onclick=()=>{ history.replaceState(null,'','#'+base+'/'+t.id); show(t.id); }; t.btn=b; bar.appendChild(b); });
-    const show=id=>{ defs.forEach(t=>t.btn.classList.toggle('on',t.id===id)); panel.innerHTML=''; (defs.find(t=>t.id===id)||defs[0]).render(panel); };
-    c.append(bar,panel); show(active||defs[0].id);
+    const bar=h('div',{class:'tabbar journey-bar',role:'tablist','aria-label':'Lesson steps'}), panel=h('div',{class:'mpanel-tab'});
+    const seen=new Set(); let curId=active||defs[0].id;
+    const syncBtns=()=>{
+      defs.forEach((t,idx)=>{
+        const isOn=t.id===curId, isDone=!isOn&&seen.has(t.id);
+        t.btn.classList.toggle('on',isOn);
+        t.btn.classList.toggle('done',isDone);
+        t.btn.setAttribute('aria-selected',isOn?'true':'false');
+        const num=t.btn.querySelector('.step-n');
+        if(num) num.textContent=isDone?'✓':String(idx+1);
+      });
+    };
+    const go=(id,scroll)=>{
+      if(curId) seen.add(curId);
+      curId=(defs.find(t=>t.id===id)||defs[0]).id;
+      seen.add(curId);
+      history.replaceState(null,'','#'+base+'/'+curId);
+      syncBtns();
+      panel.innerHTML='';
+      (defs.find(t=>t.id===curId)||defs[0]).render(panel,nextId=>go(nextId,true));
+      if(scroll){ const topEl=c.querySelector('.studio-mast')||bar; topEl.scrollIntoView({behavior:'smooth',block:'start'}); }
+    };
+    defs.forEach((t,idx)=>{
+      if(idx>0) bar.appendChild(h('span',{class:'step-arr','aria-hidden':'true'},'→'));
+      const b=h('button',{type:'button',class:t.id===curId?'on':'',role:'tab'},`<span class="step-n">${idx+1}</span><span class="step-lbl">${t.label}</span>${t.badge?` <span class="badge">${t.badge}</span>`:''}`);
+      b.onclick=()=>go(t.id,false); t.btn=b; bar.appendChild(b);
+    });
+    const lh=document.body.classList.contains('studio-v1')&&c.querySelector('.lhead');
+    if(lh){ const mast=h('div',{class:'studio-mast'}); c.insertBefore(mast,lh); mast.append(lh,bar); c.appendChild(panel); }
+    else c.append(bar,panel);
+    seen.add(curId); syncBtns();
+    (defs.find(t=>t.id===curId)||defs[0]).render(panel,nextId=>go(nextId,true));
   }
   const K={ gcd, lcm, fr, mixed, COL, SOFT, v, R, fmt, round, tween, stage, handle, grid, poly, line, label, dim, ra, oblique, cubes, boxFrame, figure, split, formula, steps, slider, seg, calc, h, $, toast:E.toast, shuffle:E.shuffle };
   function renderLesson(l,tab){
@@ -249,9 +289,42 @@
     const k=ALL.indexOf(l), pv=ALL[k-1], nx=ALL[k+1]; setAccent(l.accent);
     header(c,'Lesson '+l.code,l.title,l.hook,l.formula,pv&&[pv.id,pv.short],nx?[nx.id,nx.short]:['mixed','Mixed practice'],l.icon);
     tabs(c,[
-      {id:'explore',label:'Explore',render(p){ l.explore(p,K); }},
-      {id:'why',label:'See why',render(p){ l.see(p,K); }},
-      {id:'practice',label:'Practice',render(p){ const d=h('div',{class:'card'}); p.appendChild(d); practice(d,l.practice,sid(l),8,()=>nav(l.id)); }}
+      {id:'explore',label:'Explore',render(p,goTab){
+        stepEndFn=null; l.explore(p,K);
+        if(E.stepBridge) p.appendChild(E.stepBridge({
+          kicker:'Step 1 of 3 · Explore',
+          text:'Tried changing the diagram? Next, walk through step-by-step why the formula works.',
+          nextLabel:'Step 2: See why →',
+          onNext:()=>goTab('why')
+        }));
+      }},
+      {id:'why',label:'See why',render(p,goTab){
+        stepEndFn=()=>goTab('practice'); l.see(p,K); stepEndFn=null;
+        if(E.stepBridge) p.appendChild(E.stepBridge({
+          kicker:'Step 2 of 3 · See why',
+          text:'Ready to put the method to work? Try 8 practice questions with instant step-by-step working.',
+          backLabel:'← Step 1: Explore',
+          onBack:()=>goTab('explore'),
+          nextLabel:'Step 3: Practice (8) →',
+          onNext:()=>goTab('practice')
+        }));
+      }},
+      {id:'practice',label:'Practice',badge:8,render(p,goTab){
+        const d=h('div',{class:'card'}); p.appendChild(d);
+        practice(d,l.practice,sid(l),8,()=>nav(l.id),{
+          onReview:()=>goTab('why'),
+          nextHref:'#'+(nx?nx.id:'mixed'),
+          nextLabel:nx?`Next lesson: ${nx.short} →`:'Mixed practice →'
+        });
+        if(E.stepBridge) p.appendChild(E.stepBridge({
+          kicker:'Step 3 of 3 · Practice',
+          text:nx?`Finished practising? Move on to Lesson ${nx.code} · ${nx.short}.`:'Finished every lesson? Test yourself in Mixed practice.',
+          backLabel:'← Step 2: See why',
+          onBack:()=>goTab('why'),
+          nextLabel:nx?`Next lesson: ${nx.short} →`:'Mixed practice →',
+          nextHref:'#'+(nx?nx.id:'mixed')
+        }));
+      }}
     ],tab,l.id);
   }
   function renderMixed(){

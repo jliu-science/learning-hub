@@ -31,7 +31,7 @@
       <image href="${IMG}" x="0" y="0" width="390" height="847"/>${lines}${marks}${slots}</svg>`;
   }
 
-  /* ---- step-by-step: food moves on, Dora types each organ's name ---- */
+  /* ---- step-by-step: food moves on, the student types each organ's name ---- */
   function spellJourney(el,U){
     let i=0, tries=0, firstTime=0, mustCopy=false;
     el.innerHTML=`<div class="spell">

@@ -15,7 +15,7 @@
     n:'Order: <b>mouth → gullet → stomach → small intestine → large intestine → rectum → anus</b>.' });
 
   /* ---------- storage ---------- */
-  const KEY='dora-flashcards-v1';
+  const KEY='lh-flashcards-v1';
   const load=()=>{ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } };
   const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} };
   const S = Object.assign({seen:{},plans:{}}, load());
@@ -46,27 +46,89 @@
   }
   if(!S.plans[TODAY]||!S.plans[TODAY].every(id=>ALL.some(c=>c.id===id))){ S.plans[TODAY]=makePlan(); save(); }
   let cards=S.plans[TODAY].map(id=>ALL.find(c=>c.id===id));
-  let at=-1, results={}, timer=null, left=BIG_TIME;
+  const initNotYet=()=>new Set(cards.filter(c=>S.seen[c.id]&&S.seen[c.id].ok===false).map(c=>c.id));
+  let wasNotYet=initNotYet(), comebacks=new Set();
+  const TIMER_KEY='lh-fc-hide-timer', MINS_KEY='lh-fc-timer-mins';
+  const DURATIONS=[3,5,8,10,15];
+  let hideTimer=false, timerMins=5;
+  try{
+    hideTimer=localStorage.getItem(TIMER_KEY)==='1';
+    const saved=parseInt(localStorage.getItem(MINS_KEY),10);
+    if(DURATIONS.includes(saved)) timerMins=saved;
+  }catch(e){}
+  let at=-1, results={}, timer=null, left=timerMins*60;
+
+  /* ---------- read aloud (zero-dependency browser speechSynthesis, hidden if unsupported) ---------- */
+  const TTS=typeof window!=='undefined'&&'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
+  const SPEAKER='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  let ttsBtn=null;
+  function plainText(html){ const d=document.createElement('div'); d.innerHTML=String(html||'').replace(/<br\s*\/?>/gi,'. '); return (d.textContent||'').replace(/→/g,' to ').replace(/\s+/g,' ').trim(); }
+  function stopTTS(){ if(!TTS) return; try{ window.speechSynthesis.cancel(); }catch(e){} if(ttsBtn){ ttsBtn.classList.remove('on'); const s=ttsBtn.querySelector('span'); if(s) s.textContent='Listen'; ttsBtn=null; } }
+  function toggleTTS(text,btn){
+    if(!TTS||!text) return;
+    if(ttsBtn===btn){ stopTTS(); return; }
+    stopTTS();
+    try{
+      const u=new SpeechSynthesisUtterance(text); u.lang='en-GB';
+      const vs=window.speechSynthesis.getVoices()||[];
+      const v=vs.find(x=>/^en-GB/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));
+      if(v) u.voice=v;
+      const done=()=>{ if(ttsBtn===btn){ btn.classList.remove('on'); const s=btn.querySelector('span'); if(s) s.textContent='Listen'; ttsBtn=null; } };
+      u.onend=done; u.onerror=done;
+      ttsBtn=btn; btn.classList.add('on'); const s=btn.querySelector('span'); if(s) s.textContent='Stop';
+      window.speechSynthesis.speak(u);
+    }catch(e){ stopTTS(); }
+  }
+  if(TTS) window.addEventListener('pagehide',stopTTS);
 
   /* ---------- shell ---------- */
   const root=$('#fc');
   const dayNo=Object.keys(S.plans).sort().indexOf(TODAY)+1;
   const dateTxt=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  function renderTimer(){
+    const t=$('#fctime'), b=$('#fcttog'), d=$('#fctdur');
+    if(t){
+      t.classList.toggle('off',hideTimer);
+      if(left<=0){ t.textContent=`${timerMins} mins up — finish at your own pace`; t.classList.remove('warn'); t.classList.add('over'); }
+      else{ t.textContent=`${Math.floor(left/60)}:${pad(left%60)}`; t.classList.toggle('warn',left<=60); t.classList.remove('over'); }
+    }
+    if(d){
+      d.classList.toggle('off',hideTimer);
+      d.value=String(timerMins);
+    }
+    if(b){
+      const lbl=hideTimer?'Show timer':'Hide timer';
+      b.textContent=lbl;
+      b.setAttribute('aria-label',lbl);
+      b.setAttribute('aria-pressed',hideTimer?'true':'false');
+      b.title=hideTimer?'Show the timer':'Hide the timer for a calmer pace';
+    }
+  }
   function frame(){
     root.innerHTML=`<div class="fc-head">
         <div class="fc-day"><span class="fc-eyebrow">Day ${dayNo}</span><b>${dateTxt}</b></div>
         <div class="fc-dots">${cards.map((c,i)=>`<button class="fc-dot" data-i="${i}" style="--c:${SUBJ[c.s].c}" aria-label="Card ${i+1}">${i+1}</button>`).join('')}</div>
-        <div class="fc-tools"><span class="fc-time" id="fctime">5:00</span><button class="fc-icon" id="fcfull" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+        <div class="fc-tools"><span class="fc-time" id="fctime">${timerMins}:00</span><select class="fc-icon fc-tdur" id="fctdur" aria-label="Timer length" title="Change timer length">${DURATIONS.map(m=>`<option value="${m}"${m===timerMins?' selected':''}>${m} min</option>`).join('')}</select><button class="fc-icon fc-ttog" id="fcttog" type="button" aria-pressed="false">Hide timer</button><button class="fc-icon" id="fcchars" title="Your characters" aria-label="Your characters"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/><path d="M19 3v4M17 5h4"/></svg></button><button class="fc-icon" id="fcfull" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
       </div><div class="fc-stage" id="fcstage"></div>`;
+    renderTimer();
     root.querySelectorAll('.fc-dot').forEach(d=>d.onclick=()=>{ if(at>=0) go(+d.dataset.i); });
+    $('#fctdur').onchange=e=>{
+      const m=parseInt(e.target.value,10);
+      if(!DURATIONS.includes(m)) return;
+      timerMins=m; left=timerMins*60;
+      try{ localStorage.setItem(MINS_KEY,String(timerMins)); }catch(err){}
+      if(at>=0&&at<cards.length&&!timer) timer=setInterval(tick,1000);
+      renderTimer();
+    };
+    $('#fcttog').onclick=()=>{ hideTimer=!hideTimer; try{ localStorage.setItem(TIMER_KEY,hideTimer?'1':'0'); }catch(e){} renderTimer(); };
     $('#fcfull').onclick=()=>{ const d=document; if(d.fullscreenElement) d.exitFullscreen(); else d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen(); };
+    $('#fcchars').onclick=()=>{ if(!window.Studio) return; Studio.open('cards',()=>{ const s=document.querySelector('.ch-strip'); if(s&&window.FCChars) s.outerHTML=FCChars.strip(Math.max(0,at)); }); };
   }
-  function tick(){ left--; const t=$('#fctime'); if(!t) return; const m=Math.max(0,left);
-    t.textContent=`${Math.floor(m/60)}:${pad(m%60)}`; t.classList.toggle('warn',left<=60&&left>0); t.classList.toggle('over',left<=0); }
+  function tick(){ if(left>0) left--; renderTimer(); if(left<=0&&timer){ clearInterval(timer); timer=null; } }
   function dots(){ root.querySelectorAll('.fc-dot').forEach((d,i)=>{ d.classList.toggle('on',i===at); d.classList.toggle('ok',results[cards[i].id]===true); d.classList.toggle('no',results[cards[i].id]===false); }); }
 
   /* ---------- start screen ---------- */
-  /* ---------- card backs: redrawn from Dora's own hand-made cards (block creature, or squiggles), with coloured dots ---------- */
+  /* ---------- card backs: redrawn from a student's hand-made cards (block creature, or squiggles), with coloured dots ---------- */
   function rnd(seed){ let x=seed*9301+49297; return ()=>((x=(x*9301+49297)%233280)/233280); }
   const INK='#1b1a17', DOTC=['#f2c230','#e8457a','#5b3fa8','#1f9aa8','#2e9a4e','#e2372f'];
   function dotsArt(r){ let o=''; for(let k=0;k<26;k++){ let x,y; do{ x=14+r()*272; y=12+r()*166; }while(x>72&&x<228&&y>24&&y<168);
@@ -92,9 +154,8 @@
       <g transform="translate(250 150) rotate(-20)"><path d="M0 0a16 16 0 0 1 0 30z" fill="#e2372f" ${S3}/><path d="M0 0a16 16 0 0 0 0 30" fill="#fff" ${S3}/><path d="M22 -2l4 8 4-8M18 18q6 6 0 12" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/></g>`; }
   function cardArt(kind,seed){ return `<svg viewBox="0 0 300 190" aria-hidden="true"><rect width="300" height="190" fill="#fffefa"/>${dotsArt(rnd(seed))}${kind==='sq'?squiggles():creature(-18+(seed%4)*6)}</svg>`; }
 
-  const fly=m=>window.FCCreature&&window.FCCreature.mode(m);
   function intro(){
-    at=-1; dots(); fly('roam'); const st=$('#fcstage'), sq=(dayNo*3)%5;
+    at=-1; dots(); const st=$('#fcstage'), sq=(dayNo*3)%5;
     st.innerHTML=`<section class="fc-card fc-intro">
       <h1>Five cards for today</h1>
       <p class="fc-lead">Pick a card. Think first, then <b>say</b> or <b>write</b> your answer.</p>
@@ -103,25 +164,38 @@
       <div class="fc-row"><button class="btn ghost" id="fcnew">Different cards</button></div>
     </section>`;
     st.querySelectorAll('.fc-pc').forEach(b=>b.onclick=()=>{ if(!timer) timer=setInterval(tick,1000); go(+b.dataset.i); });
-    $('#fcnew').onclick=()=>{ const old=S.plans[TODAY]; delete S.plans[TODAY]; S.plans[TODAY]=makePlan(old); save(); cards=S.plans[TODAY].map(id=>ALL.find(c=>c.id===id)); results={}; frame(); intro(); };
+    $('#fcnew').onclick=()=>{ const old=S.plans[TODAY]; delete S.plans[TODAY]; S.plans[TODAY]=makePlan(old); save(); cards=S.plans[TODAY].map(id=>ALL.find(c=>c.id===id)); wasNotYet=initNotYet(); comebacks=new Set(); results={}; frame(); intro(); };
   }
   function start(){ if(!timer) timer=setInterval(tick,1000); go(0); }
 
   /* ---------- one card ---------- */
+  function cardPromptSpeech(c){
+    let txt=plainText(c.q);
+    if(c.mode==='gaps'&&c.text) txt+='. '+plainText(c.text.replace(/\{([^}]+)\}/g,'blank'));
+    return txt;
+  }
   function go(i){
-    stopMic(); at=i; dots(); fly('perch'); const c=cards[i], sj=SUBJ[c.s], st=$('#fcstage');
+    if(at>=0&&cards[at]&&results[cards[at].id]===false) wasNotYet.add(cards[at].id);
+    stopMic(); stopTTS(); at=i; dots(); const c=cards[i], sj=SUBJ[c.s], st=$('#fcstage');
     st.innerHTML=`<section class="fc-card fc-${c.mode}${c.img?' has-img':''}" style="--c:${sj.c};--cs:${sj.soft}">
       <div class="fc-top"><span class="fc-tag">${sj.name}</span><span class="fc-lt">${c.code} ${esc(c.topic)}</span><span class="fc-md">${MODE[c.mode]}</span><span class="fc-n">${i+1} / ${cards.length}</span></div>
-      <h2 class="fc-q">${c.q}</h2>
+      <div class="fc-qrow"><h2 class="fc-q">${c.q}</h2>${TTS?`<button class="fc-listen" id="fclisten" type="button" aria-label="Listen to question">${SPEAKER}<span>Listen</span></button>`:''}</div>
       <div class="fc-body" id="fcbody"></div>
       <div class="fc-foot" id="fcfoot"></div>${window.FCChars?FCChars.strip(i):''}
     </section>`;
+    if(TTS&&$('#fclisten')) $('#fclisten').onclick=e=>toggleTTS(cardPromptSpeech(c),e.currentTarget);
     ({recall,gaps,match,sort,gut,label})[c.mode](c,$('#fcbody'));
   }
   function foot(c,revealed,auto,msg){
-    const f=$('#fcfoot'); const r=results[c.id]; if(revealed&&auto===true&&window.FCChars) FCChars.win();
+    const f=$('#fcfoot'); const r=results[c.id];
+    const isComeback=revealed&&auto===true&&wasNotYet.has(c.id)&&!comebacks.has(c.id);
+    if(revealed&&auto===true&&window.FCChars){
+      if(isComeback){ comebacks.add(c.id); wasNotYet.delete(c.id); FCChars.win("Cracked it! You turned a 'Not yet' into 'Got it'."); }
+      else FCChars.win();
+    }
     if(!revealed){ f.innerHTML=`<button class="btn fc-go" id="fcshow">Show answer <span class="fc-k">Space</span></button>`; $('#fcshow').onclick=()=>reveal(); return; }
-    f.innerHTML=`<span class="fc-ask">${msg?msg:auto===true?'All correct first time.':auto===false?'Some mistakes on the way.':'How did you do?'}</span>
+    const askHtml=isComeback?`<span class="fc-comeback">★ Cracked it! Turned a “Not yet” into “Got it”.</span>`:`<span class="fc-ask">${msg?msg:auto===true?'All correct first time.':auto===false?'Some mistakes on the way.':'How did you do?'}</span>`;
+    f.innerHTML=`${askHtml}
       <button class="btn ghost fc-rate${r===false?' sel':''}" data-v="0">Not yet <span class="fc-k">N</span></button>
       <button class="btn ghost fc-rate${r===true?' sel':''}" data-v="1">Got it <span class="fc-k">G</span></button>
       <span class="spacer"></span><button class="btn fc-go" id="fcnext">${at<cards.length-1?'Next card':'Finish'} <span class="fc-k">→</span></button>`;
@@ -129,8 +203,16 @@
     f.querySelectorAll('.fc-rate').forEach(b=>b.onclick=()=>rate(c,b.dataset.v==='1'));
     $('#fcnext').onclick=next;
   }
-  function rate(c,ok,quiet){ if(ok&&results[c.id]!==true) setTimeout(()=>fly('cheer'),250); results[c.id]=ok; S.seen[c.id]={ok,t:Date.now()}; save(); dots();
-    document.querySelectorAll('.fc-rate').forEach(b=>b.classList.toggle('sel',(b.dataset.v==='1')===ok)); }
+  function rate(c,ok,quiet){
+    const turned=ok&&!quiet&&wasNotYet.has(c.id)&&!comebacks.has(c.id);
+    results[c.id]=ok; S.seen[c.id]={ok,t:Date.now()}; save(); dots();
+    document.querySelectorAll('.fc-rate').forEach(b=>b.classList.toggle('sel',(b.dataset.v==='1')===ok));
+    if(turned){
+      comebacks.add(c.id); wasNotYet.delete(c.id);
+      const ask=$('#fcfoot .fc-ask'); if(ask) ask.outerHTML='<span class="fc-comeback">★ Cracked it! Turned a “Not yet” into “Got it”.</span>';
+      if(window.FCChars) FCChars.win("Cracked it! You turned a 'Not yet' into 'Got it'.");
+    }
+  }
   let reveal=()=>{};
   function next(){ const c=cards[at]; if(results[c.id]===undefined) rate(c,true); if(at<cards.length-1) go(at+1); else finish(); }
 
@@ -155,7 +237,7 @@
     el.innerHTML=`${c.img?`<figure class="fc-img"><img src="${c.img}" alt=""></figure>`:''}
       <div class="fc-say">
         <div class="fc-input"><textarea id="fctext" placeholder="Write it here, or press Speak and say it."></textarea><div class="fc-interim" id="fcint"></div>
-          ${SR?`<button class="fc-mic" id="fcmic" aria-label="Speak"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Speak</span></button>`:''}</div>
+          ${SR?`<button class="fc-mic" id="fcmic" type="button" aria-label="Speak your answer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Speak</span></button>`:''}</div>
         <div class="fc-ans" id="fcans" hidden></div>
       </div>`;
     const ta=$('#fctext');
@@ -184,7 +266,8 @@
         ta.replaceWith(Object.assign(document.createElement('div'),{className:'fc-said',innerHTML:`<span class="fc-albl">Your answer</span><div>${marked(said,spans)}</div>`}));
         res=`<div class="fc-mark"><div class="fc-score ${auto?'ok':''}"><b>${n} / ${pts.length}</b> ${auto?'All the key ideas. Well done.':'key ideas'}</div><ul>${pts.map((p,k)=>`<li class="${hit[k]?'y':'n'}">${hit[k]?TICK:CROSS}${esc(p.t)}</li>`).join('')}</ul></div>`;
         if(!auto&&n>0&&window.FCChars) coach=FCChars.coach('Good try. Read the answer and spot the idea you missed.'); }
-      a.innerHTML=`${res}${coach}<span class="fc-albl">Correct answer</span><div class="fc-a">${c.a}</div>${c.n?`<p class="fc-note">${c.n}</p>`:''}`; a.hidden=false;
+      a.innerHTML=`${res}${coach}<div class="fc-albl-row"><span class="fc-albl">Correct answer</span>${TTS?`<button class="fc-listen sm" id="fclisten-a" type="button" aria-label="Listen to answer">${SPEAKER}<span>Listen</span></button>`:''}</div><div class="fc-a">${c.a}</div>${c.n?`<p class="fc-note">${c.n}</p>`:''}`; a.hidden=false;
+      if(TTS&&$('#fclisten-a')) $('#fclisten-a').onclick=e=>toggleTTS(plainText(c.a)+(c.n?'. '+plainText(c.n):''),e.currentTarget);
       if(r&&r.n===0&&window.FCChars) FCChars.lose();
       const m=$('#fcmic'); if(m) m.remove(); foot(c,true,auto,auto===undefined?undefined:auto?'All key ideas found.':'Some key ideas missing.'); };
     foot(c,false); btn();
@@ -270,7 +353,8 @@
 
   /* ---------- end ---------- */
   function finish(){
-    stopMic(); clearInterval(timer); timer=null; at=cards.length; dots(); fly('roam');
+    if(at>=0&&cards[at]&&results[cards[at].id]===false) wasNotYet.add(cards[at].id);
+    stopMic(); stopTTS(); clearInterval(timer); timer=null; at=cards.length; dots();
     const got=cards.filter(c=>results[c.id]===true).length;
     $('#fcstage').innerHTML=`<section class="fc-card fc-intro">
       <h1>${got} of ${cards.length} got</h1>
@@ -283,7 +367,7 @@
 
   /* ---------- keys: Space = start / show answer, → next, ← back, G / N rate ---------- */
   document.addEventListener('keydown',e=>{
-    if(e.target.closest&&e.target.closest('textarea,input')) return;
+    if(e.target.closest&&e.target.closest('textarea,input,select')) return;
     const c=cards[at];
     if(e.key===' '||e.key==='Enter'){ e.preventDefault(); if(at<0) start(); else if($('#fcshow')) $('#fcshow').click(); else if($('#fcnext')) next(); }
     else if(e.key==='ArrowRight'&&at>=0&&$('#fcnext')) next();

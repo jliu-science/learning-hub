@@ -1,5 +1,7 @@
-/* ===== Dora's card characters (redrawn from her own hand-made cards): Panter.W, Magie.B, Wazid.P, Backer.S and the BAD BOMB.
-   They stand on top of the question card. A right answer brings one character out to celebrate; a wrong answer gets the bomb thrown. ===== */
+/* ===== Flashcard characters. The sample set was redrawn from a student's hand-made cards (Panter.W, Magie.B, Wazid.P, Backer.S)
+   plus photos of coloured-pencil cut-outs. With the Picture studio (../assets/studio.js) each child can use their own
+   drawings or favourite characters instead. They stand on top of the question card. A right answer brings one character
+   out to celebrate; a slip pops up a gentle, encouraging nudge. ===== */
 (function(){
   const K='#1b1a17', SW='stroke="#1b1a17" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';
   const face=`<rect x="34" y="40" width="52" height="36" rx="2" fill="#fffefa" ${SW}/>
@@ -30,36 +32,44 @@
         ${legs('#f97316')}${face}<path d="M48 40q-6-14 0-22 6-6 10 2 4-8 10-2 6 8 0 22z" fill="#7a3b1e" ${SW}/><path d="M53 24q2 6 0 12M65 24q-2 6 0 12" stroke="#a65a33" stroke-width="2" fill="none"/>
         <path d="M12 22l10-6M14 28l12-7" stroke="#c2410c" stroke-width="3.5" stroke-linecap="round"/><path d="M98 96l10-8M104 98l8-6" stroke="#f97316" stroke-width="3.5" stroke-linecap="round"/>` }
   ];
-  // Dora's second set: coloured-pencil cut-outs, used as photos of her drawings
+  // sample set, part two: coloured-pencil cut-outs, used as photos of the drawings
   const PH=[['school','School Girl','#2563eb'],['unicorn','Unicorn Girl','#c026d3'],['demon','Démon Girl','#e11d48'],['carrot','The Carrot','#ea580c'],['fox','Fox','#57534e'],['criminal','The Criminal','#c2410c']]
     .map(([f,name,col])=>({name,col,img:`img/chars/${f}.jpg`}));
-  const ALL=[]; for(let i=0;i<PH.length;i++){ if(CH[i%CH.length]&&i<CH.length) ALL.push(CH[i]); ALL.push(PH[i]); }
-  const BOMB=`<svg viewBox="0 0 120 120"><path d="M58 30q-4-16 8-22 14-4 16 10 2 10-6 14" fill="none" stroke="#c81e1e" stroke-width="7" stroke-linecap="round"/><circle cx="78" cy="44" r="3" fill="#c81e1e"/>
-    <circle cx="58" cy="72" r="40" fill="#8a8a8a" ${SW}/><path d="M32 52q6-12 18-16" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/><circle cx="30" cy="62" r="3" fill="#fff" opacity=".8"/>
-    <path d="M40 64l12 5M76 64l-12 5" ${SW}/><circle cx="48" cy="72" r="2.6" fill="${K}"/><circle cx="68" cy="72" r="2.6" fill="${K}"/>
-    <path d="M48 92q10-10 20 0z" fill="#e2372f" ${SW}/><path d="M36 74q-3 6 0 8 3-2 0-8z" fill="#7cc4e8"/><rect x="52" y="27" width="12" height="8" fill="#555" ${SW}/></svg>`;
-  const svgOf=c=>c.img?`<img class="ch-ph" src="${c.img}" alt="">`:`<svg viewBox="0 0 120 100" aria-hidden="true">${c.svg}</svg>`;
+  const SAMPLE=[]; for(let i=0;i<PH.length;i++){ if(CH[i%CH.length]&&i<CH.length) SAMPLE.push(CH[i]); SAMPLE.push(PH[i]); }
+  // your own characters from the Picture studio (see-through cut-outs), or the sample set
+  const mine=()=>{ const m=window.Studio&&Studio.chars(); return m?m.map(c=>({name:c.name,col:c.col,img:c.src,cut:true})):null; };
+  const ALL=()=>mine()||SAMPLE;
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const NUDGES=[
+    'Not yet — that’s how memory grows.',
+    'Close! Have another look.',
+    'Tricky one — we’ll bring it back.',
+    'Good try — every slip makes it stick.'
+  ];
+  const svgOf=c=>c.img?`<img class="ch-ph${c.cut?' cut':''}" src="${c.img}" alt="">`:`<svg viewBox="0 0 120 100" aria-hidden="true">${c.svg}</svg>`;
 
-  // overlay for the big moments
+  // overlay for celebrations and gentle nudges
   const fx=document.createElement('div'); fx.className='ch-fx'; fx.setAttribute('aria-hidden','true'); document.body.appendChild(fx);
-  let n=0, busy=0;
-  function strip(k=0){ const pick=[CH[k%4],PH[k%6],CH[(k+1)%4],PH[(k+1)%6],CH[(k+2)%4]]; return `<div class="ch-strip" aria-hidden="true">${pick.map((c,i)=>`<span class="ch-mini${c.img?' ph':''}" data-n="${c.name}" style="animation-delay:${i*.35}s">${svgOf(c)}</span>`).join('')}</div>`; }
+  let n=0, nn=0, busy=0;
+  function strip(k=0){ const own=mine(); const pick=own?Array.from({length:Math.min(5,own.length)},(_,i)=>own[(k+i)%own.length]):[CH[k%4],PH[k%6],CH[(k+1)%4],PH[(k+1)%6],CH[(k+2)%4]];
+    return `<div class="ch-strip" aria-hidden="true">${pick.map((c,i)=>`<span class="ch-mini${c.img?' ph':''}${c.cut?' cut':''}" data-n="${esc(c.name)}" style="animation-delay:${i*.35}s">${svgOf(c)}</span>`).join('')}</div>`; }
   function centre(){ const b=document.querySelector('.fc-stage .fc-body')||document.body; const r=b.getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2]; }
-  function win(){ const now=Date.now(); if(now-busy<900) return; busy=now;
-    const c=ALL[n++%ALL.length], [cx,cy]=centre(), mini=document.querySelector(`.ch-mini[data-n="${c.name}"]`);
-    const el=document.createElement('div'); el.className='ch-pop'; el.style.left=cx+'px'; el.style.top=cy+'px'; el.style.setProperty('--c',c.col);
-    el.innerHTML=`${svgOf(c)}<b>${c.name}</b>${Array.from({length:10},(_,k)=>`<i style="--a:${k*36}deg;--d:${(k%3)*.06}s"></i>`).join('')}`; fx.appendChild(el);
+  function win(note){ const now=Date.now(); if(now-busy<900) return; busy=now;
+    const all=ALL(), c=all[n++%all.length], [cx,cy]=centre(), mini=[...document.querySelectorAll('.ch-mini')].find(e=>e.dataset.n===c.name);
+    const el=document.createElement('div'); el.className='ch-pop'+(c.cut?' cut':'')+(note?' comeback':''); el.style.left=cx+'px'; el.style.top=cy+'px'; el.style.setProperty('--c',c.col);
+    el.innerHTML=`${svgOf(c)}<b>${esc(c.name)}</b>${note?`<span class="ch-sub">${esc(note)}</span>`:''}${Array.from({length:10},(_,k)=>`<i style="--a:${k*36}deg;--d:${(k%3)*.06}s"></i>`).join('')}`; fx.appendChild(el);
     if(mini){ mini.classList.remove('jump'); void mini.offsetWidth; mini.classList.add('jump'); }
-    setTimeout(()=>el.remove(),2200); }
-  function lose(){ const now=Date.now(); if(now-busy<2400) return; busy=now;
-    const [cx,cy]=centre(), el=document.createElement('div'); el.className='ch-bomb'; fx.appendChild(el);
-    el.innerHTML=`<div class="ch-b">${BOMB}</div><div class="ch-boom"><svg viewBox="0 0 200 200"><path d="M100 10l18 46 44-26-16 48 50 6-44 26 34 38-50-8 0 50-28-42-34 36 4-50-48 6 36-34-40-30 50-4-16-48 44 28z" fill="#ffb21f" stroke="#e2372f" stroke-width="5" stroke-linejoin="round"/><circle cx="100" cy="100" r="34" fill="#fff3b0"/></svg><b>opps&hellip; You died</b></div>`;
-    const b=el.querySelector('.ch-b'), sx=innerWidth+80, sy=-120;
-    b.animate([{transform:`translate(${sx}px,${sy}px) rotate(0)`},{transform:`translate(${(sx+cx)/2}px,${Math.min(sy,cy)-160}px) rotate(-200deg)`,offset:.5},{transform:`translate(${cx}px,${cy}px) rotate(-400deg)`}],{duration:700,easing:'cubic-bezier(.3,.1,.6,1)',fill:'forwards'})
-      .onfinish=()=>{ b.style.display='none'; const bm=el.querySelector('.ch-boom'); bm.style.left=cx+'px'; bm.style.top=cy+'px'; bm.classList.add('go');
-        const card=document.querySelector('.fc-stage .fc-card'); card&&card.animate([{transform:'translate(0,0)'},{transform:'translate(-8px,3px)'},{transform:'translate(7px,-4px)'},{transform:'translate(-4px,2px)'},{transform:'translate(0,0)'}],{duration:380}); };
-    setTimeout(()=>el.remove(),2300); }
+    setTimeout(()=>el.remove(),note?2800:2200); }
+  function lose(custom){ const now=Date.now(); if(now-busy<1300) return; busy=now;
+    const all=ALL(), c=all[cn++%all.length], mini=[...document.querySelectorAll('.ch-mini')].find(e=>e.dataset.n===c.name);
+    const msg=custom||NUDGES[nn++%NUDGES.length];
+    fx.querySelectorAll('.ch-nudge').forEach(x=>x.remove());
+    const el=document.createElement('div'); el.className='ch-nudge'; el.style.setProperty('--c',c.col);
+    el.innerHTML=`<span class="ch-cface${c.img?' ph':''}${c.cut?' cut':''}">${svgOf(c)}</span><div class="ch-bubble"><b>${esc(c.name)}</b>${esc(msg)}</div>`;
+    fx.appendChild(el);
+    if(mini){ mini.classList.remove('nod'); void mini.offsetWidth; mini.classList.add('nod'); }
+    setTimeout(()=>el.remove(),2400); }
   let cn=3;
-  function coach(text){ const c=ALL[cn++%ALL.length]; return `<div class="ch-coach" style="--c:${c.col}"><span class="ch-cface${c.img?' ph':''}">${svgOf(c)}</span><div class="ch-bubble"><b>${c.name}</b>${text}</div></div>`; }
+  function coach(text){ const all=ALL(), c=all[cn++%all.length]; return `<div class="ch-coach" style="--c:${c.col}"><span class="ch-cface${c.img?' ph':''}${c.cut?' cut':''}">${svgOf(c)}</span><div class="ch-bubble"><b>${esc(c.name)}</b>${text}</div></div>`; }
   window.FCChars={strip,win,lose,coach};
 })();

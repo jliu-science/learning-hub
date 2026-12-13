@@ -242,7 +242,7 @@ body.maths{--m-ink:#26231f;--m-hair:#e4dccb;--m-faint:#f0e9da;--m-cue:#a4532e}
 .maths .mfull svg.mstage{max-height:calc(100vh - 300px);min-height:320px}
 .maths .mtopsteps+.mfull svg.mstage{max-height:calc(100vh - 380px);min-height:300px}
 
-/* ===== Topic colour themes (2026-11-16, joe: "too dull"). Livelier page colour per topic;
+/* ===== Topic colour themes (2026-11-16, jie: "too dull"). Livelier page colour per topic;
    cards stay paper-white so diagrams read clearly. Topic is picked by the scripts the page loads. ===== */
 body.maths{--t-bg:#f7f3ea;--t-side:#f1ebdd;--t-dot:rgba(0,0,0,.06);--t-hair:#e4dccb}
 /* Perimeter, area & volume: blueprint blue */

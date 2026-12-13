@@ -1,4 +1,4 @@
-/* ===== Maths test check (Year 8 test, 8 December): question generators for the 16 topics on the teacher's list.
+/* ===== Maths test check (Year 8): question generators for the 16 topics on the test list.
    Every generator returns one question. Kinds:
      num    : a number; ans [N,D] is an exact fraction (whole numbers have D = 1). Typed answers may be whole numbers,
               decimals, fractions (3/4) or mixed numbers (2 1/4). q.simplest needs a fraction in lowest terms, q.noDec refuses decimals.
@@ -376,7 +376,7 @@ window.TC=window.TC||{};
     ()=>{ const [a,b]=cop([3,4,5,7,8,9]); return num(`Dividing by ${F(a,b)} is the same as multiplying by which number?`,b,a,{show:F(b,a),work:[`Multiply by the reciprocal: ${F(b,a)}`]}); }
   ];
 
-  /* ================= topic list (exactly the teacher's list) ================= */
+  /* ================= topic list (exactly the test list) ================= */
   const fr=(n,d)=>`<span class="fr"><i>${n}</i><i>${d}</i></span>`;
   TC.groups=[
     {name:'Numbers and sequences',code:'N',topics:[

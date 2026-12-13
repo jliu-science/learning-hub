@@ -1,0 +1,95 @@
+body.observatory{background:#fafaf8!important;color:#132341;--ink:#132341;--gold:#ffcd75}
+.observatory .wrap{width:90%;max-width:1216px!important;padding:0;margin:auto}
+.observatory .topbar{background:#fff!important}
+.observatory .topbar .wrap{min-height:68px;gap:18px}
+.observatory .topbar .brand{color:var(--ink)!important;font-size:21px;gap:9px}
+.observatory .topbar .fc-btn{display:none!important}
+.observatory .top-links{margin-left:32px;gap:28px}
+.observatory .top-links a:hover{color:#245bb6}
+.sky{overflow:hidden;background:radial-gradient(ellipse 45% 115% at 72% 57%,#214385,#101f48 72%,#0c1936);color:white}
+.horizon{position:relative;display:flex;align-items:center;min-height:clamp(320px,28vw,402px)}
+#orbit{position:absolute;width:60%;height:auto;right:-5%;top:50%;transform:translateY(-50%);pointer-events:none}
+.intro{position:relative;padding:44px 0}
+.year,.meta strong{font:700 11px/1.5 Inter,"Segoe UI",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.year{color:var(--gold);display:flex;align-items:center;gap:12px}
+.year:before{content:"";width:32px;height:1px;background:currentColor}
+.observatory .intro h1{font:500 clamp(48px,5.5vw,78px)/1.08 Georgia,serif!important;letter-spacing:-.046em;color:white;margin:14px 0}
+.intro em{color:var(--gold)}
+.intro p{color:#d7e0f4;font-size:17px;line-height:1.55;max-width:415px;margin:0 0 26px}
+.recall{display:inline-flex;align-items:center;gap:22px;background:var(--gold);color:#101e39!important;text-decoration:none;padding:12px 22px;font-size:15px;font-weight:650;border-radius:10px}
+.recall span{font-size:23px;line-height:1}
+.recall:hover{background:#ffe0a6}
+.shelf{display:grid;grid-template-columns:1fr auto;align-items:center;padding-top:36px!important;scroll-margin-top:64px}
+.observatory .shelf h2,.observatory .ra-path h2{font:500 38px/1.2 Georgia,serif!important;letter-spacing:-.035em;margin:0}
+.observatory #buddy{background:white!important;border:1px solid #e5e6ec;padding:3px 7px;z-index:3}
+.observatory .nz-pick{left:auto;right:0}
+.courses{grid-column:1/-1;display:grid;gap:22px;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:20px}
+#sec-mat .courses{grid-template-columns:repeat(3,minmax(0,1fr))}
+.course{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);--tint:#dcf3e9;--accent:#156650}
+.course.chem{--tint:#ffe7d6;--accent:#993d13}
+.course.phys{--tint:#e0edff;--accent:#2555a4}
+.course.m-mag,.course.m-fd{--tint:#ece6fb;--accent:#634393}
+.course.m-av{--tint:#f8edcf;--accent:#865818}
+.cover{position:relative;overflow:hidden;background:var(--tint);border-radius:16px}
+.cover img{display:block;width:100%;height:clamp(152px,13.5vw,196px);object-fit:cover;mix-blend-mode:multiply;transition:transform .45s}
+.cover span{position:absolute;top:12px;right:12px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#ffffffd9;font:18px Arial;color:var(--ink)}
+.course:hover img{transform:scale(1.055)}
+.course:hover .cover span{background:var(--ink);color:white}
+.meta{display:flex;justify-content:space-between;align-items:center;color:#556178;font-size:12px;margin:17px 0 7px}
+.meta strong{letter-spacing:.08em;color:var(--accent)}
+.observatory .course h3{font:650 clamp(18px,1.55vw,22px)/1.23 Inter,"Segoe UI",sans-serif!important;margin:0;letter-spacing:-.036em}
+.course p{font-size:14px;line-height:1.55;color:#526079;margin:9px 0 16px}
+.course .bar{height:4px}
+.course .bar i{background:var(--accent);display:block;height:100%}
+.course .bar.empty{display:none}
+.observatory .ra-path{margin-top:44px;background:#0f1d3b;scroll-margin-top:62px}
+.observatory footer{padding:24px;font-size:13px;text-align:center}
+@media(max-width:1040px){
+  .observatory .top-links{gap:15px;margin-left:0}
+  .observatory .topbar .wrap{gap:10px}
+  .courses{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cover img{height:21vw}
+  .intro p{max-width:360px}
+}
+@media(max-width:900px){
+  .observatory .top-links{display:none}
+  .observatory .topbar .wrap{min-height:58px}
+  #orbit{right:-9%;width:64%}
+  .intro p{max-width:320px}
+}
+@media(max-width:720px){
+  .horizon{flex-direction:column;text-align:center}
+  #orbit{position:static;transform:none;width:min(118%,490px);max-width:none;order:2;margin:-12px 0 -8px}
+  .intro{padding:32px 0 0}
+  .year{justify-content:center}
+  .year:before{display:none}
+  .observatory .intro h1{font-size:clamp(36px,10.6vw,54px)!important;margin:10px 0}
+  .intro p{font-size:15px;margin:0 auto 18px}
+  .observatory .topbar .brand{font-size:17px;gap:5px}
+  .brand svg{width:28px}
+  .observatory .topbar .music-btn span,.observatory .nz-info{display:none}
+  .observatory .topbar .music-btn{padding:6px!important}
+  .observatory .topbar .wrap{gap:6px;width:94%}
+  .observatory .sum-top{padding:5px!important}
+  .shelf{padding-top:24px!important}
+  .observatory .shelf h2{font-size:30px!important}
+  .courses,#sec-mat .courses{grid-template-columns:1fr;gap:16px}
+  .cover img{height:52vw;max-height:260px;object-fit:contain}
+  .meta{margin-top:12px}
+  .observatory .course h3{font-size:21px!important}
+}
+@media(max-width:375px){
+  .observatory .topbar .xp{font-size:11px}
+  .observatory .brand svg{display:none}
+  .observatory #buddy{gap:3px}
+}
+@media(prefers-reduced-motion:reduce){.course:hover img{transform:none}}
+.observatory main{margin:0;padding:0;max-width:none;width:100%}
+.intro p{text-wrap:balance}
+#orbit{width:56%;right:-3%}
+#sec-mat .cover img{height:auto;aspect-ratio:1.77}
+@media(max-width:900px){#orbit{width:64%;right:-9%}}
+@media(max-width:720px){
+  #orbit{width:min(110%,490px);margin:4px 0 8px}
+  .cover img{height:auto;max-height:none;aspect-ratio:1.77;object-fit:cover}
+}

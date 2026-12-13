@@ -1,0 +1,141 @@
+/* Shared interior shell. Leave the diagrams, subject colours and marking states alone. */
+body.atlas{
+  --night:#112449;--sun:#ffcd75;--frost:#eef3fb;--edge:#dae2ef;
+  --sky:url("lesson-sky.svg") right center / auto 180px no-repeat,linear-gradient(107deg,#0c1936,#19376b);
+}
+.atlas .topbar .brand{color:var(--night)!important;gap:9px;font:600 20px Georgia,serif!important}
+.atlas .brand>svg{flex:none;width:32px}
+.atlas .topbar .wrap{min-height:62px}
+.atlas .topbar .home-btn,.atlas .topbar .music-btn:not(.playing){background:#edf2f9!important;color:var(--night)!important}
+.atlas .topbar .home-btn:hover,.atlas .topbar .music-btn:hover{background:#dfeafb!important}
+.atlas .topbar .crumb{color:#50617c!important}
+.atlas :is(button,a,summary):focus-visible{outline:3px solid #4785eb;outline-offset:2px}
+
+/* Chapter navigation and current lesson */
+body.atlas .side{background:#f3f6fb!important;border-color:var(--edge)!important}
+body.atlas .side .grp{color:#405b86!important;font-family:Inter,"Segoe UI",sans-serif!important}
+body.atlas .side a{color:#243654!important;border-radius:9px!important}
+body.atlas .side a:hover{background:#e2ebfa!important}
+body.atlas .side a.on{background:var(--night)!important;color:white!important}
+body.atlas .side a.on .num{color:#ffda97!important}
+body.atlas .side a.on:before{background:var(--sun)!important;border-color:var(--sun)!important}
+body.atlas.studio-v1 .studio-mast,body.atlas .tc-head{
+  background:var(--sky)!important;border:0!important;
+  padding-block:22px!important;margin-bottom:24px!important;
+}
+body.atlas.studio-v1 .studio-mast:after{display:none}
+body.atlas.studio-v1 .lhead .ico.lg{
+  color:var(--sun)!important;background:#ffffff14!important;border:1px solid #ffffff45;
+  border-radius:13px!important;width:46px;height:46px;flex:none
+}
+body.atlas.studio-v1 .lhead .code,.atlas .tc-head .code{
+  color:var(--sun)!important;font:650 11px/1.45 Inter,"Segoe UI",sans-serif!important;letter-spacing:.11em!important
+}
+body.atlas.studio-v1 .lhead h1,.atlas .tc-head h1{
+  font:500 clamp(26px,2.45vw,36px)/1.14 Georgia,serif!important;color:#fff!important;letter-spacing:-.025em
+}
+body.atlas.studio-v1 .lhead .ttl p,.atlas .tc-head p{
+  color:#e1ebff!important;font:400 15px/1.52 Inter,"Segoe UI",sans-serif!important;margin:6px 0 0
+}
+body.atlas.studio-v1 .goals-pop summary{background:#ffffff18!important;color:white!important;border:1px solid #ffffff65!important}
+body.atlas.studio-v1 .goals-pop[open] summary{background:var(--sun)!important;color:var(--night)!important}
+body.atlas.studio-v1.maths .lhead .hformula{border-radius:10px!important;background:white!important;color:var(--night)!important}
+body.atlas.studio-v1 .studio-mast .tabbar.journey-bar{
+  background:#0a1836e8!important;border:1px solid #ffffff42!important;border-radius:14px!important;padding:5px!important
+}
+body.atlas.studio-v1 .studio-mast .tabbar.journey-bar button{
+  color:#edf3ff!important;border-radius:10px!important;background:transparent!important;letter-spacing:0;text-transform:none
+}
+.atlas .journey-bar .step-arr{color:#b3c3df!important}
+.atlas .journey-bar button:not(.on) .badge{color:#e2eaff!important;background:#ffffff18!important}
+body.atlas.studio-v1 .studio-mast .journey-bar button:not(.on):hover{background:#263d65!important}
+body.atlas.studio-v1 .studio-mast .tabbar.journey-bar button.on{background:var(--sun)!important;color:var(--night)!important}
+body.atlas.studio-v1 .studio-mast .tabbar.journey-bar button.on :is(.step-n,.badge){background:var(--night)!important;color:white!important}
+
+/* Work area */
+body.atlas.studio-v1 :is(.stage,.bench,.card:not(.stage-card),.msplit>.mleft,.mleft.mfull),body.atlas.tc .card{
+  border-radius:16px!important;border-color:var(--edge)!important;box-shadow:0 5px 20px #19325d08!important
+}
+body.atlas.studio-v1 :is(.sim>.ctl,.lab>.controls,.ws-rpanel,.msplit>.mright){
+  background:#eff4fb!important;border-radius:16px!important;border:1px solid var(--edge)!important
+}
+.atlas .insp-kicker{color:#335789!important}
+.atlas .insp-acts button.on,body.atlas.studio-v1.maths .snav button.on{background:var(--night)!important}
+.atlas .insp-acts button.on .ia-n{background:var(--sun)!important}
+.atlas .insp-learn-link{border-color:#b5c7e2;color:#24497e}
+.atlas .journey-bridge{background:var(--sky);border:0;border-radius:15px;padding:20px 24px}
+.atlas .jb-kicker{color:var(--sun)}
+.atlas .jb-msg{color:#e1ebff}
+.atlas .journey-bridge .btn.jb-go{background:var(--sun)!important;color:var(--night)!important;border-radius:10px!important;box-shadow:none!important}
+.atlas .journey-bridge .btn.jb-go:hover{background:#ffdc98!important}
+body.atlas.studio-v1 .flip .b{background:var(--night)!important}
+body.atlas.studio-v1 .flip :is(.f,.b){border-radius:14px!important}
+
+/* Maths topic check */
+body.atlas.tc .tc-head{padding-inline:26px;border-radius:16px}
+.atlas.tc .tc-head p{max-width:65ch}
+.atlas.tc .card{background:white!important;border:1px solid var(--edge)!important}
+.atlas.tc .card h2{font:500 24px/1.25 Georgia,serif!important;color:var(--night)!important}
+.atlas .tc-rate .grp,.atlas .tcode{color:#42618b}
+.atlas .trow{border-color:var(--edge);padding-block:10px}
+.atlas .rseg,.atlas .rseg button+button{border-color:#cbd6e7}
+.atlas .rseg{border-radius:9px}
+.atlas .rseg button:not(.on){background:#f7f9fd;color:var(--night)}
+.atlas .rseg button:not(.on):hover{background:#e5edfb}
+.atlas.tc .tc-plan .btn{background:var(--night)!important;color:white!important;border-radius:10px!important}
+
+/* Keep the learner's own painted cards and changing landscape. */
+.atlas .fc-head{background:#08142e73;border-bottom:1px solid #ffffff28;align-items:center}
+.atlas .fc-eyebrow{color:var(--sun);letter-spacing:.15em}
+.atlas .fc-tools :is(button,select),.atlas #fcnew{border-radius:9px!important}
+.atlas .fc-intro h1{font:500 clamp(32px,4vw,60px)/1.1 Georgia,serif;letter-spacing:-.035em}
+.atlas .fc-intro .fc-lead{color:#edf3ff;font-size:.95em}
+.atlas .fc-deck{margin-top:1.25em}
+.atlas .fc-pc{border:0;border-radius:14px;overflow:hidden;box-shadow:0 12px 25px #0a133b59}
+.atlas .fc-pcn{background:var(--night);color:var(--sun);border-radius:50%;display:grid;place-items:center;width:1.7em;height:1.7em;top:.45em;left:.45em;font:600 .85em Inter,sans-serif}
+.atlas .fc-pcs{border-radius:6px;padding:.3em .6em}
+.atlas .fc-stage .fc-card:not(.fc-intro){border-radius:16px}
+@media(max-width:760px){
+  .atlas .topbar .wrap{gap:6px;min-height:54px}
+  .atlas .topbar .brand>svg{width:28px}
+  body.atlas.studio-v1 .studio-mast,body.atlas .tc-head{padding-block:16px!important;margin-bottom:16px!important}
+  body.atlas.studio-v1 .lhead .ico.lg{display:none}
+  body.atlas.studio-v1 .lhead .ttl p,.atlas .tc-head p{font-size:14px!important}
+  body.atlas.studio-v1 .studio-mast .tabbar.journey-bar button{padding:6px!important;font-size:12px!important}
+  .atlas .journey-bridge{padding:16px}
+  .atlas .jb-act{flex-wrap:wrap;max-width:100%}
+  body.atlas.tc .tc-head{padding-inline:17px}
+  .atlas.tc .trow{flex-wrap:wrap;gap:6px}
+  .atlas.tc .tname{flex-basis:100%}
+  .atlas.tc .rseg{width:100%}
+  .atlas.tc .rseg button{flex:1;padding:8px 3px}
+  .atlas .fc-pcn{font-size:.72em}
+  .atlas .fc-deck{gap:1em}
+  .atlas .fc-pc{width:min(36vw,22vh);border-radius:9px}
+}
+@media(max-width:760px){
+  body.atlas{--sky:linear-gradient(100deg,#0c1936ed,#1124499c),url("lesson-sky.svg") right bottom / auto 120px no-repeat,#19376b}
+  .atlas .fc-intro{padding:1em .7em}
+  .atlas .fc-intro .fc-row:has(#fcnew){position:static;margin:0 auto}
+  .atlas .fc-deck{width:100%;max-width:none;flex:none;gap:16px 12px}
+  .atlas .fc-pc{width:min(40vw,23vh)}
+  .atlas .fc-intro h1{font-size:clamp(26px,7.5vw,38px)}
+  .atlas .fc-intro .fc-lead{font-size:15px}
+}
+@media(max-width:355px){
+  body.atlas.studio-v1 .studio-mast .tabbar.journey-bar button{padding:6px 4px!important;gap:3px;font-size:11px!important}
+}
+@media(max-width:760px){
+  body.atlas.maths .mleft.mfull{padding:8px!important}
+  body.atlas.maths .mleft.mfull svg.mstage{min-height:0;max-height:none}
+}
+body.atlas.studio-v1 .stage.book-lab{background:linear-gradient(#edf4ff,#fff 58%)!important;padding:0!important;overflow:hidden}
+.book-lab #pbsvg,.book-lab #pbloupe{display:block;width:100%;height:auto;max-height:none}
+.book-lab .pb-detail{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:20px;padding:18px 22px;border-top:1px solid var(--edge);background:white}
+.book-lab #pbloupe{border-radius:11px}
+.pb-detail strong{color:#18396c;font-size:17px}
+.pb-detail p{font-size:15px;line-height:1.52;margin:4px 0 0;color:#344b68}
+@media(max-width:600px){
+  .book-lab .pb-detail{grid-template-columns:1fr;padding:14px;gap:12px}
+  .book-lab #pbloupe{max-width:270px;margin:auto}
+}
