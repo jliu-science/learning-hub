@@ -61,9 +61,26 @@
   const dots = n => `<span class="dots">${[0,1,2].map(i=>`<i class="${i<n?'f':''}"></i>`).join('')}</span>`;
 
   /* ---------- flip cards ---------- */
-  function flipCards(words,wide){
-    const g=h('div',{class:'flips'+(wide?' wide':'')});
-    words.forEach(w=>{ const c=toneKey(w.t)||tone(w.word); const b=h('button',{class:'flip','aria-label':'Key word '+w.word,style:vars(c)},`<div class="in"><div class="f">${icon(w.e,c)}${w.word}</div><div class="b">${w.def}</div></div>`); b.onclick=()=>b.classList.toggle('flipped'); g.appendChild(b); });
+  function flipCards(words,wide=false,exam=false){
+    const g=h('div',{class:'flips'+(wide?' wide':'')+(exam?' commands':'')});
+    words.forEach((w,i)=>{
+      const c=toneKey(w.t)||tone(w.word);
+      const b=h('button',{type:'button',class:'flip',style:vars(c),'aria-pressed':'false'});
+      const mark=exam?'<span class="card-index">'+String(i+1).padStart(2,'0')+'</span>':icon(w.e,c);
+      const example=w.example?'<span class="card-example"><strong>'+(exam?'Try this':'Example')+'</strong>'+w.example+'</span>':'';
+      b.innerHTML=`<span class="in">
+        <span class="f"><span class="card-title">${mark}${w.word}</span><span class="card-action">Tap to flip &#8635;</span></span>
+        <span class="b" aria-hidden="true"><strong class="card-term">${w.word}</strong><span>${w.def}</span>${example}</span>
+      </span>`;
+      const front=b.querySelector('.f'), back=b.querySelector('.b');
+      b.onclick=()=>{
+        const shown=b.classList.toggle('flipped');
+        b.setAttribute('aria-pressed',String(shown));
+        front.setAttribute('aria-hidden',String(shown));
+        back.setAttribute('aria-hidden',String(!shown));
+      };
+      g.appendChild(b);
+    });
     return g;
   }
 
@@ -606,7 +623,8 @@
     setAccent('#7c3aed'); header(c,'Whole topic','Final challenge',F.intro,null,[last.id,last.short],['glossary','Key word bank'],'trophy');
     const pool=[]; TOPIC.lessons.forEach(l=>l.quiz.forEach(q=>{ if(q.type!=='order') pool.push(q); }));
     tabs(c,[
-      {id:'exam',label:'Exam technique',render(p,goTab){ const d=card('Command words','The first word of a question tells you what kind of answer is needed.'); d.appendChild(h('div',{class:'cmd'},F.commandWords.map(w=>`<div><b>${w[0]}</b>${w[1]}</div>`).join(''))); p.appendChild(d);
+      {id:'exam',label:'Exam technique',render(p,goTab){ const d=card('Command words','What does each instruction ask you to do? Flip a card to check, then try the example question.');
+        d.appendChild(flipCards(F.commandWords.map(([word,def,example])=>({word,def,example})),true,true)); p.appendChild(d);
         p.appendChild(stepBridge({kicker:'Step 1 of 3 · Exam technique',text:'Ready to test the whole topic? Try 15 mixed questions across every lesson.',nextLabel:'Step 2: Mixed quiz (15) →',onNext:()=>goTab('quiz')}));
       }},
       {id:'quiz',label:'Mixed quiz',badge:15,render(p,goTab){ const d=card(); p.appendChild(d);

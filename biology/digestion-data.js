@@ -9,14 +9,14 @@ const L1 = {
   hook:'Why can\'t you live on sweets alone? Your body needs seven different things from food, each with its own job.',
   goals:['Name the nutrients and their jobs','Compare foods and diets','Explain what a balanced diet is'],
   keywords:[
-    {word:'Nutrient',e:'🧩',def:'An important substance your body needs to survive and stay healthy. We get most from food.'},
-    {word:'Carbohydrate',e:'🍞',def:'Provides energy. Simple carbs (sugars) = quick energy. Complex carbs (starch) = slow-release energy.'},
-    {word:'Lipid',e:'🧈',def:'Fats and oils. Store of energy, keep you warm (insulation under skin), protect organs.'},
-    {word:'Protein',e:'🍗',def:'Used for growth and repair of body tissues and to make new cells.'},
-    {word:'Vitamin',e:'🍊',def:'Needed in tiny amounts to keep you healthy, e.g. vitamin A for eyesight, vitamin D for bones.'},
-    {word:'Mineral',e:'🪨',def:'Needed in tiny amounts to keep you healthy, e.g. calcium for teeth and bones, iron for red blood cells.'},
-    {word:'Dietary fibre',e:'🥦',def:'Parts of plants the body can\'t break down. Adds bulk so food keeps moving through the gut. Prevents constipation.'},
-    {word:'Balanced diet',e:'⚖️',def:'Eating food containing the right nutrients in the correct amounts.'}
+    {word:'Nutrient',e:'🧩',def:'An important substance your body needs to survive and stay healthy. We get most from food.',example:"A meal can supply both protein and carbohydrate."},
+    {word:'Carbohydrate',e:'🍞',def:'Provides energy. Simple carbs (sugars) = quick energy. Complex carbs (starch) = slow-release energy.',example:"Rice contains starch."},
+    {word:'Lipid',e:'🧈',def:'Fats and oils. Store of energy, keep you warm (insulation under skin), protect organs.',example:"Olive oil is a lipid."},
+    {word:'Protein',e:'🍗',def:'Used for growth and repair of body tissues and to make new cells.',example:"Eggs supply protein for growth and repair."},
+    {word:'Vitamin',e:'🍊',def:'Needed in tiny amounts to keep you healthy, e.g. vitamin A for eyesight, vitamin D for bones.',example:"Oranges provide vitamin C."},
+    {word:'Mineral',e:'🪨',def:'Needed in tiny amounts to keep you healthy, e.g. calcium for teeth and bones, iron for red blood cells.',example:"Calcium helps build strong bones."},
+    {word:'Dietary fibre',e:'🥦',def:'Parts of plants the body can\'t break down. Adds bulk so food keeps moving through the gut. Prevents constipation.',example:"Wholegrain bread adds fibre to a meal."},
+    {word:'Balanced diet',e:'⚖️',def:'Eating food containing the right nutrients in the correct amounts.',example:"A mix of foods supplies nutrients in the amounts you need."}
   ],
   summary:[
     ['🧩','<b>Nutrients</b> are substances your body needs to survive and stay healthy: <b>carbohydrates, lipids, proteins, vitamins, minerals</b> and <b>water</b>. <b>Fibre</b> isn\'t a nutrient but is important too.'],
@@ -82,14 +82,14 @@ const L2 = {
   hook:'Scientists don\'t guess what\'s in food, they test it. Each nutrient has its own colour-change test.',
   goals:['Describe how to test for starch, lipids, sugar and protein','Describe each positive result'],
   keywords:[
-    {word:'Food test',e:'🧪',def:'A chemical test to find out which nutrients are in a food.'},
-    {word:'Hypothesis',e:'💭',def:'An idea that explains something scientists observe. It can be tested in an investigation and used to make a prediction.'},
-    {word:'Iodine solution',e:'🟠',def:'Tests for STARCH. Orange-yellow → turns blue-black if starch is present.'},
-    {word:'Benedict\'s solution',e:'🔵',def:'Tests for SUGAR. Blue → heat in a water bath → orange-red if sugar is present.'},
-    {word:'Ethanol test',e:'☁️',def:'Tests for LIPIDS in a solution. Shake with ethanol, pour into water → turns cloudy if lipids are present.'},
-    {word:'Copper sulfate + sodium hydroxide',e:'🟣',def:'Tests for PROTEIN. Pale blue → turns purple if protein is present.'},
-    {word:'Filter paper test',e:'📄',def:'Tests a SOLID food for lipids. Rub on paper, hold to the light → translucent patch = lipids.'},
-    {word:'Distilled water',e:'💧',def:'Pure water that contains no other chemical substances. Used to make a food solution.'}
+    {word:'Food test',e:'🧪',def:'A chemical test to find out which nutrients are in a food.',example:"A blue-black result with iodine indicates starch."},
+    {word:'Hypothesis',e:'💭',def:'An idea that explains something scientists observe. It can be tested in an investigation and used to make a prediction.',example:"Predict that bread contains starch, then test it."},
+    {word:'Iodine solution',e:'🟠',def:'Tests for STARCH. Orange-yellow → turns blue-black if starch is present.',example:"Potato turns iodine solution blue-black."},
+    {word:'Benedict\'s solution',e:'🔵',def:'Tests for SUGAR. Blue → heat in a water bath → orange-red if sugar is present.',example:"A glucose solution can give a brick-red result."},
+    {word:'Ethanol test',e:'☁️',def:'Tests for LIPIDS in a solution. Shake with ethanol, pour into water → turns cloudy if lipids are present.',example:"A cloudy white emulsion indicates lipid."},
+    {word:'Copper sulfate + sodium hydroxide',e:'🟣',def:'Tests for PROTEIN. Pale blue → turns purple if protein is present.',example:"A purple result indicates protein."},
+    {word:'Filter paper test',e:'📄',def:'Tests a SOLID food for lipids. Rub on paper, hold to the light → translucent patch = lipids.',example:"Oil leaves a translucent patch on paper."},
+    {word:'Distilled water',e:'💧',def:'Pure water that contains no other chemical substances. Used to make a food solution.',example:"A water-only sample can serve as a negative control."}
   ],
   summary:[
     ['🥣','<b>Make a food solution:</b> 1) crush the food with a <b>pestle and mortar</b> 2) add a few drops of <b>distilled water</b> and mix well.'],
@@ -141,13 +141,13 @@ const L3 = {
   hook:'Too much food, too little food, or the wrong food can all damage your health. It comes down to balance.',
   goals:['Recall how you get and use energy','Describe health problems of an unbalanced diet','Calculate energy needs'],
   keywords:[
-    {word:'Malnourishment',e:'🍽️',def:'Eating the wrong amount or the wrong types of food. Can make you overweight OR underweight.'},
-    {word:'Starvation',e:'🥄',def:'An extreme case of not eating enough food.'},
-    {word:'Obese',e:'📈',def:'Extremely overweight.'},
-    {word:'Deficiency',e:'❗',def:'Not having enough of a certain vitamin or mineral. Can damage health.'},
-    {word:'Kilojoule (kJ)',e:'🔋',def:'Unit for energy in food. 1 kJ = 1000 joules (J).'},
-    {word:'Rickets',e:'🦴',def:'Weak bones caused by a lack of vitamin D.'},
-    {word:'Night blindness',e:'🌙',def:'Can\'t see clearly in dim light, caused by a lack of vitamin A.'}
+    {word:'Malnourishment',e:'🍽️',def:'Eating the wrong amount or the wrong types of food. Can make you overweight OR underweight.',example:"A diet can provide enough energy but too little iron."},
+    {word:'Starvation',e:'🥄',def:'An extreme case of not eating enough food.',example:"Too little food over time forces the body to use its stores."},
+    {word:'Obese',e:'📈',def:'Extremely overweight.',example:"Long-term excess energy intake can lead to obesity."},
+    {word:'Deficiency',e:'❗',def:'Not having enough of a certain vitamin or mineral. Can damage health.',example:"Too little vitamin C can cause scurvy."},
+    {word:'Kilojoule (kJ)',e:'🔋',def:'Unit for energy in food. 1 kJ = 1000 joules (J).',example:"Two 300 kJ snacks supply 600 kJ."},
+    {word:'Rickets',e:'🦴',def:'Weak bones caused by a lack of vitamin D.',example:"Too little vitamin D can cause rickets in children."},
+    {word:'Night blindness',e:'🌙',def:'Can\'t see clearly in dim light, caused by a lack of vitamin A.',example:"A lack of vitamin A can make it hard to see in dim light."}
   ],
   summary:[
     ['🔋','You need energy for everything, even sleeping! It comes from food and is measured in <b>joules (J)</b> or <b>kilojoules (kJ)</b>. 1 kJ = 1000 J. Food labels tell you the energy.'],
@@ -200,15 +200,15 @@ const L4 = {
   hook:'How does your body get nutrients out of food? Follow a sandwich from mouth to anus.',
   goals:['State what happens during digestion','Describe the main parts of the digestive system','Explain how the small intestine is adapted'],
   keywords:[
-    {word:'Digestive system',e:'🌀',def:'A group of organs that work together to break down food. Also called the gut.'},
-    {word:'Digestion',e:'✂️',def:'Breaking down large molecules of food into small molecules that can pass into the blood.'},
-    {word:'Gullet',e:'⬇️',def:'Tube that carries food from the mouth to the stomach.'},
-    {word:'Stomach',e:'🫙',def:'Food is mixed with digestive juices and acid.'},
-    {word:'Small intestine',e:'🌀',def:'Juices from liver and pancreas added; digestion is completed; small nutrient molecules pass into the blood.'},
-    {word:'Large intestine',e:'💧',def:'Water is absorbed back into the body, leaving faeces.'},
-    {word:'Rectum',e:'📦',def:'Stores faeces until they leave the body.'},
-    {word:'Anus',e:'⭕',def:'Muscular ring through which faeces pass out of the body.'},
-    {word:'Villi',e:'🧽',def:'Tiny structures that stick out of the wall of the small intestine. They give it a big surface area and contain blood capillaries.'}
+    {word:'Digestive system',e:'🌀',def:'A group of organs that work together to break down food. Also called the gut.',example:"Food passes from the stomach to the small intestine."},
+    {word:'Digestion',e:'✂️',def:'Breaking down large molecules of food into small molecules that can pass into the blood.',example:"Enzymes break large starch molecules into smaller sugars."},
+    {word:'Gullet',e:'⬇️',def:'Tube that carries food from the mouth to the stomach.',example:"Muscle contractions move swallowed food towards the stomach."},
+    {word:'Stomach',e:'🫙',def:'Food is mixed with digestive juices and acid.',example:"The stomach churns food and mixes it with acid."},
+    {word:'Small intestine',e:'🌀',def:'Juices from liver and pancreas added; digestion is completed; small nutrient molecules pass into the blood.',example:"Glucose passes through the gut wall into the blood here."},
+    {word:'Large intestine',e:'💧',def:'Water is absorbed back into the body, leaving faeces.',example:"Water is absorbed from undigested material here."},
+    {word:'Rectum',e:'📦',def:'Stores faeces until they leave the body.',example:"Faeces collect here before leaving the body."},
+    {word:'Anus',e:'⭕',def:'Muscular ring through which faeces pass out of the body.',example:"Faeces leave the body through this opening."},
+    {word:'Villi',e:'🧽',def:'Tiny structures that stick out of the wall of the small intestine. They give it a big surface area and contain blood capillaries.',example:"Finger-like projections increase the area for absorption."}
   ],
   summary:[
     ['✂️','<b>Digestion:</b> large molecules (like lipids and proteins) are broken down into <b>small molecules</b> of nutrients. These pass into the <b>blood</b> and are used by the body.'],
@@ -262,14 +262,14 @@ const L5 = {
   hook:'Enzymes chop large molecules into small ones, and bacteria in your gut help with digestion too.',
   goals:['Describe the role of enzymes','Describe the role of gut bacteria','Describe how a meal is turned into simple molecules'],
   keywords:[
-    {word:'Enzyme',e:'✂️',def:'A special protein that breaks large molecules of nutrients into small molecules.'},
-    {word:'Catalyst',e:'⚡',def:'Something that speeds up a reaction without being used up. Enzymes are BIOLOGICAL catalysts.'},
-    {word:'Carbohydrase',e:'🍞',def:'Enzyme that breaks down carbohydrates (e.g. starch) into sugar molecules. Found in saliva.'},
-    {word:'Protease',e:'🍗',def:'Enzyme that breaks down proteins into amino acids. Works in the stomach and small intestine.'},
-    {word:'Lipase',e:'🧈',def:'Enzyme that breaks down lipids into fatty acids and glycerol. Works in the small intestine.'},
-    {word:'Bile',e:'💚',def:'Made in the liver. Breaks lipids into small droplets so lipase can work on them more easily.'},
-    {word:'Gut bacteria',e:'🦠',def:'Microorganisms in the large intestine. Live on fibre, make vitamins like vitamin K and help break food down.'},
-    {word:'Probiotic',e:'🥛',def:'Foods like live yoghurt that contain useful gut bacteria.'}
+    {word:'Enzyme',e:'✂️',def:'A special protein that breaks large molecules of nutrients into small molecules.',example:"Amylase helps digest starch."},
+    {word:'Catalyst',e:'⚡',def:'Something that speeds up a reaction without being used up. Enzymes are BIOLOGICAL catalysts.',example:"An enzyme can act on many molecules in turn."},
+    {word:'Carbohydrase',e:'🍞',def:'Enzyme that breaks down carbohydrates (e.g. starch) into sugar molecules. Found in saliva.',example:"Amylase breaks down starch into smaller sugars."},
+    {word:'Protease',e:'🍗',def:'Enzyme that breaks down proteins into amino acids. Works in the stomach and small intestine.',example:"Proteases help break proteins down into amino acids."},
+    {word:'Lipase',e:'🧈',def:'Enzyme that breaks down lipids into fatty acids and glycerol. Works in the small intestine.',example:"Lipase breaks lipids down into fatty acids and glycerol."},
+    {word:'Bile',e:'💚',def:'Made in the liver. Breaks lipids into small droplets so lipase can work on them more easily.',example:"Small fat droplets give lipase more surface to act on."},
+    {word:'Gut bacteria',e:'🦠',def:'Microorganisms in the large intestine. Live on fibre, make vitamins like vitamin K and help break food down.',example:"Some bacteria in the large intestine break down fibre."},
+    {word:'Probiotic',e:'🥛',def:'Foods like live yoghurt that contain useful gut bacteria.',example:"Some yoghurts contain live probiotic bacteria."}
   ],
   summary:[
     ['🦷','Your <b>teeth</b> begin digestion by breaking food into smaller pieces. The digestive juices in your gut contain <b>enzymes</b>.'],
@@ -320,12 +320,12 @@ Engine.start({
   final:{
     intro:'Mix it all together! These questions need ideas from more than one lesson, just like the real assessment.',
     commandWords:[
-      ['State / Name','Give a short answer. One word or a phrase is fine.'],
-      ['Describe','Say what happens, step by step. No need to say why.'],
-      ['Explain','Say what happens AND why. Use "because" or "so".'],
-      ['Suggest','Use what you know to work out an answer to something new. There may be more than one right answer!'],
-      ['Compare','Say how two things are similar AND different. Use "whereas" or "but".'],
-      ['Calculate','Show your working and give the unit (e.g. kJ, %).']
+      ['State / Name','Give a short answer. One word or a phrase is fine.',"Name a nutrient needed for growth and repair."],
+      ['Describe','Say what happens, step by step. No need to say why.',"Describe how food moves along the gullet."],
+      ['Explain','Say what happens AND why. Use "because" or "so".',"Explain why villi help the small intestine absorb nutrients."],
+      ['Suggest','Use what you know to work out an answer to something new. There may be more than one right answer!',"Suggest a way to add more fibre to a packed lunch."],
+      ['Compare','Say how two things are similar AND different. Use "whereas" or "but".',"Compare the roles of the small and large intestines."],
+      ['Calculate','Show your working and give the unit (e.g. kJ, %).',"Calculate the energy in three portions of 250 kJ each."]
     ],
     apply:[
       {scenario:'Follow a cheese sandwich through your body. Bread = starch, cheese = protein and lipid.',question:'Compare how and where the carbohydrate and the protein are digested.',marks:4,

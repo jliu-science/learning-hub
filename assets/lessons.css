@@ -323,3 +323,43 @@ body.atlas.studio-v1 .stage :is(#lfsvg,#sssvg,#chsvg,#spsvg,#mfsvg,#ebsvg){
   .atlas .tc-grid{grid-template-columns:minmax(0,1fr)}
   .atlas .tc-plan{position:static}
 }
+
+/* Both faces size the same grid cell, including long definitions on narrow screens. */
+body.atlas.studio-v1 .card:has(.flips){background:#f6f8fc!important}
+body.atlas.studio-v1 .flips{grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:12px}
+body.atlas.studio-v1 .flips.wide{grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))}
+body.atlas.studio-v1 .flips.commands{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.atlas.studio-v1 .flip{height:auto;display:grid;text-align:left;min-width:0;cursor:pointer;font:inherit}
+body.atlas.studio-v1 .flip .in{display:grid;min-width:0;height:auto;width:100%;transition:transform .32s}
+body.atlas.studio-v1 .flip .in :is(.f,.b){
+  position:relative;inset:auto;grid-area:1/1;display:flex;flex-direction:column;
+  align-items:stretch;justify-content:center;gap:9px;padding:16px;text-align:left;
+  min-height:168px;min-width:0;overflow-wrap:anywhere;-webkit-backface-visibility:hidden;backface-visibility:hidden
+}
+body.atlas.studio-v1 .flip .in .f{
+  background:radial-gradient(ellipse 107px 58px at 94% 1%,transparent 72%,#dce6f5 73%,transparent 75%),
+    radial-gradient(ellipse 135px 79px at 94% 1%,transparent 72%,#e4ecf7 73%,transparent 75%),
+    linear-gradient(145deg,#fff 42%,#eef4fc)!important;
+  overflow:hidden;text-align:center;
+  border:1px solid #cbd8ed!important;color:#14294c!important;
+}
+.atlas .card-title{display:flex;flex-direction:column;gap:12px;align-items:center;font:500 23px/1.18 Georgia,serif;letter-spacing:-.025em}
+.atlas .card-title:before{content:"";position:absolute;top:24px;right:25px;width:7px;height:7px;border-radius:50%;background:#df9e40}
+.atlas .flips .card-title>.ico{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--c-soft,#eaf1fb)}
+.atlas .card-title .ico{flex:none}
+.atlas .card-index{color:#785320;font:600 12px Inter,sans-serif;letter-spacing:.12em;display:flex;align-items:center;gap:8px}
+.atlas .card-index:before,.atlas .card-index:after{content:"";height:1px;width:22px;background:#ddbc83}
+.atlas .card-action{color:#496284;font:500 13px/1.4 Inter,"Segoe UI",sans-serif}
+body.atlas.studio-v1 .flip:hover .in .f{border-color:#7b9ecd!important}
+body.atlas.studio-v1 .flip .in .b{
+  background:linear-gradient(125deg,#102247,#193967)!important;border:1px solid #112449!important;
+  color:white!important;font:400 15px/1.45 Inter,"Segoe UI",sans-serif;letter-spacing:normal
+}
+body.atlas.studio-v1 .flip .b span{color:#fff!important}
+body.atlas.studio-v1 .flip .b strong{color:#ffda91!important;font-weight:650}
+.atlas .card-term{font:600 17px/1.25 Inter,"Segoe UI",sans-serif}
+.atlas .card-example{display:block;border-top:1px solid #ffffff42;padding-top:8px}
+.atlas .card-example strong{margin-right:7px;font-size:13px}
+@media(max-width:900px){body.atlas.studio-v1 .flips.commands{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){body.atlas.studio-v1 .flips.commands{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){body.atlas.studio-v1 .flip .in{transition:none}}

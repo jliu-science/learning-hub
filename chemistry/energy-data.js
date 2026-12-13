@@ -16,11 +16,11 @@ const L1 = {
   hook:'How does a cold pack get cold with no fridge? And why does a candle flame feel hot? It is all about which way energy moves.',
   goals:['Describe exothermic and endothermic changes','Use temperature readings to tell them apart'],
   keywords:[
-    {word:'Exothermic change',t:'exo',def:'A change that gives out energy: it transfers energy TO the surroundings. In a test tube or beaker experiment, the temperature goes up.'},
-    {word:'Exothermic reaction',t:'exo',def:'A chemical reaction that gives out energy to the surroundings, e.g. combustion (burning).'},
-    {word:'Endothermic change',t:'endo',def:'A change that takes in energy: it transfers energy FROM the surroundings. In a test tube or beaker experiment, the temperature goes down.'},
-    {word:'Endothermic reaction',t:'endo',def:'A chemical reaction that takes in energy from the surroundings, e.g. citric acid + sodium hydrogen carbonate.'},
-    {word:'Combustion',t:'fuel',def:'Burning. A reaction with oxygen that gives out energy as heat and light. Always exothermic.'}
+    {word:'Exothermic change',t:'exo',def:'A change that gives out energy: it transfers energy TO the surroundings. In a test tube or beaker experiment, the temperature goes up.',example:"Water releases energy as it freezes."},
+    {word:'Exothermic reaction',t:'exo',def:'A chemical reaction that gives out energy to the surroundings, e.g. combustion (burning).',example:"A burning candle transfers energy to its surroundings."},
+    {word:'Endothermic change',t:'endo',def:'A change that takes in energy: it transfers energy FROM the surroundings. In a test tube or beaker experiment, the temperature goes down.',example:"Melting ice takes in energy from its surroundings."},
+    {word:'Endothermic reaction',t:'endo',def:'A chemical reaction that takes in energy from the surroundings, e.g. citric acid + sodium hydrogen carbonate.',example:"The temperature falls as these two substances react."},
+    {word:'Combustion',t:'fuel',def:'Burning. A reaction with oxygen that gives out energy as heat and light. Always exothermic.',example:"Methane burns in oxygen."}
   ],
   summary:[
     ['reaction','All chemical reactions involve <b>energy transfers</b>. Changes of state and dissolving do too.'],
@@ -93,12 +93,12 @@ const L2 = {
   hook:'An ice cube melts as energy is transferred from the drink. A simple diagram can show which store of energy is bigger, before and after.',
   goals:['Tell from a diagram if a change is exothermic or endothermic','Use diagrams to explain energy changes'],
   keywords:[
-    {word:'Energy level diagram',t:'level',def:'A diagram showing the relative energy stored in the reactants and the products.'},
-    {word:'Reactants',t:'level',def:'The substances at the start of a reaction. Drawn on the left of the diagram.'},
-    {word:'Products',t:'level',def:'The substances made in a reaction. Drawn on the right of the diagram.'},
-    {word:'Exothermic diagram',t:'exo',def:'Products LOWER than reactants. Arrow points DOWN. Energy given out to the surroundings.'},
-    {word:'Endothermic diagram',t:'endo',def:'Products HIGHER than reactants. Arrow points UP. Energy taken in from the surroundings.'},
-    {word:'MJ/kg',t:'fuel',def:'Megajoules per kilogram: how much energy 1 kg of fuel transfers when it burns. Negative (−) means exothermic.'}
+    {word:'Energy level diagram',t:'level',def:'A diagram showing the relative energy stored in the reactants and the products.',example:"Compare the heights of the reactant and product levels."},
+    {word:'Reactants',t:'level',def:'The substances at the start of a reaction. Drawn on the left of the diagram.',example:"Methane and oxygen are the reactants in complete combustion of methane."},
+    {word:'Products',t:'level',def:'The substances made in a reaction. Drawn on the right of the diagram.',example:"Complete combustion of methane produces carbon dioxide and water."},
+    {word:'Exothermic diagram',t:'exo',def:'Products LOWER than reactants. Arrow points DOWN. Energy given out to the surroundings.',example:"The product level is below the reactant level."},
+    {word:'Endothermic diagram',t:'endo',def:'Products HIGHER than reactants. Arrow points UP. Energy taken in from the surroundings.',example:"The product level is above the reactant level."},
+    {word:'MJ/kg',t:'fuel',def:'Megajoules per kilogram: how much energy 1 kg of fuel transfers when it burns. Negative (−) means exothermic.',example:"A fuel rated at 30 MJ/kg releases 60 MJ when 2 kg burns completely."}
   ],
   summary:[
     ['level','An <b>energy level diagram</b> shows the energy stored in the <b>reactants</b> (left) and the <b>products</b> (right). The vertical axis is energy, the horizontal axis is progress of reaction.'],
@@ -152,12 +152,12 @@ const L3 = {
   hook:'Every year UK cars must pass an exhaust emissions test. Hot engines make nitrogen and oxygen react. Why does that need so much energy?',
   goals:['State what happens to bonds in exothermic and endothermic reactions','Use bond energies to explain energy changes'],
   keywords:[
-    {word:'Chemical bond',t:'bond',def:'A strong force that holds atoms together in molecules.'},
-    {word:'Bond energy',t:'bond',def:'The energy needed to break a bond. Measured in kJ/mol. Some bonds are stronger than others.'},
-    {word:'Bond breaking',t:'endo',def:'Takes IN energy from the surroundings. Always endothermic.'},
-    {word:'Bond making',t:'exo',def:'Gives OUT energy to the surroundings. Always exothermic.'},
-    {word:'Catalyst',t:'catalyst',def:'A substance that speeds up a chemical reaction but is unchanged at the end.'},
-    {word:'Catalytic converter',t:'catalyst',def:'Part of a car exhaust. Metals such as platinum and rhodium act as catalysts to turn harmful gases into less harmful ones.'}
+    {word:'Chemical bond',t:'bond',def:'A strong force that holds atoms together in molecules.',example:"Two hydrogen atoms are joined by a bond in H₂."},
+    {word:'Bond energy',t:'bond',def:'The energy needed to break a bond. Measured in kJ/mol. Some bonds are stronger than others.',example:"A stronger bond needs more energy to break."},
+    {word:'Bond breaking',t:'endo',def:'Takes IN energy from the surroundings. Always endothermic.',example:"Separating the atoms in H₂ requires energy."},
+    {word:'Bond making',t:'exo',def:'Gives OUT energy to the surroundings. Always exothermic.',example:"Energy is released when two H atoms form H₂."},
+    {word:'Catalyst',t:'catalyst',def:'A substance that speeds up a chemical reaction but is unchanged at the end.',example:"A catalyst can speed up a reaction without being used up."},
+    {word:'Catalytic converter',t:'catalyst',def:'Part of a car exhaust. Metals such as platinum and rhodium act as catalysts to turn harmful gases into less harmful ones.',example:"Carbon monoxide can be converted into carbon dioxide in a car exhaust."}
   ],
   summary:[
     ['bond','In a molecule, strong forces called <b>chemical bonds</b> hold the atoms together. The energy needed to break a bond is its <b>bond energy</b>.'],
@@ -221,12 +221,12 @@ Engine.start({
   final:{
     intro:'Mix it all together. These questions need ideas from more than one lesson, like the real assessment.',
     commandWords:[
-      ['State / Name','Give a short answer. One word or a phrase is fine.'],
-      ['Describe','Say what happens, step by step. No need to say why.'],
-      ['Explain','Say what happens AND why. Use “because” or “so”.'],
-      ['Suggest','Use what you know to work out an answer to something new.'],
-      ['Compare','Say how two things are similar AND different. Use “whereas” or “but”.'],
-      ['Calculate','Show your working and give the unit, e.g. kJ/mol or MJ/kg.']
+      ['State / Name','Give a short answer. One word or a phrase is fine.',"Name one exothermic reaction."],
+      ['Describe','Say what happens, step by step. No need to say why.',"Describe the temperature change as a cold pack starts working."],
+      ['Explain','Say what happens AND why. Use “because” or “so”.',"Explain why the surroundings warm up when a candle burns."],
+      ['Suggest','Use what you know to work out an answer to something new.',"Suggest how to reduce heat loss from a beaker."],
+      ['Compare','Say how two things are similar AND different. Use “whereas” or “but”.',"Compare the energy level diagrams for exothermic and endothermic reactions."],
+      ['Calculate','Show your working and give the unit, e.g. kJ/mol or MJ/kg.',"Calculate the energy released by 2 kg of a fuel rated at 30 MJ/kg."]
     ],
     apply:[
       {scenario:'Marcus wants to find out which fuel makes water hotter: ethanol or propanol. He burns each fuel in turn under a beaker of water and measures how hot the water gets.',question:'State whether combustion is exothermic or endothermic and explain. Name the independent variable and two variables he must keep the same.',marks:5,

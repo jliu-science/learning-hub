@@ -18,16 +18,16 @@ const L1 = {
   hook:'Slide your finger along the desk. Does it feel smooth or rough? Even really smooth surfaces exert a force.',
   goals:['Sketch the forces when there are contact forces','Describe what happens when the resultant force is zero','Describe what affects friction and drag, and how to reduce them'],
   keywords:[
-    {word:'Contact force',t:'balance',def:'A force that acts when surfaces are in contact, e.g. friction and air resistance.'},
-    {word:'Newton (N)',t:'balance',def:'The unit forces are measured in.'},
-    {word:'Friction',t:'friction',def:'A contact force between two surfaces sliding (or trying to slide) across each other. It grips objects.'},
-    {word:'Drag force',t:'drag',def:'The force slowing an object down as it moves through a fluid, such as air or water.'},
-    {word:'Air resistance',t:'drag',def:'The drag force on an object moving through air.'},
-    {word:'Water resistance',t:'drag',def:'The drag force on an object moving through water.'},
-    {word:'Resultant force',t:'balance',def:'The overall force on an object when all the forces are added up.'},
-    {word:'Equilibrium',t:'balance',def:'When the resultant force is zero. The object stays still or moves at a steady speed in the same direction.'},
-    {word:'Streamlined',t:'drag',def:'Shaped so it reduces air (or water) resistance.'},
-    {word:'Lubrication',t:'friction',def:'Using oil or grease to reduce friction.'}
+    {word:'Contact force',t:'balance',def:'A force that acts when surfaces are in contact, e.g. friction and air resistance.',example:"A hand pushes a door."},
+    {word:'Newton (N)',t:'balance',def:'The unit forces are measured in.',example:"A force meter might read 3 N."},
+    {word:'Friction',t:'friction',def:'A contact force between two surfaces sliding (or trying to slide) across each other. It grips objects.',example:"Friction slows a sliding book."},
+    {word:'Drag force',t:'drag',def:'The force slowing an object down as it moves through a fluid, such as air or water.',example:"A parachute experiences drag as it falls."},
+    {word:'Air resistance',t:'drag',def:'The drag force on an object moving through air.',example:"A falling leaf feels an upward force from the air."},
+    {word:'Water resistance',t:'drag',def:'The drag force on an object moving through water.',example:"A swimmer feels a force opposing forward motion."},
+    {word:'Resultant force',t:'balance',def:'The overall force on an object when all the forces are added up.',example:"5 N right and 3 N left give 2 N right."},
+    {word:'Equilibrium',t:'balance',def:'When the resultant force is zero. The object stays still or moves at a steady speed in the same direction.',example:"At terminal speed, air resistance balances weight."},
+    {word:'Streamlined',t:'drag',def:'Shaped so it reduces air (or water) resistance.',example:"A smooth, tapered shape reduces drag in water."},
+    {word:'Lubrication',t:'friction',def:'Using oil or grease to reduce friction.',example:"Oil reduces friction between moving metal parts."}
   ],
   summary:[
     ['balance','<b>Friction</b> and <b>air resistance</b> are <b>contact forces</b>: they act when surfaces are in contact. Forces are measured in <b>newtons (N)</b>.'],
@@ -96,14 +96,14 @@ const L2 = {
   hook:'Why don’t you fall through the chair you’re sitting on? The chair changes shape, or deforms, when you sit on it. This produces the force that pushes you up.',
   goals:['Describe how forces deform objects','Explain how solid surfaces provide a support force','Use Hooke’s Law and explain what a linear relationship means'],
   keywords:[
-    {word:'Deformation',t:'squash',def:'When forces change the shape of an object.'},
-    {word:'Compression',t:'squash',def:'What happens when forces squash an object.'},
-    {word:'Tension',t:'spring',def:'What happens when forces stretch an object.'},
-    {word:'Reaction force',t:'squash',def:'The support force from a chair or the floor, pushing back up on you.'},
-    {word:'Extension',t:'spring',def:'The amount that something stretches when you exert a force on it.'},
-    {word:'Elastic limit',t:'spring',def:'Stretch a spring past this point and it will not go back to its original length.'},
-    {word:'Hooke’s Law',t:'spring',def:'If the extension doubles when you double the force, the object obeys Hooke’s Law.'},
-    {word:'Linear relationship',t:'spring',def:'A straight-line graph through the origin (0,0): force and extension are proportional.'}
+    {word:'Deformation',t:'squash',def:'When forces change the shape of an object.',example:"A stretched rubber band changes shape."},
+    {word:'Compression',t:'squash',def:'What happens when forces squash an object.',example:"A cushion is compressed when you sit on it."},
+    {word:'Tension',t:'spring',def:'What happens when forces stretch an object.',example:"A taut rope pulls on both ends."},
+    {word:'Reaction force',t:'squash',def:'The support force from a chair or the floor, pushing back up on you.',example:"A table pushes upwards on a book."},
+    {word:'Extension',t:'spring',def:'The amount that something stretches when you exert a force on it.',example:"A spring that grows from 5 cm to 7 cm extends by 2 cm."},
+    {word:'Elastic limit',t:'spring',def:'Stretch a spring past this point and it will not go back to its original length.',example:"A spring stretched too far stays longer after unloading."},
+    {word:'Hooke’s Law',t:'spring',def:'If the extension doubles when you double the force, the object obeys Hooke’s Law.',example:"In the proportional range, doubling the load doubles the extension."},
+    {word:'Linear relationship',t:'spring',def:'A straight-line graph through the origin (0,0): force and extension are proportional.',example:"Equal increases in force give equal increases in extension on a straight-line graph."}
   ],
   summary:[
     ['squash','Forces can change the shape of objects: this is <b>deformation</b>. Squashing causes <b>compression</b>. Stretching causes <b>tension</b>.'],
@@ -172,12 +172,12 @@ const L3 = {
   hook:'A tightrope walker uses a long pole to help him balance. How do turning forces keep him up there?',
   goals:['Describe what is meant by a moment','Calculate the moment of a force'],
   keywords:[
-    {word:'Pivot',t:'moment',def:'The point something turns around, e.g. the hinge of a door.'},
-    {word:'Moment',t:'moment',def:'The turning effect of a force. Moment = force × perpendicular distance from the pivot.'},
-    {word:'Newton metres (Nm)',t:'moment',def:'The unit of a moment.'},
-    {word:'Law of moments',t:'moment',def:'In equilibrium, the sum of the clockwise moments = the sum of the anticlockwise moments.'},
-    {word:'Centre of gravity',t:'gravity',def:'The point where all the weight of an object seems to act. Also called the centre of mass.'},
-    {word:'Centre of mass',t:'gravity',def:'Another name for the centre of gravity.'}
+    {word:'Pivot',t:'moment',def:'The point something turns around, e.g. the hinge of a door.',example:"A door turns about its hinges."},
+    {word:'Moment',t:'moment',def:'The turning effect of a force. Moment = force × perpendicular distance from the pivot.',example:"The same push turns a door more easily farther from the hinges."},
+    {word:'Newton metres (Nm)',t:'moment',def:'The unit of a moment.',example:"A 4 N force at a perpendicular distance of 0.5 m gives 2 Nm."},
+    {word:'Law of moments',t:'moment',def:'In equilibrium, the sum of the clockwise moments = the sum of the anticlockwise moments.',example:"Opposite moments of 5 Nm each balance a see-saw."},
+    {word:'Centre of gravity',t:'gravity',def:'The point where all the weight of an object seems to act. Also called the centre of mass.',example:"A chair tips if the line of its weight passes beyond its base."},
+    {word:'Centre of mass',t:'gravity',def:'Another name for the centre of gravity.',example:"A uniform ruler balances at its midpoint."}
   ],
   summary:[
     ['moment','When you open a door you use a <b>turning force</b>. It acts a certain distance from a <b>pivot</b>.'],
@@ -235,12 +235,12 @@ Engine.start({
   final:{
     intro:'Mix it all together. These questions need ideas from more than one lesson, like the real assessment.',
     commandWords:[
-      ['State / Name','Give a short answer. One word or a phrase is fine.'],
-      ['Describe','Say what happens, step by step. No need to say why.'],
-      ['Explain','Say what happens AND why. Use “because” or “so”.'],
-      ['Suggest','Use what you know to work out an answer to something new.'],
-      ['Sketch','Draw a simple diagram. Label the forces with arrows.'],
-      ['Calculate','Show your working and give the unit, e.g. N or Nm.']
+      ['State / Name','Give a short answer. One word or a phrase is fine.',"Name the unit of force."],
+      ['Describe','Say what happens, step by step. No need to say why.',"Describe how the extension changes as you add weights."],
+      ['Explain','Say what happens AND why. Use “because” or “so”.',"Explain why a falling leaf eventually reaches a steady speed."],
+      ['Suggest','Use what you know to work out an answer to something new.',"Suggest how to reduce friction between moving parts."],
+      ['Sketch','Draw a simple diagram. Label the forces with arrows.',"Sketch the forces on a leaf falling at a steady speed."],
+      ['Calculate','Show your working and give the unit, e.g. N or Nm.',"Calculate the moment of a 6 N force acting at a perpendicular distance of 0.5 m."]
     ],
     apply:[
       {scenario:'A bird dives into a lake to catch a fish and moves through the water at a steady speed.',question:'Explain how the bird can be in equilibrium. Name the forces.',marks:3,
