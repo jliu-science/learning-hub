@@ -68,6 +68,21 @@ const joinsSmall=(a,parts)=>parts.some(p=>{const l=p.search(/\b(?:large|big|bigg
 const enzymesAreBacteria=/\benzymes? (?:are|is) (?:\w+ ){0,1}(?:bacteria|bacterium|living|alive|microorganisms?|microbes?)\b/;
 const bacteriaWrongPlace=(a,parts,hit)=>parts.some(p=>hitRe(p,hit,/\bbacteri\w*/)&&/\b(?:stomach|small intestine|mouth)\b/.test(p)&&!/\blarge intestine\b/.test(p)&&!/\b(?:kill\w*|destroy\w*|acid)\b/.test(p));
 
+/* l2 Q1: 3 independent safety pillars from the flawed lab plan (any 2 distinct valid precautions = 2/2) */
+const EYE_NOUN='(?:safety\\s+)?(?:goggles?|eye protection|safety glasses|safety specs?|glasses)';
+const EYE_POS=new RegExp(`\\b(?:wear\\w*|put\\w* on|use|using|used|keep\\w* on|need\\w*|must|should|protect\\w*).{0,25}\\b${EYE_NOUN}\\b|\\b${EYE_NOUN}\\b.{0,25}\\b(?:wear\\w*|worn|on|protect\\w*|splash\\w*|eye|eyes|need\\w*|must|should|required)\\b|\\b(?:do not|don t|not|never|should not|shouldn t|must not|mustn t|avoid)\\s+(?:skip\\w*|remove\\w*|take off|forget\\w*(?:\\s+to\\s+wear)?)\\s+(?:the\\s+|your\\s+|her\\s+|his\\s+)?${EYE_NOUN}\\b`);
+const EYE_BAD=new RegExp(`\\b(?<!not |don t |do not |never |should not |shouldn t |must not |mustn t |avoid )(?:skip\\w*|without|remove\\w*|take off|taking off)\\s+(?:\\w+\\s+){0,2}${EYE_NOUN}\\b|\\b(?:do not|don t|never|not|should not|shouldn t|must not|mustn t|need not|needn t|no need to|avoid|stop)\\s+(?:(?:need|have|bother)\\s+to\\s+)?(?:wear\\w*|put\\w* on|use|using|keep\\w* on)\\s+(?:\\w+\\s+){0,2}${EYE_NOUN}\\b|\\b(?:no|no need for|(?:do not|don t|does not|doesn t|did not|didn t|never)\\s+need)\\s+(?:\\w+\\s+){0,2}${EYE_NOUN}\\b|\\b${EYE_NOUN}\\b.{0,20}\\b(?:(?:are|is)\\s+(?:not|never)\\s+(?:needed|necessary|required|worn|used)|(?:aren t|isn t)\\s+(?:needed|necessary|required|worn|used)|(?:unnecessary|optional)|(?:should not|shouldn t|must not|mustn t|need not|needn t|do not need to|don t need to)\\s+be\\s+(?:worn|used))\\b`);
+const eyeSafe=(a,parts)=>!parts.some(p=>EYE_BAD.test(p))&&parts.some(p=>EYE_POS.test(p));
+
+const ETH_POS=/(?:\b(?:ethanol|alcohol|flammable)\b.{0,45}\b(?:away from|far from|not near|never near|not next to|no naked|no open|keep\w* away|flammable|catch\w* fire|ignit\w*|water bath|no bunsen|turn off|extinguish|without a flame|instead of (?:a |an )?(?:open |naked )?(?:bunsen )?flame)\b|\b(?:away from|far from|not near|never near|not next to|no naked|no open|keep\w* away|turn off|extinguish)\b.{0,30}\b(?:ethanol|alcohol|flame|flames|bunsen|fire)\b.{0,30}\b(?:ethanol|alcohol|flammable|flame|flames|bunsen|fire)\b|\b(?:do not|don t|never|not|should not|shouldn t|must not|mustn t|avoid|stop)\s+(?:\w+\s+){0,3}(?:put\w*|plac\w*|leav\w*|keep\w*|heat\w*|warm\w*|us\w*|bring\w*|hold\w*|set\w*|hav\w*|pour\w*|spill\w*)\s+(?:\w+\s+){0,3}(?:ethanol|alcohol|flammable)\b.{0,30}\b(?:(?:near|next to|beside|by|over|close to|around|with|on)\b.{0,20}\b(?:flame|flames|bunsen|burner|fire)\b|directly\b)|\b(?:do not|don t|never|not|should not|shouldn t|must not|mustn t|avoid|stop)\s+(?:\w+\s+){0,3}(?:us\w*|light\w*|lit|hav\w*|put\w*|plac\w*|leav\w*|keep\w*|bring\w*|turn on)\s+(?:\w+\s+){0,3}(?:flame|flames|bunsen|burner|fire)\b.{0,30}\b(?:near|next to|beside|by|around|with)\b.{0,20}\b(?:ethanol|alcohol|flammable)\b|\b(?:use|heat\w*|warm\w*|switch to|replace\w* with)\b.{0,35}\b(?:hot |boiling )?water bath\b|\b(?:hot |boiling )?water bath\b.{0,35}\b(?:instead|safer|not|no flame|benedict|sugar|heat\w*|flammable|ethanol)\b|\b(?:do not|don t|never|not|should not|shouldn t|must not|mustn t|avoid)\s+(?:heat\w*|use)\b.{0,35}\b(?:open|naked|bunsen)\s*(?:burner\s*)?flame\b)/;
+const ETH_BAD=/\b(?<!not |don t |do not |never |should not |shouldn t |must not |mustn t |avoid |stop )(?:put|putting|keep|keeping|leave|leaving|place|placing|heat|heating)\s+(?:\w+\s+){0,3}(?:ethanol|alcohol)\s+(?:\w+\s+){0,3}(?:next to|near|beside|by|over)\s+(?:\w+\s+){0,2}(?:flame|flames|bunsen|burner|fire)\b|\b(?:do not|don t|never|should not|shouldn t|must not|mustn t|need not|needn t|no need to)\s+(?:(?:need|have)\s+to\s+)?(?:keep\w*|move\w*|put\w*)\s+(?:\w+\s+){0,2}(?:ethanol|alcohol)\s+(?:\w+\s+){0,2}(?:away|far)\s+from\b|\b(?:safe|fine|okay|ok)\s+to\s+(?:put|keep|leave|place|heat)\s+(?:\w+\s+){0,2}(?:ethanol|alcohol)\s+(?:\w+\s+){0,2}(?:next to|near|beside|by|over)\b|\b(?:ethanol|alcohol)\s+(?:is\s+not|isn t)\s+flammable\b|\b(?:ethanol|alcohol)\s+is\s+safe\s+near\s+(?:a\s+)?(?:flame|fire|bunsen)\b/;
+const ethanolSafe=(a,parts)=>!parts.some(p=>ETH_BAD.test(p))&&parts.some(p=>ETH_POS.test(p));
+
+const TASTE_POS=/\b(?:do not|don t|never|not|no|should not|shouldn t|must not|mustn t|avoid|stop|refuse to|instead of)\s+(?:\w+\s+){0,3}(?:tast\w*|eat\w*|drink\w*|consum\w*|ingest\w*)\b|\b(?:no food|not be eaten|not be tasted)\b/;
+const noTasteSafe=(a,parts,hit)=>!parts.some(p=>!/\binstead of\s+(?:tast|eat)/.test(p)&&(hit(p,'eat')||hit(p,'taste')||hit(p,'drink')||hit(p,'consume')))&&parts.some(p=>TASTE_POS.test(p));
+
+const safetyCount=(a,parts,hit)=>[eyeSafe(a,parts),ethanolSafe(a,parts),noTasteSafe(a,parts,hit)].filter(Boolean).length;
+
 window.MARKS = {
   l1:[
     [ {all:[FIBRE],also:pair(FIBRE,/\b(?:more|eat\w*|increas\w*|add\w*|includ\w*|swap\w*|switch\w*|chang\w*|instead|rich|should|need\w*|try)\b/),
@@ -99,19 +114,18 @@ window.MARKS = {
       {all:[['orange','red','brick']],also:rightTest('sugar'),reject:[wrongTest('sugar')]},
       [['copper','biuret'],['hydroxide','biuret']],
       {all:[['purple','violet','lilac','mauve']],also:rightTest('protein'),reject:[wrongTest('protein')]} ],
-    [ [['goggle','eye','glasses','safety spec']],
-      {all:[['flame','fire','flammable','bunsen','scald','spill','gloves','hair','tie','tied','hot water','burn','not eat','do not eat','don t eat','never eat','no eating','no food','not be eaten','not taste','don t taste','never taste']],
-        reject:[(a,parts,hit)=>parts.some(p=>hit(p,'eat')||hit(p,'taste'))]} ],
+    [ {check:(a,parts,hit)=>safetyCount(a,parts,hit)>=1},
+      {check:(a,parts,hit)=>safetyCount(a,parts,hit)>=2} ],
     [ {all:[['pestle','mortar','crush','grind']],reject:[/\b(?:not|don t|never|no)\s+(?:\w+\s+){0,3}(?:pestle|mortar|crush\w*|grind\w*)\b/]}, [['water']], [['mix','stir','shake']] ],
     [ [['copper']], [['sodium hydroxide','hydroxide']],
       {all:[['purple','violet','lilac','mauve']],also:rightTest('protein'),reject:[wrongTest('protein')]} ]
   ],
   l3:[
-    [ [['13000','13 000'],['10000','10 000','minus','take away','subtract','−','-']],
+    [ [['12200','12 200'],['9200','9 200','minus','take away','subtract','−','-']],
       // the answer needs the unit kJ: 3000 J, 3000 kg or no unit loses this mark
       {all:[['3000','3 000','three thousand','3000kj','3 000kj']],also:a=>/(?:\b3 ?000|\bthree thousand)\s*(?:kj|kilo ?joules?)\b/.test(norm(a)),
         reject:[/(?:\b3 ?000|\bthree thousand) ?(?:j|joules?|kg|kilograms?|g|grams?|litres?|liters?|l|calories?|kcal)\b/]} ],
-    [ [['5000','5 000']], [['11000','11 000','divid','over','original']], [['100','percent','times']], {check:(answer)=>{const values=[...String(answer).matchAll(/\b(\d+(?:\.\d+)?)\s*(?:%|percent\b)/gi)].map(m=>Number(m[1]));return values.length>0&&values.every(v=>v>=45&&v<=46);}} ],
+    [ [['5000','5 000']], [['10700','10 700','divid','over','original']], [['100','percent','times']], {check:(answer)=>{const values=[...String(answer).matchAll(/\b(\d+(?:\.\d+)?)\s*(?:%|percent\b)/gi)].map(m=>Number(m[1]));return values.length>0&&values.every(v=>v>=46&&v<=48);}} ],
     [ [['ricket']], {check:(answer,parts,hit)=>{const denial=/\b(?:not(?! (?:\w+ )?enough)|no|never)\b.{0,25}\b(?:caus\w*|lead\w*|result\w*)\b|\b(?:caus\w*|lead\w*|result\w*)\b.{0,25}\b(?:not|no|never)\b(?! enough)\s+(?:rickets|the condition)/;return !parts.some(p=>denial.test(p)&&/vitamin d|vit d/.test(p))&&any(parts,p=>/\b(?:vitamin d|vit d)\b/.test(p)&&/\b(?:lack|deficien\w*|not (?:\w+ )?enough|without|low|insufficient|too little)\b/.test(p));}},
       {all:[['bone']],also:pair(['bone'],p=>/\b(?:weak\w*|soft\w*|bend\w*|bent|bow\w*|brittle|break\w*)\b/.test(p)||/\b(?:strong|healthy)\b/.test(p)&&/\b(?:keep\w*|maintain\w*|need\w*|help\w*|calcium|for)\b/.test(p)),
         reject:[(a,parts,hit)=>parts.some(p=>hit(p,'strong')&&/\b(?:rickets|deficien\w*|lack\w*|without|not enough)\b/.test(p)&&!/\b(?:keep\w*|maintain\w*|need\w*|help\w*|healthy|calcium)\b/.test(p))]} ],

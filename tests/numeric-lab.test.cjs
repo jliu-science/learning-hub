@@ -45,8 +45,8 @@ test('cylinder working keeps full pi until the final rounding', () => {
     const values = [radius, height];
     const q = c.AVQ.cyl[0]({int: () => values.shift()});
     const work = q.work.map(s => s.replace(/<[^>]*>/g, ''));
-    assert.match(work[0], /≈/, 'rounded area is an approximation');
-    assert.ok(work[1].includes(`π × ${radius}² × ${height}`), 'volume uses exact circle area');
+    assert.match(work[0], new RegExp(`π × ${radius}² = ${radius * radius}π cm²`), 'circle area stays exact in terms of pi');
+    assert.ok(work[1].includes(`${radius * radius}π × ${height} = ${radius * radius * height}π`), 'volume uses exact circle area');
     const rounded = Number((Math.PI * radius * radius * height).toFixed(1));
     assert.equal(c.checkNum(rounded, q), 'ok');
     assert.ok(work[1].replace(/,/g, '').endsWith(`≈ ${rounded} cm³`), work[1]);

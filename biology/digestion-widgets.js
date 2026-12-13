@@ -101,7 +101,7 @@ window.DigestionWidgets = (function(){
         await sleep(1500);
       }
       const txt = positive ? test.posTxt : test.negTxt;
-      const note = test.paper ? '<br><span class="hint">In the textbook, filter paper is used for a <b>solid</b> piece of food. For a food solution, use the <b>ethanol</b> test.</span>' : '';
+      const note = test.paper ? '<br><span class="hint">Use filter paper for a <b>solid</b> piece of food. For a food solution, use the <b>ethanol</b> test.</span>' : '';
       const nm = food.name.toLowerCase();
       const what = test.paper ? (positive ? 'The paper has gone translucent' : 'The paper has not gone translucent') : (positive ? `It turned ${txt}` : `It ${txt}`);
       $('#res').innerHTML = (positive ? `<b>Positive.</b> ${what}, so the ${nm} contains ${test.for}.` : `<b>Negative.</b> ${what}, so the ${nm} does not contain ${test.for}.`) + note;
@@ -131,18 +131,19 @@ window.DigestionWidgets = (function(){
 
   /* ---------------- 3. Energy-requirement bar chart ---------------- */
   function chart(el,U){
-    const data=[['Child 5–11',8000,8000],['Child 11–16',10500,9800],['Office worker',11000,10000],['Construction worker',16000,14500],['Pregnant woman',null,13000]];
-    const W=620,H=300,pad=60,max=18000, bw=34;
-    let s=`<svg class="chart" viewBox="0 0 ${W} ${H+70}" role="img" aria-label="Daily energy requirements bar chart">`;
+    // Fictional activity model for reading and comparing values; not health advice.
+    const data=[['Walk to school',9200],['Cycle tour',12200],['Quiet indoor',10700],['Hill walk',15700]];
+    const W=620,H=300,pad=60,max=18000, bw=48;
+    let s=`<svg class="chart" viewBox="0 0 ${W} ${H+70}" role="img" aria-label="Simulated daily energy-use bar chart">`;
     for(let v=0;v<=16000;v+=4000){ const y=H-v/max*H+10; s+=`<line x1="${pad}" x2="${W-10}" y1="${y}" y2="${y}" stroke="#eadfce"/><text x="${pad-8}" y="${y+4}" text-anchor="end" font-size="12" fill="#6b6380">${v.toLocaleString()}</text>`; }
-    s+=`<text x="14" y="${H/2}" font-size="12" fill="#6b6380" transform="rotate(-90 14 ${H/2})" text-anchor="middle">energy needed per day (kJ)</text>`;
+    s+=`<text x="14" y="${H/2}" font-size="12" fill="#6b6380" transform="rotate(-90 14 ${H/2})" text-anchor="middle">simulated energy use (kJ)</text>`;
     const gw=(W-pad-10)/data.length;
     data.forEach((d,i)=>{ const x0=pad+i*gw+gw/2;
-      [[d[1],'#2fa36b','male',-bw-2],[d[2],'#e0702a','female',2]].forEach(([v,c,sex,off])=>{ if(v==null) return; const hgt=v/max*H; s+=`<rect class="barr" data-t="${d[0]} (${sex}): about ${v.toLocaleString()} kJ per day (estimate)" x="${x0+off}" y="${H-hgt+10}" width="${bw}" height="${hgt}" rx="4" fill="${c}"><animate attributeName="height" from="0" to="${hgt}" dur=".9s"/><animate attributeName="y" from="${H+10}" to="${H-hgt+10}" dur=".9s"/></rect>`; });
+      const v=d[1], hgt=v/max*H; s+=`<rect class="barr" data-t="${d[0]}: ${v.toLocaleString()} kJ (simulated)" x="${x0-bw/2}" y="${H-hgt+10}" width="${bw}" height="${hgt}" rx="4" fill="${i%2?'#e0702a':'#2fa36b'}"><animate attributeName="height" from="0" to="${hgt}" dur=".9s"/><animate attributeName="y" from="${H+10}" to="${H-hgt+10}" dur=".9s"/></rect>`;
       s+=`<text x="${x0}" y="${H+30}" text-anchor="middle" font-size="12" font-weight="700">${d[0]}</text>`; });
-    s+=`<rect x="${W-170}" y="14" width="12" height="12" fill="#2fa36b"/><text x="${W-152}" y="24" font-size="12">male</text><rect x="${W-100}" y="14" width="12" height="12" fill="#e0702a"/><text x="${W-82}" y="24" font-size="12">female</text></svg>`;
+    s+='</svg>';
     el.innerHTML=`<div class="chart-read k-callout" id="cr" style="text-align:center;margin:0 0 8px">Tap a bar to read its estimated value</div>`+s+`
-      <p style="text-align:center"><b style="background:#fde68a;padding:0 .3em">Estimates only:</b> these values are read by eye from the textbook graph, so they are not exact.</p>
+      <p style="text-align:center"><b style="background:#fde68a;padding:0 .3em">Simulated values:</b> these fictional activity days are for graph practice. They are not measured results or personal energy recommendations.</p>
       <div class="memory"><b>Pattern:</b> the energy you need depends on your <b>age</b> (as this affects your growth rate), your <b>body size</b> and <b>how active you are</b>. The more exercise you do, the more energy your body requires.</div>`;
     el.querySelectorAll('.barr').forEach(b=>b.onclick=()=>{ el.querySelector('#cr').innerHTML='<b>'+b.dataset.t+'</b>'; el.querySelectorAll('.barr').forEach(x=>x.style.opacity=x===b?1:.45); });
   }

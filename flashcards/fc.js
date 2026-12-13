@@ -10,9 +10,9 @@
   const BIG_TIME = 5*60;
 
   /* ---------- the labelled digestive system (same picture and points as the Digestion page) ---------- */
-  const GUT = [ ['mouth',120,155,155],['gullet',182,355,355],['stomach',238,458,440],['small intestine',175,640,640],['large intestine',274,580,540],['rectum',160,752,740],['anus',163,792,810] ];
-  ALL.push({ id:'b-gut-label', s:'bio', code:'8.4.4', topic:'Digestive system', mode:'gut', q:'Drag each part of the digestive system into its box.',
-    n:'Order: <b>mouth → gullet → stomach → small intestine → large intestine → rectum → anus</b>.' });
+  const GUT = [['mouth',194,108,105],['oesophagus',194,251,242],['stomach',240,392,373],['small intestine',190,555,595],['large intestine',282,535,489],['rectum',194,710,700],['anus',194,770,798]];
+  ALL.push({ id:'b-gut-label', s:'bio', code:'B4', topic:'Digestive system', mode:'gut', q:'Drag each part of the digestive system into its box.',
+    n:'Order: <b>mouth → oesophagus → stomach → small intestine → large intestine → rectum → anus</b>.' });
 
   /* ---------- storage ---------- */
   const KEY='lh-flashcards-v1';
@@ -342,7 +342,7 @@
     const lines=GUT.map(([,x,y,ly])=>`<path d="M${x+8} ${y} L404 ${ly}" stroke="#222" stroke-width="1.6" fill="none"/>`).join('');
     const marks=GUT.map(([,x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#fff" stroke="#222" stroke-width="2"/>`).join('');
     const slots=GUT.map(([w,,,ly])=>`<g class="fc-slot" data-w="${w}" transform="translate(410 ${ly-24})"><rect width="250" height="48" rx="3"/><text x="16" y="32"></text></g>`).join('');
-    el.innerHTML=`<svg class="fc-gutsvg" viewBox="0 0 670 852" role="img" aria-label="Diagram of the digestive system"><image href="../biology/img/digestive-system.svg" width="390" height="847"/>${lines}${marks}${slots}</svg>${pool(GUT.map(g=>g[0]))}`;
+    el.innerHTML=`<svg class="fc-gutsvg" viewBox="0 0 670 852" role="img" aria-label="Diagram of the digestive system"><image href="../biology/img/digestive-tract-original.svg" width="390" height="847"/>${lines}${marks}${slots}</svg>${pool(GUT.map(g=>g[0]))}`;
     let left=GUT.length, miss=0;
     const put=(s,ch)=>{ s.classList.add('done'); s.querySelector('text').textContent=s.dataset.w; if(ch) ch.remove(); };
     const done=finishDrag(c,()=>miss,()=>el.querySelectorAll('.fc-slot:not(.done)').forEach(s=>put(s,[...el.querySelectorAll('.fc-chip')].find(x=>x.dataset.w===s.dataset.w))));

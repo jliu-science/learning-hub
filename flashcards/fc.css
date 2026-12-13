@@ -1,6 +1,6 @@
 /* ===== Daily flashcards: projector layout. Everything scales with the screen width, one screen, no scrolling. ===== */
 .fc-page{overflow-x:hidden}
-.fc{--fs:clamp(15px,calc(.6vw + .9vh + 4px),30px);font-size:var(--fs);height:calc(100vh - 76px);display:flex;flex-direction:column;padding:.7em 1.4em .6em;max-width:1800px;margin:0 auto;box-sizing:border-box}
+.fc{--fs:clamp(15px,calc(.6vw + .9vh + 4px),30px);font-size:var(--fs);height:calc(100vh - 96px);display:flex;flex-direction:column;padding:.7em 1.4em .6em;max-width:1800px;margin:0 auto;box-sizing:border-box}
 .fc-head{display:flex;align-items:center;gap:1em;margin-bottom:.6em}
 .fc-day{display:flex;flex-direction:column;line-height:1.2}
 .fc-day b{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:1.05em}
@@ -259,5 +259,7 @@ main.fc{position:relative;z-index:1}
   mix-blend-mode:luminosity;opacity:.72;filter:contrast(1.05) brightness(1.05)}
 .sc-art::after{content:"";position:absolute;inset:-30%;border-radius:50%;background:radial-gradient(circle,rgba(255,236,200,.18),transparent 60%)}
 @media (max-width:900px){.sc-art{display:none}}
-.fc-copy{position:fixed;left:0;right:0;bottom:6px;z-index:1;pointer-events:none;text-align:center;font-size:12px;color:rgba(246,239,255,.68)}
+.fc-copy{position:fixed;left:0;right:0;bottom:8px;z-index:1;pointer-events:none;padding:0 12px;margin:0;text-align:center;font-size:12px;line-height:1.3;color:rgba(246,239,255,.9)}
+.fc-copy a{pointer-events:auto;color:#f6efff;text-decoration:underline}
+@media (max-width:760px){.fc-copy{position:static;padding:8px 16px 14px}}
 @media (max-width:760px){.fc-copy{position:relative;bottom:auto;padding:6px 16px 12px}}

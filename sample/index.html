@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coast or stop? · KS3 physics · Jie</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#10294a;font:16px/1.5 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:clamp(14px,4vw,44px)}header,section,nav,label{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,small{font-size:13px;font-weight:650;letter-spacing:.06em}h1{font:normal clamp(34px,6vw,58px)/1.05 Georgia,serif;margin:22px 0 10px}h2{font:650 17px/1.3 system-ui,sans-serif;margin:0 0 8px}p{margin:8px 0 14px}article,.step{background:white;border-radius:20px;box-shadow:0 10px 30px #10294a0d;overflow:hidden;border:1px solid #d5dfed}.step{padding:16px 5%;margin-bottom:16px}.step-k{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#1d5c8c;background:#e8f1fa;padding:3px 9px;border-radius:999px;margin-bottom:8px}
+figure{margin:0;background:radial-gradient(ellipse at 55% 105%,#264f86,#101f43 88%);color:white;padding:18px 0 0}svg{display:block;width:100%}figure section{padding:0 5%;font-variant-numeric:tabular-nums}figure b{display:block;font-size:clamp(16px,3vw,25px);color:#ffe099}figure small{letter-spacing:0;color:#d7e4fa}
+.controls{padding:18px 5% 22px}label{flex:1 1 210px;gap:0;font-weight:600}input{width:100%;margin:0;height:38px;accent-color:#22659b}button{cursor:pointer;min-height:44px;padding:8px 15px;font:600 15px system-ui,sans-serif;border-radius:12px;background:#edf2fa;color:#132949;border:1px solid #cddbea;text-align:left}button:focus-visible{outline:3px solid #1d5c8c;outline-offset:2px}nav button:first-child{background:#ffd17b;border-color:#efba57}nav{justify-content:start;gap:8px;margin:6px 0 14px}.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:10px 0}.choices button[aria-pressed="true"]{background:#163d6e;color:white;border-color:#163d6e}.link-btn{background:transparent;border-color:transparent;color:#3b5575;padding:6px 8px;font-size:14px;text-decoration:underline;min-height:44px}
+#why,.obs-box,.fb{padding:12px 15px;border-radius:12px;margin:10px 0 0;font-size:15px}#why{background:#eaf6f3;color:#11554c;margin-top:0}.obs-box{background:#f5f8fc;border:1px solid #dce6f2;color:#1c3556}.obs-box ul{margin:6px 0 0;padding-left:18px}.obs-box li{margin:4px 0}.fb{display:none}.fb.show{display:block}.fb.ok{background:#e7f7ef;border:1px solid #9bd8bc;color:#0e4f39}.fb.warn{background:#fff5e6;border:1px solid #f0c98a;color:#6b3e06}.recap{margin-top:10px;padding-top:10px;border-top:1px solid currentColor;opacity:.92;font-size:14px}
+summary{cursor:pointer;font-weight:650}details{padding:16px 0 10px}footer{font-size:12px;color:#56677d;margin-top:8px}
+@media(max-width:550px){figure small{font-size:11px}figure section{gap:4px}nav button{flex:1 1 auto;padding:8px 10px;text-align:center}.controls section{gap:0}h1{margin-top:14px}.choices{grid-template-columns:1fr}}
+</style>
+<main>
+<header><span>LEARNING HUB &nbsp; / &nbsp; KS3 PHYSICS</span><span>Jie</span></header>
+<h1>Coast or stop?</h1>
+<p>Explore what happens to a 4 kg dual-fan cart when opposing horizontal thrusts become equal. Follow <b>Predict &rarr; Investigate &rarr; Explain</b>, or jump straight into the controls.</p>
+
+<section class="step" aria-labelledby="predict-h">
+<div style="width:100%">
+<span class="step-k">1 &middot; Predict</span>
+<h2 id="predict-h">Suppose the cart is already moving to the right, and then the two thrusts become equal and opposite.</h2>
+<div class="choices" role="group" aria-label="Predict what happens to the moving cart">
+<button type="button" data-pred="stop" aria-pressed="false">It will slow down and stop</button>
+<button type="button" data-pred="coast" aria-pressed="false">It will keep moving at the same velocity</button>
+<button type="button" data-pred="speed" aria-pressed="false">It will keep speeding up</button>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+<span id="pred-status" role="status" style="font-size:14px;color:#355174">Choose a prediction to log it, or skip straight to the simulation.</span>
+<button type="button" class="link-btn" id="skip-pred">Skip to investigate &darr;</button>
+</div>
+</div>
+</section>
+
+<article id="investigate" aria-labelledby="inv-h">
+<figure>
+<section><div><small>Resultant force</small><b id="net"></b></div><div><small>Velocity</small><b id="vel"></b></div><div><small>Time</small><b id="time"></b></div></section>
+<svg viewBox="0 0 720 220" role="img" aria-label="Two opposing horizontal thrusts on a cart. The moving track shows motion relative to the cart.">
+<defs>
+<pattern id="track" width="100" height="48" patternUnits="userSpaceOnUse"><path d="M0 0v24 M20 0v10 M40 0v10 M60 0v10 M80 0v10" stroke="#b1d9ff" stroke-width="3"/></pattern>
+<linearGradient id="rim" x2="0" y2="1"><stop stop-color="#ecf8ff"/><stop offset="1" stop-color="#79abdf"/></linearGradient>
+<g id="fan"><circle r="33" fill="#172e50" stroke="#9dc1e1" stroke-width="4"/><path d="M0 0Q-22-27 0-27T0 0Q27-22 27 0T0 0Q22 27 0 27T0 0Q-27 22-27 0T0 0" fill="#a6dcf4"/><circle r="6" fill="white"/></g>
+</defs>
+<path d="M0 165H720" stroke="#b4dcff" stroke-width="4"/>
+<rect y="166" width="720" height="48" fill="url(#track)"/>
+<g stroke="#aed1ea" fill="#101e3c" stroke-width="5"><circle cx="304" cy="144" r="18"/><circle cx="416" cy="144" r="18"/></g>
+<rect x="255" y="111" width="210" height="26" fill="url(#rim)" rx="12"/>
+<use href="#fan" x="297" y="82"/><use href="#fan" x="423" y="82"/>
+<text x="360" y="92" fill="white" font-size="23" text-anchor="middle">4 kg</text>
+<path id="left" transform="translate(245 82) scale(-1 1)" fill="#ffb493"/>
+<path id="right" transform="translate(475 82)" fill="#77e6d0"/>
+<g font-size="25" font-weight="600" text-anchor="middle"><text id="lt" x="185" y="49" fill="#ffb493"/><text id="rt" x="535" y="49" fill="#77e6d0"/></g>
+</svg>
+</figure>
+<div class="controls">
+<span class="step-k" id="inv-h">2 &middot; Investigate</span>
+<section><label>Left thrust <output id="lo"></output><input id="l" type="range" min="0" max="8" value="2"></label>
+<label>Right thrust <output id="ro"></output><input id="r" type="range" min="0" max="8" value="6"></label></section>
+<nav><button type="button" id="run">Run</button><button type="button" id="balance">Balance forces</button><button type="button" id="reset">Reset</button></nav>
+<p id="why" role="status"></p>
+<div class="obs-box" id="obs" aria-live="polite"></div>
+</div>
+</article>
+
+<section class="step" style="margin-top:16px" aria-labelledby="explain-h">
+<div style="width:100%">
+<span class="step-k">3 &middot; Explain</span>
+<h2 id="explain-h">Which explanation matches what zero resultant force actually does?</h2>
+<div class="choices" role="group" aria-label="Choose an explanation">
+<button type="button" data-exp="force-motion" aria-pressed="false">A moving cart needs a forward resultant force to keep moving, so 0 N makes it stop.</button>
+<button type="button" data-exp="zero-change" aria-pressed="false">Zero resultant force means velocity stays unchanged: a moving cart coasts, and a still cart stays still.</button>
+<button type="button" data-exp="thrusts-add" aria-pressed="false">Both fans are still pushing, so the two thrusts add together and speed the cart up.</button>
+</div>
+<div id="explain-fb" class="fb" role="status"></div>
+<div style="margin-top:10px;display:flex;justify-content:flex-end">
+<button type="button" class="link-btn" id="retry-loop">Try again (clear prediction &amp; reset)</button>
+</div>
+</div>
+</section>
+
+<details><summary>Compare rest vs motion</summary><p>Press <b>Reset</b>, then click <b>Balance forces</b> before pressing <b>Run</b> to test balance at rest. Next press <b>Reset</b>, press <b>Run</b> for a couple of seconds, then click <b>Balance forces</b> while moving. Finally, increase <b>Left thrust</b> above <b>Right thrust</b> to see how an opposing resultant slows the cart.</p></details>
+<footer>Independent simulation · The camera follows a 4 kg cart on a level track. Marks are 1 m apart. Weight and support balance. Horizontal resistance is ignored. The timer pauses after 12 s.<br>© 2026 J. Liu · All rights reserved in the original materials by Jie. Third-party materials remain subject to their own rights and licences.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), L=$('l'), R=$('r');
+const PRED_LABELS={stop:'It will slow down and stop',coast:'It will keep moving at the same velocity',speed:'It will keep speeding up'};
+let v=0,x=0,t=0,last=0,running=false,frame=null;
+let prediction=null, skippedPred=false, chosenExp=null;
+let obs={rest:null, moving:null, reverse:null, balStartV:null, balStartT:null, balState:null, revStartV:null};
+
+const force=()=>R.valueAsNumber-L.valueAsNumber;
+const fmtV=val=>Math.abs(val).toFixed(2)+' m/s'+(val>=.005?' →':val<=-.005?' ←':'');
+const fmtF=f=>Math.abs(f)+' N'+(f>0?' →':f<0?' ←':'');
+
+function clearObs(){
+  obs={rest:null, moving:null, reverse:null, balStartV:null, balStartT:null, balState:null, revStartV:null};
+}
+
+function renderObs(){
+  const f=force();
+  const state=!t&&!running?'Not started yet — press Run to take live readings.'
+    :running?'Live run in progress.'
+    :t>=12?'Run finished at 12.0 s — press Run again or Reset.'
+    :'Paused at '+t.toFixed(1)+' s — press Resume to continue observing.';
+  const items=[];
+  if(obs.rest) items.push('<b>Balanced at rest:</b> 0 N resultant; velocity stayed '+fmtV(obs.rest.after)+' (from '+fmtV(obs.rest.before)+').');
+  if(obs.moving) items.push('<b>Balanced in motion:</b> 0 N resultant; velocity before balance '+fmtV(obs.moving.before)+' &rarr; after '+obs.moving.dt.toFixed(1)+' s: '+fmtV(obs.moving.after)+'.');
+  if(obs.reverse) items.push('<b>Opposing resultant ('+fmtF(obs.reverse.f)+'):</b> velocity changed from '+fmtV(obs.reverse.before)+' to '+fmtV(obs.reverse.after)+'.');
+  if(!items.length){
+    const hint=!f&&!running?'Forces are balanced (0 N), but the timer is paused — press Run to observe.'
+      :'No balanced-force observation recorded yet. Try balancing at rest, or press Run then Balance forces while moving.';
+    $('obs').innerHTML='<b>Recorded observations</b> ('+state+')<br><span>'+hint+'</span>';
+  }else{
+    $('obs').innerHTML='<b>Recorded observations</b> ('+state+')<ul>'+items.map(s=>'<li>'+s+'</li>').join('')+'</ul>';
+  }
+}
+
+function renderExplain(){
+  const box=$('explain-fb');
+  if(!chosenExp){ box.className='fb'; box.innerHTML=''; return; }
+  const isOk=chosenExp==='zero-change';
+  const msg=chosenExp==='zero-change'
+    ?'<b>Spot on.</b> A resultant force of 0 N causes <b>zero change in velocity</b>. If the cart is already moving, it coasts at that same velocity; staying at rest (0.00 m/s) is just one special case of unchanged velocity.'
+    :chosenExp==='force-motion'
+    ?'<b>Common misconception.</b> A force is needed to <i>change</i> velocity, not to keep an object moving when resistance is ignored. With 0 N resultant, a moving cart keeps its velocity; you need a resultant force <i>opposite</i> to motion to slow it down.'
+    :'<b>Check the directions.</b> The two thrusts act in <i>opposite</i> directions, so equal thrusts cancel to 0 N resultant. With 0 N resultant, velocity stays constant rather than increasing (staying still at 0.00 m/s is just one case).';
+  const predText=prediction?'Your prediction: <b>'+PRED_LABELS[prediction]+'</b>.'
+    :skippedPred?'Prediction: skipped.':'Prediction: not selected.';
+  const obsText=obs.moving
+    ?'Your live measurement while moving: balanced at <b>'+fmtV(obs.moving.before)+'</b> with 0 N resultant, and after '+obs.moving.dt.toFixed(1)+' s it was still <b>'+fmtV(obs.moving.after)+'</b>.'
+    :obs.rest
+    ?'You observed balance at rest (velocity stayed 0.00 m/s), but have not yet tested balancing <i>while moving</i> — press Reset, Run, then Balance forces.'
+    :'No moving-balance observation recorded yet — press Run, then Balance forces while the cart is moving to see it for yourself.';
+  box.className='fb show '+(isOk?'ok':'warn');
+  box.innerHTML=msg+'<div class="recap">'+predText+' '+obsText+'</div>';
+}
+
+function draw(){
+  const f=force();
+  $('net').textContent=fmtF(f);
+  $('vel').textContent=fmtV(v);
+  $('time').textContent=t.toFixed(1)+' s';
+  $('track').setAttribute('patternTransform','translate('+(-100*x%100)+' 166)');
+  const msg=!f?(Math.abs(v)<1e-8?'Balanced at rest (0 N resultant). The cart stays still.':'Balanced in motion (0 N resultant). Velocity stays constant at '+fmtV(v)+'.'):
+    'The resultant points '+(f>0?'right':'left')+' ('+fmtF(f)+'). '+(v*f<0?'It opposes motion, so the cart slows down.':'Velocity changes by '+Math.abs(f/4)+' m/s each second in that direction.');
+  if($('why').textContent!==msg)$('why').textContent=msg;
+  renderObs();
+  if(chosenExp) renderExplain();
+}
+
+function change(){
+  for(const [side,input] of [['left',L],['right',R]]){
+    const n=input.valueAsNumber,w=n*27;
+    $(side[0]+'o').textContent=$(side[0]+'t').textContent=n+' N';
+    $(side).setAttribute('d',n?'M0 -6H'+(w-18)+'V-16L'+w+' 0l-18 16V6H0Z':'');
+  }
+  const f=force();
+  if(f===0){
+    obs.balStartV=v; obs.balStartT=t; obs.balState=Math.abs(v)<.005?'rest':'moving'; obs.revStartV=null;
+  }else{
+    obs.balStartV=null; obs.balStartT=null; obs.balState=null;
+    obs.revStartV=(v*f<0)?v:null;
+  }
+  draw();
+}
+
+function stop(){
+  running=false; cancelAnimationFrame(frame);
+  $('run').textContent=t>=12?'Run again':t?'Resume':'Run';
+  draw();
+}
+
+function tick(now){
+  const dt=Math.max(0,Math.min((now-last)/1000,12-t)), f=force(), a=f/4;
+  last=now; x+=v*dt+a*dt*dt/2; v+=a*dt; t+=dt;
+  if(f===0){
+    if(obs.balStartT===null){ obs.balStartV=v; obs.balStartT=t; obs.balState=Math.abs(v)<.005?'rest':'moving'; }
+    const dur=t-obs.balStartT;
+    if(obs.balState==='rest' && dur>=0.25) obs.rest={before:obs.balStartV, after:v, dt:dur};
+    if(obs.balState==='moving' && dur>=0.35) obs.moving={before:obs.balStartV, after:v, dt:dur};
+  }else if(v*f<0 || (obs.revStartV!==null && Math.abs(v)<Math.abs(obs.revStartV))){
+    if(obs.revStartV===null) obs.revStartV=v;
+    if(Math.abs(v-obs.revStartV)>=0.15) obs.reverse={before:obs.revStartV, after:v, f};
+  }
+  draw();
+  if(t>=12) stop(); else frame=requestAnimationFrame(tick);
+}
+
+$('run').onclick=()=>{
+  if(running) return stop();
+  if(t>=12){ t=x=v=0; clearObs(); }
+  last=performance.now(); running=true; $('run').textContent='Pause';
+  const f=force();
+  if(f===0 && obs.balStartT===null){ obs.balStartV=v; obs.balStartT=t; obs.balState=Math.abs(v)<.005?'rest':'moving'; }
+  frame=requestAnimationFrame(tick);
+};
+
+$('reset').onclick=()=>{
+  t=x=v=0; clearObs(); chosenExp=null;
+  document.querySelectorAll('[data-exp]').forEach(b=>b.setAttribute('aria-pressed','false'));
+  renderExplain();
+  running=false; cancelAnimationFrame(frame); $('run').textContent='Run';
+  L.value=2; R.value=6; change();
+};
+
+$('balance').onclick=()=>{ R.value=L.value; change(); };
+L.oninput=R.oninput=change;
+
+document.querySelectorAll('[data-pred]').forEach(btn=>{
+  btn.onclick=()=>{
+    prediction=btn.dataset.pred; skippedPred=false;
+    document.querySelectorAll('[data-pred]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+    $('pred-status').textContent='Prediction logged: "'+PRED_LABELS[prediction]+'". Now test it in Step 2.';
+    if(chosenExp) renderExplain();
+  };
+});
+
+$('skip-pred').onclick=()=>{
+  skippedPred=true;
+  if(!prediction) $('pred-status').textContent='Skipped — jump straight into the controls below.';
+  $('investigate').scrollIntoView({behavior:'smooth',block:'start'});
+  $('run').focus({preventScroll:true});
+};
+
+document.querySelectorAll('[data-exp]').forEach(btn=>{
+  btn.onclick=()=>{
+    chosenExp=btn.dataset.exp;
+    document.querySelectorAll('[data-exp]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+    renderExplain();
+  };
+});
+
+$('retry-loop').onclick=()=>{
+  prediction=null; skippedPred=false; chosenExp=null;
+  document.querySelectorAll('[data-pred],[data-exp]').forEach(b=>b.setAttribute('aria-pressed','false'));
+  $('pred-status').textContent='Choose a prediction to log it, or skip straight to the simulation.';
+  $('reset').click();
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+
+document.addEventListener('visibilitychange',()=>{ if(document.hidden && running) stop(); });
+change();
+</script>
+</html>

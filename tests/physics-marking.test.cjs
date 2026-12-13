@@ -28,24 +28,23 @@ for (const base of ['forces', 'magnets']) test(`${base}: all thirteen model answ
   });
 });
 
-test('magnet outcomes must match the labelled diagram or correct pole relationship', () => {
+test('magnet outcomes must match the numbered tests or correct pole relationship', () => {
   const c = load('magnets');
-  for (const wrong of ['A repels. B attracts.', 'Like poles attract. Unlike poles repel.']) {
+  for (const wrong of ['Test 1 repels. Test 2 attracts.', 'Like poles attract. Unlike poles repel.']) {
     assert.equal(c.score('final', 0, wrong), 0, wrong);
   }
-  for (const correct of ['A attracts. B repels.', 'Diagram A: they attract. Diagram B: they repel.',
+  for (const correct of ['Test 1 attracts. Test 2 repels.', 'Test 1: they attract. Test 2: they repel.',
     'Unlike poles attract and like poles repel.']) {
     assert.equal(c.score('final', 0, correct), 2, correct);
   }
 });
 
-test('missing-word answers are marked in order, with both loudspeaker outcomes required', () => {
+test('unlabelled magnet poles and loudspeaker require specific pole/attraction-repulsion physics', () => {
   const c = load('magnets');
-  assert.equal(c.score('l1', 0, 'north south repel attract needle compass'), 6);
-  assert.ok(c.score('l1', 0, 'south north attract repel compass needle') < 6);
-  assert.equal(c.score('l3', 0, 'electromagnet; ring; switch; reset; permanent; attract and repel'), 6);
-  assert.equal(c.mark('l3', 0, 'electromagnet; ring; switch; reset; permanent; repel')[5].ok, false);
-  assert.ok(c.score('l3', 0, 'ring; electromagnet; reset; switch; permanent; repel and attract') < 6);
+  assert.equal(c.score('l1', 0, 'End X is north-seeking because like poles repel. End Y is south-seeking so the compass needle points towards End Y as unlike poles attract.'), 4);
+  assert.equal(c.score('l1', 0, 'End X is south-seeking and End Y is north-seeking. The compass needle is repelled because like poles attract.'), 0);
+  assert.equal(c.score('l3', 0, 'A changing current makes the coil an electromagnet. The permanent magnet attracts and repels it so the cone moves in and out to make sound.'), 4);
+  assert.equal(c.mark('l3', 0, 'A changing current makes the coil an electromagnet. The permanent magnet only repels it so the cone moves in and out to make sound.')[1].ok, false);
 });
 
 test('fair testing requires keeping the control variables constant', () => {
@@ -57,7 +56,7 @@ test('fair testing requires keeping the control variables constant', () => {
 
 test('elastic-limit claims must describe permanent deformation', () => {
   const c = load('forces');
-  const prefix = '12 cm. Double the force doubles the extension. ';
+  const prefix = '9 cm. Double the force doubles the extension. ';
   for (const wrong of ['Beyond the elastic limit it will return to its original length.',
     'Beyond the elastic limit it is unsafe.',
     'It stays permanently stretched. Beyond the elastic limit it will return to its original length.']) {
@@ -69,9 +68,9 @@ test('elastic-limit claims must describe permanent deformation', () => {
 
 test('the calculated moment needs moment units, not force units', () => {
   const c = load('forces');
-  assert.equal(c.score('l3', 0, '5 x 0.75 = 3.75 N'), 1);
+  assert.equal(c.score('l3', 0, '12 x 0.4 = 4.8 N'), 1);
   for (const unit of ['Nm', 'N m', 'N·m', 'newton metres']) {
-    assert.equal(c.score('l3', 0, '5 x 0.75 = 3.75 ' + unit), 2, unit);
+    assert.equal(c.score('l3', 0, '12 x 0.4 = 4.8 ' + unit), 2, unit);
   }
 });
 
@@ -81,10 +80,10 @@ test('equilibrium cannot be explained using unbalanced forces or the wrong fluid
   assert.equal(c.score('final', 0, 'It moves at steady speed with balanced equal and opposite forces. Water resistance acts against its motion.'), 3);
 });
 
-test('surgeon rubric requires an explained material problem for the two problem marks', () => {
+test('recycling separator rubric requires an explained non-magnetic material limitation', () => {
   const c = load('magnets');
-  assert.equal(c.score('final', 1, 'An electromagnet can be strong and turned off. The splinter is metal.'), 2);
-  assert.equal(c.score('final', 1, 'Use an electromagnet because it can be switched off. A non-magnetic splinter would not be attracted.'), 4);
+  assert.equal(c.score('final', 1, 'An electromagnet can be strong and turned off. Aluminium cans are metal.'), 2);
+  assert.equal(c.score('final', 1, 'Use an electromagnet because it can be switched off. Aluminium cans are non-magnetic so they would not be attracted.'), 4);
 });
 
 test('bell and breaker comparison needs a shared mechanism and reset difference', () => {

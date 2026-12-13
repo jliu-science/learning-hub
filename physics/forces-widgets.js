@@ -1,10 +1,10 @@
-/* ===== Interactive models for Topic 1.3 Contact forces ===== */
+/* ===== Interactive models for Contact forces ===== */
 window.ForcesWidgets = (function(){
   const K = window.Kit;
   const INK='#1d1b16', MUTED='#8a8270', LINE='#d9d1bf', PUSH='#2563eb', FRIC='#b45309', W='#dc2626', AIR='#0284c7', OK='#16a34a';
 
-  /* ---------------- 1.3.1 Push the book (friction) ----------------
-     Textbook story: push gently → it doesn't move; push harder → it moves;
+  /* ---------------- Push the book (friction) ----------------
+     Push gently → it doesn't move; push harder → it moves;
      stop pushing → it slows down and stops. Zoom in: even "smooth" surfaces are rough.
      The slider IS the push: the book reacts live. The table scrolls so the book never leaves the picture. */
   /* Step banner shown right above the diagram (people watch the picture, not the left panel). */
@@ -67,7 +67,7 @@ window.ForcesWidgets = (function(){
         <div><strong>Contact close-up</strong><p id="pbcap"></p></div>
       </div></div>
       <div class="readout"><span>push <b id="pbp">0 N</b></span><span>friction <b id="pbf">0 N</b></span><span>resultant <b id="pbr">0 N</b></span></div>
-      <p class="hint" style="margin:4px 0 0"><b>Estimated values:</b> the textbook gives <b>no formula</b> for friction, so the most each surface can grip is <b>made up</b>: smooth <b>4 N</b>, rough <b>10 N</b>, rough + oil <b>5 N</b>.</p>
+      <p class="hint" style="margin:4px 0 0"><b>Simulated values:</b> these surfaces have modelled maximum grips: smooth <b>4 N</b>, rough <b>10 N</b>, rough + oil <b>5 N</b>.</p>
       <table class="tbl" style="margin-top:10px;width:100%;font-size:.88rem"><thead><tr><th style="text-align:left">Surface</th><th style="text-align:left">The book starts to move at</th></tr></thead><tbody id="pblog"><tr><td colspan="2" class="hint">Try each surface. Results appear here.</td></tr></tbody></table></div></div>`;
     const $=s=>el.querySelector(s);
     const fric=()=>v>0||push>S.max?S.max:push;            // grips (matches push) until it slides
@@ -134,7 +134,7 @@ window.ForcesWidgets = (function(){
     mark(-1); draw(); mag();
   }
 
-  /* ---------------- 1.3.1 Falling leaf (air resistance) ----------------
+  /* ---------------- Falling leaf (air resistance) ----------------
      Hands-on: drag the leaf down. Weight stays the same; air resistance grows with speed
      until it equals weight: resultant zero, equilibrium, steady speed. Three checkpoints ask which force is bigger. */
   function leaf(el,U){
@@ -197,24 +197,24 @@ window.ForcesWidgets = (function(){
     $('#lfr').onclick();
   }
 
-  /* ---------------- 1.3.2 Spring lab (Hooke's Law) ----------------
+  /* ---------------- Spring lab (Hooke's Law) ----------------
      Drop zone is the whole (static) spring picture, so every drop lands. Fixed scale with a ruler. */
   function springLab(el,U){
-    const L0=5, PER=2, LIMIT=7, MAXW=9, PX=8, TOP=24; let n=0, perm=0, peak=0; const pts=[[0,0]], unl=[];
+    const L0=6, PER=1.5, PROPORTIONAL=6, ELASTIC=8, MAXW=9, PX=8, TOP=24; let n=0, perm=0, peak=0; const pts=[[0,0]], unl=[];
     el.innerHTML=`<div class="sim"><div class="ctl">
         <h4 style="margin-top:0">Weights</h4><p class="hint" style="margin:0 0 6px">Drag one onto the spring. Tap the spring’s weights to take one off.</p>
         <div class="pool" id="spw"></div><button type="button" class="btn small" id="spminus" disabled>Remove 1 N</button>
-        <ol class="steps-list" id="spst" hidden><li>Add weights one at a time, up to 7 N.</li><li>Add an 8th and a 9th weight.</li><li>Take all the weights off.</li></ol>
+        <ol class="steps-list" id="spst" hidden><li>Add weights one at a time, up to 6 N.</li><li>Add the 7th, 8th and 9th weights.</li><li>Take all the weights off.</li></ol>
         <div class="row" style="margin-top:8px"><button class="btn ghost small" id="spoff">Take all the weights off</button><button class="btn ghost small" id="spnew">Use a fresh spring</button></div></div>
       <div><div id="spban" ${BAN}></div><div class="stage hook" id="spstage" style="position:relative"><svg viewBox="0 0 500 380" id="spsvg" aria-label="A spring with weights, a ruler and a force–extension graph"><defs><linearGradient id="spsteel" ><stop offset="0" stop-color="#203556"/><stop offset="0.25" stop-color="#7c97b6"/><stop offset="0.5" stop-color="#dfedff"/><stop offset="0.75" stop-color="#738fae"/><stop offset="1" stop-color="#304967"/></linearGradient><linearGradient id="sprail" x2="0" y2="1"><stop offset="0" stop-color="#395370"/><stop offset="0.3333333333333333" stop-color="#dae6f8"/><stop offset="0.6666666666666666" stop-color="#819cbc"/><stop offset="1" stop-color="#263a53"/></linearGradient><linearGradient id="spmass" ><stop offset="0" stop-color="#142543"/><stop offset="0.25" stop-color="#48688e"/><stop offset="0.5" stop-color="#243d60"/><stop offset="0.75" stop-color="#1f3556"/><stop offset="1" stop-color="#10213f"/></linearGradient><linearGradient id="spRulerPaint" ><stop offset="0" stop-color="#e4ae54"/><stop offset="0.3333333333333333" stop-color="#ffda89"/><stop offset="0.6666666666666666" stop-color="#ffedbc"/><stop offset="1" stop-color="#ffe5a2"/></linearGradient></defs>
         <rect x="6" y="364" width="190" height="10" rx="2" fill="url(#spmass)"/><rect x="14" y="8" width="7" height="358" fill="url(#spsteel)"/><rect x="14" y="10" width="146" height="7" rx="2" fill="url(#sprail)"/><rect x="10" y="6" width="15" height="15" rx="2" fill="#44403c"/>
         <path d="M125 17 l0 7" stroke="${INK}" stroke-width="2.5"/><g id="spruler"></g><g id="sporig"></g><g id="spring"></g><g id="spdrop"></g>
         <g transform="translate(250 30)" id="spgraph"></g></svg></div>
-      <div class="readout"><span>force <b id="spf">0 N</b></span><span>length <b id="spl">5 cm</b></span><span>extension <b id="spe">0 cm</b></span></div>
-      <p class="hint" style="margin:4px 0 0"><b>Estimated values:</b> this demo spring is <b>set</b> to stretch 2 cm per newton and to reach its elastic limit at <b>7 N</b>. Other springs are different.</p>
+      <div class="readout"><span>force <b id="spf">0 N</b></span><span>length <b id="spl">6 cm</b></span><span>extension <b id="spe">0 cm</b></span></div>
+      <p class="hint" style="margin:4px 0 0"><b>Simulated values:</b> this spring extends 1.5 cm per newton through 6 N. It stops being proportional at 7 N; permanent extension begins only above 8 N. Real springs differ.</p>
       <div class="verdict" id="spv"></div></div></div>`;
     const $=s=>el.querySelector(s);
-    const ext=f=>f<=LIMIT?f*PER:LIMIT*PER+(f-LIMIT)*PER*2.2; // past the elastic limit it stretches much more
+    const ext=f=>f<=PROPORTIONAL?f*PER:f===7?11:f===8?13:17;
     // after going past the limit, taking weights off follows a straight line back that does not reach zero (permanent stretch)
     const cur=()=>n>=peak?ext(n):n*PER+perm;
     // wooden ruler beside the spring (0-30 cm), numbers inside the ruler so nothing overlaps
@@ -223,9 +223,10 @@ window.ForcesWidgets = (function(){
     $('#spruler').innerHTML=r+`<text x="47" y="${TOP+30*PX+24}" text-anchor="middle" font-size="13" fill="${MUTED}">cm</text>`;
     for(let i=0;i<MAXW;i++) $('#spw').appendChild(U.h('div',{class:'chip dragme'},'1 N'));
     const chips=[...el.querySelectorAll('#spw .chip')];
-    function step(){ const s=n===0&&pts.length>2&&perm?2:n>LIMIT?2:n===LIMIT?1:0; const done=[n>=LIMIT||perm>0,n>LIMIT||perm>0,perm>0&&n===0];
+    const fmtE=v=>Number(v.toFixed(1));
+    function step(){ const done=[peak>=PROPORTIONAL,peak>=MAXW,perm>0&&n===0];
       [...$('#spst').children].forEach((li,i)=>{ li.classList.toggle('done',done[i]); li.classList.toggle('on',!done[i]&&done.slice(0,i).every(Boolean)); });
-      stepBanner($('#spban'),done,['Add <b>1 N</b> at a time up to <b>7 N</b>. Watch the graph.','✓ 7 N done. Now add an <b>8th</b> and a <b>9th</b>. Is the graph still a straight line?','Take <b>all the weights off</b> (tap the weights, or press the button). Does the spring go back?'],'The spring went past its <b>elastic limit</b>: it is stretched for good. Press <b>Use a fresh spring</b> to try again.',[()=>$('#spw'),()=>$('#spw'),null]); }
+      stepBanner($('#spban'),done,['Add <b>1 N</b> at a time up to <b>6 N</b>. Watch the graph.','Add the <b>7th</b>, <b>8th</b> and <b>9th</b> weights. Where does proportionality stop?','Take <b>all the weights off</b>. Does the spring return to its original length?'],'The spring passed its <b>elastic limit</b>. Press <b>Use a fresh spring</b> to try again.',[()=>$('#spw'),()=>$('#spw'),null]); }
     function draw(){
       const e=cur(), len=L0+e, bot=TOP+len*PX, CX=125, R=13, coils=7, top=TOP+4, h=len*PX-14, pitch=h/coils;
       // a coiled spring drawn as a helix: lighter back half, darker front half of each turn
@@ -233,7 +234,7 @@ window.ForcesWidgets = (function(){
       for(let k=0;k<coils;k++){ const y0=top+k*pitch;
         back+=`M${CX+R} ${y0} C${CX+R*.4} ${y0-3} ${CX-R*.4} ${y0+pitch*.5-3} ${CX-R} ${y0+pitch*.5} `;
         front+=`M${CX-R} ${y0+pitch*.5} C${CX-R*.4} ${y0+pitch*.5+4} ${CX+R*.4} ${y0+pitch+4} ${CX+R} ${y0+pitch} `; }
-      const wt=i=>i>=LIMIT?'#c2410c':'url(#spmass)';
+      const wt=i=>i>=PROPORTIONAL?'#c2410c':'url(#spmass)';
       const stack=Array.from({length:n},(_,i)=>{ const y=bot+14+i*11; return `<rect x="${CX-24}" y="${y}" width="48" height="10" rx="2" fill="${wt(i)}" stroke="${INK}" stroke-width="1"/><rect x="${CX-21}" y="${y+1.5}" width="42" height="2" rx="1" fill="#fff" opacity=".35"/>`; }).join('');
       $('#spring').innerHTML=`<path d="M${CX} ${TOP} L${CX} ${top} L${CX+R} ${top}" fill="none" stroke="${INK}" stroke-width="2.5"/>
         <path d="${back}" fill="none" stroke="#7287a2" stroke-width="2.5" stroke-linecap="round"/><path d="${front}" fill="none" stroke="url(#spsteel)" stroke-width="3.6" stroke-linecap="round"/>
@@ -249,25 +250,26 @@ window.ForcesWidgets = (function(){
         <text x="115" y="290" text-anchor="middle" font-size="15" fill="${MUTED}">force (N)</text><text x="-30" y="125" transform="rotate(-90 -30 125)" text-anchor="middle" font-size="15" fill="${MUTED}">extension (cm)</text>`;
       for(let f=0;f<=9;f++) gr+=`<text x="${f*sx}" y="268" text-anchor="middle" font-size="13" class="mono">${f}</text>`;
       for(let c=4;c<=maxE;c+=4) gr+=`<text x="-6" y="${250-c*sy+4}" text-anchor="end" font-size="13" class="mono">${c}</text>`;
-      gr+=`<line x1="0" y1="250" x2="${LIMIT*sx}" y2="${250-LIMIT*PER*sy}" stroke="${LINE}" stroke-dasharray="4 4"/>`;
-      gr+=pts.map(([f,v])=>`<g transform="translate(${f*sx} ${250-Math.min(v,maxE)*sy})"><path d="M-5 -5L5 5M-5 5L5 -5" stroke="${f>LIMIT?W:INK}" stroke-width="2.2"/></g>`).join('');
+      gr+=`<line x1="0" y1="250" x2="${PROPORTIONAL*sx}" y2="${250-PROPORTIONAL*PER*sy}" stroke="${LINE}" stroke-dasharray="4 4"/>`;
+      gr+=pts.map(([f,v])=>`<g transform="translate(${f*sx} ${250-Math.min(v,maxE)*sy})"><path d="M-5 -5L5 5M-5 5L5 -5" stroke="${f>PROPORTIONAL?W:INK}" stroke-width="2.2"/></g>`).join('');
       gr+=unl.map(([f,v])=>`<circle cx="${f*sx}" cy="${250-Math.min(v,maxE)*sy}" r="4.5" fill="#fff" stroke="${W}" stroke-width="2"/>`).join('')+(unl.length?`<text x="230" y="-8" text-anchor="end" font-size="13" fill="${W}">○ weights taken off</text>`:'');
       if(n>0||perm){ const cx=n*sx, cy=250-Math.min(e,maxE)*sy;
         gr+=`<line x1="0" y1="${cy}" x2="${cx}" y2="${cy}" stroke="${PUSH}" stroke-dasharray="4 3" stroke-width="1.5"/><line x1="${cx}" y1="${cy}" x2="${cx}" y2="250" stroke="${PUSH}" stroke-dasharray="4 3" stroke-width="1.5"/>
           <circle cx="${cx}" cy="${cy}" r="9" fill="none" stroke="${PUSH}" stroke-width="2.5"/>
-          <text x="${n>4?cx-12:cx+14}" y="${n>4?cy-12:cy+(n?-12:22)}" text-anchor="${n>4?'end':'start'}" font-size="13" font-weight="700" fill="${PUSH}" paint-order="stroke" stroke="#fffdf8" stroke-width="4" class="mono">${n} N → ${e.toFixed(0)} cm</text>`; }
+          <text x="${n>4?cx-12:cx+14}" y="${n>4?cy-12:cy+(n?-12:22)}" text-anchor="${n>4?'end':'start'}" font-size="13" font-weight="700" fill="${PUSH}" paint-order="stroke" stroke="#fffdf8" stroke-width="4" class="mono">${n} N → ${fmtE(e)} cm</text>`; }
       g.innerHTML=gr;
-      $('#spminus').disabled=n===0; $('#spf').textContent=n+' N'; $('#spl').textContent=len.toFixed(0)+' cm'; $('#spe').textContent=e.toFixed(0)+' cm';
+      $('#spminus').disabled=n===0; $('#spf').textContent=n+' N'; $('#spl').textContent=len.toFixed(1)+' cm'; $('#spe').textContent=e.toFixed(1)+' cm';
       $('#spv').innerHTML=n===0?(perm?`<span class="no">The spring did <b>not</b> go back to its original length.</span> It went past its <b>elastic limit</b>.`:'No force, no extension.')
-        :n>LIMIT&&n>=peak?`<span class="no">Past the <b>elastic limit</b>.</span> The extension jumps and the point is off the straight line.`
-        :perm?`Extension = <b>${e.toFixed(0)} cm</b>. It went past its <b>elastic limit</b>, so it is stretched for good: it will <b>not</b> go back to its original length.`
-        :n%2===0?`<b>${n} N</b> gives <b>${e.toFixed(0)} cm</b>. That is double the extension for ${n/2} N: double the force, double the extension (Hooke’s Law, up to the <b>elastic limit</b>).`
-        :`<b>${n} N</b> gives an extension of <b>${e.toFixed(0)} cm</b>.`;
+        :n>ELASTIC&&n>=peak?`<span class="no">Past the <b>elastic limit</b>.</span> Unloading will leave a permanent extension.`
+        :n>PROPORTIONAL&&n>=peak?`The graph is <b>no longer proportional</b>. This alone does not show that the elastic limit has been crossed.`
+        :perm?`Extension = <b>${fmtE(e)} cm</b>. It went past its <b>elastic limit</b>, so it is stretched for good: it will <b>not</b> go back to its original length.`
+        :n%2===0?`<b>${n} N</b> gives <b>${e.toFixed(1)} cm</b>. That is double the extension for ${n/2} N while the graph is proportional.`
+        :`<b>${n} N</b> gives an extension of <b>${e.toFixed(1)} cm</b>.`;
       chips.forEach((c,i)=>{ const used=i<n; c.classList.toggle('ok',used); c.style.display=used?'none':''; });
       $('#spstack').onclick=()=>{ if(n>0) take(); };
       step();
     }
-    function setPeak(){ if(n>peak){ peak=n; perm=peak>LIMIT?ext(peak)-peak*PER:0; } }
+    function setPeak(){ if(n>peak){ peak=n; perm=peak>ELASTIC?ext(peak)-peak*PER:0; } }
     // a blue dot flies from the spring's extension arrow to the new point on the graph, so you can see where it comes from
     function fly(){ const e=cur(), sy=240/24, x0=86, y0=TOP+(L0+e)*PX, x1=250+n*24, y1=30+250-Math.min(e,24)*sy, st=performance.now(), svg=$('#spsvg');
       const c=document.createElementNS('http://www.w3.org/2000/svg','circle'); c.setAttribute('r','7'); c.setAttribute('fill',PUSH); svg.appendChild(c);
@@ -283,12 +285,12 @@ window.ForcesWidgets = (function(){
     draw();
   }
 
-  /* ---------------- 1.3.3 See-saw (law of moments) ----------------
+  /* ---------------- See-saw (law of moments) ----------------
      Loads are weight arrows you slide along the beam. Each side's turning effect is drawn as a curved
      moment arrow (thickness = size) and summed in a moment balance: anticlockwise vs clockwise. */
   const TASKS=[
-    {name:'Textbook example',t:'A <b>500 N</b> girl sits <b>1 m</b> left of the pivot. Slide the <b>1000 N</b> man until the see-saw balances.',L:{w:500,d:1,fixed:true,who:'girl'},R:{w:1000,d:.25,who:'man'},ans:.5},
-    {name:'Mother and child',t:'2 m see-saw: the <b>150 N</b> child sits at the end, <b>1 m</b> from the pivot. Slide the <b>600 N</b> mother until it balances.',L:{w:600,d:.75,who:'mother'},R:{w:150,d:1,fixed:true,who:'child'},ans:.25},
+    {name:'Balance the display',t:'A <b>300 N</b> display load hangs <b>0.75 m</b> left of the pivot. Slide a <b>450 N</b> counterweight until the beam balances.',L:{w:300,d:.75,fixed:true,who:'display'},R:{w:450,d:.25,who:'counterweight'},ans:.5},
+    {name:'Workshop beam',t:'A <b>200 N</b> tool box is <b>0.75 m</b> right of the pivot. Place the <b>600 N</b> ballast on the left to balance it.',L:{w:600,d:.75,who:'ballast'},R:{w:200,d:.75,fixed:true,who:'tool box'},ans:.25},
     {name:'Explore',t:'Pick any two weights and slide both. When does it balance?',L:{w:500,d:.5},R:{w:500,d:.75},free:true}
   ];
   function seesaw(el,U){
@@ -349,11 +351,11 @@ window.ForcesWidgets = (function(){
     K.choices($('#ssx'),TASKS.map(t=>t.name),setup,0);
   }
 
-  /* ---------------- 1.3.3 Open the door (moment = force × distance) ----------------
-     Textbook example: 5 N at 0.75 m from the hinge gives 3.75 Nm. This demo is set so the door swings open at 3.75 Nm (a made-up setting).
+  /* ---------------- Open the door (moment = force × distance) ----------------
+     Simulated door: the opening threshold is an independent setting.
      A real door, seen from the front, drawn in perspective. Drag the blue push point along the door; set the force. */
   function door(el,U){
-    const HX=200, TOP=40, BOT=340, DW=170, HC=190, FOC=520, NEED=3.75, HY=196; let F=2, d=.75, ang=0, raf=0;
+    const HX=200, TOP=40, BOT=340, DW=170, HC=190, FOC=520, NEED=4.8, HY=196; let F=2, d=.75, ang=0, raf=0;
     el.innerHTML=`<p class="hint" style="margin:0 0 6px"><b>1</b> Slide the force. <b>2</b> Drag the blue push point.</p>
       <div style="max-width:360px">${K.range('Force',1,20,1,2,'# N')}</div>
       <div class="stage" style="margin-top:6px"><svg viewBox="0 0 560 380" id="dsvg" style="max-width:600px;display:block;margin:auto" aria-label="A door, seen from the front">
@@ -413,7 +415,7 @@ window.ForcesWidgets = (function(){
     draw();
   }
 
-  /* ---------------- 1.3.3 Tipping a chair (centre of gravity) ----------------
+  /* ---------------- Tipping a chair (centre of gravity) ----------------
      Drag the chair back. Let go: in front of the pivot it drops back onto four legs; past the pivot it topples. */
   function chair(el,U){
     const P={x:150,y:250}, CG={x:192,y:132}, BAL=Math.atan2(CG.x-P.x,P.y-CG.y)*180/Math.PI; let a=0, raf=0, fallen=false;
@@ -443,9 +445,9 @@ window.ForcesWidgets = (function(){
       const side=gx<P.x-2?'behind':gx>P.x+2?'front':'over', col=side==='behind'?W:side==='over'?'#ca8a04':'#16a34a';
       $('#chcg').innerHTML=`<line x1="${gx}" y1="${gy}" x2="${gx}" y2="${P.y}" stroke="${col}" stroke-dasharray="4 3" stroke-width="1.5"/>${K.arrow(gx,gy,gx,gy+55,W,4,10)}
         <circle cx="${gx}" cy="${gy}" r="8" fill="#facc15" stroke="${INK}" stroke-width="1.5"/><text x="${gx+14}" y="${gy-8}" font-size="15" font-weight="700" fill="${INK}" paint-order="stroke" stroke="#fffdf7" stroke-width="4" stroke-linejoin="round">centre of gravity</text><text x="${gx+8}" y="${gy+52}" font-size="14" fill="${W}" paint-order="stroke" stroke="#fffdf7" stroke-width="4" stroke-linejoin="round">weight</text>`;
-      $('#chv').innerHTML=fallen?'<b>You toppled over!</b> The centre of gravity went <b>behind the pivot</b>, so your weight made a turning force <b>backwards</b> (picture C).'
-        :a<1?'Sitting normally on four legs.':side==='front'?'The centre of gravity is <b>in front of the pivot</b>: your weight turns the chair <b>back down</b> (picture A).'
-        :side==='over'?'<b>Balanced!</b> The centre of gravity is <b>directly above the pivot</b>: <b>no turning force</b> (picture B).'
+      $('#chv').innerHTML=fallen?'<b>You toppled over!</b> The centre of gravity went <b>behind the pivot</b>, so your weight made a turning force <b>backwards</b>.'
+        :a<1?'Sitting normally on four legs.':side==='front'?'The centre of gravity is <b>in front of the pivot</b>: your weight turns the chair <b>back down</b>.'
+        :side==='over'?'<b>Balanced!</b> The centre of gravity is <b>directly above the pivot</b>: <b>no turning force</b>.'
         :'The centre of gravity is <b>behind the pivot</b>: let go and you will topple…'; return gx; }
     const chairStage=$('#chsvg');
     function settle(){ const gx=draw(); const target=gx<P.x-2?90:Math.abs(gx-P.x)<=2?a:0; const step=()=>{ if(!chairStage.isConnected) return; const g=target-a; a+=Math.sign(g)*Math.min(Math.abs(g),target===90?1.5+a*.05:2); if(target===90&&a>=89){ a=90; fallen=true; el.querySelector('.stage').animate([{transform:'translateY(4px)'},{transform:'none'}],{duration:180}); }

@@ -1,14 +1,14 @@
-/* ===== 8.4.5 Explore: enzyme workbench, bile + lipase, where nutrients are digested (all facts from textbook pp.140-141) ===== */
+/* ===== Explore: enzyme workbench, bile + lipase, where nutrients are digested ===== */
 (function(){
   const W = window.DigestionWidgets;
   const sleep = ms => new Promise(r=>setTimeout(r,ms));
-  const PROT = ['#3f8f4f','#e58a2e','#8e4fa8','#4a7fc9','#d4588b','#d9533c'];   // colours as in the book diagram
+  const PROT = ['#3f8f4f','#e58a2e','#8e4fa8','#4a7fc9','#d4588b','#d9533c'];
 
-  /* ---------- molecules drawn in the style of the textbook diagrams ---------- */
+  /* ---------- simplified molecule models ---------- */
   const hex = (cx,cy,r,fill) => `<polygon points="${Array.from({length:6},(_,i)=>{const a=Math.PI/180*(60*i);return (cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1);}).join(' ')}" fill="${fill}" stroke="#2d5a34" stroke-width="2"/><path d="M${cx-r} ${cy}l${r/2} ${-r*.86}h${r}l${r/2} ${r*.86}" fill="none" stroke="#d4e8b6" stroke-width="2"/><path d="M${cx-r} ${cy}l${r/2} ${r*.86}h${r}l${r/2} ${-r*.86}" fill="none" stroke="#244d2c" stroke-width="2" opacity=".5"/>`;
   const MOL = {
     carb:{ name:'Carbohydrate (starch)', enz:'carbohydrase', prod:'sugar molecules',
-      where:'Mouth (carbohydrase in saliva), stomach and small intestine',
+      where:'Mouth (salivary amylase) and small intestine',
       svg(){ let s=''; for(let i=0;i<8;i++){ const x=48+i*29; s+=`<g class="pc" data-dx="${(i-3.5)*14}" data-dy="${(i%2?-1:1)*(18+i*3)}" data-r="${i*25}">${hex(x,70,16,'#5f9e5a')}</g>`; }
         for(let i=0;i<7;i++) s+=`<circle class="cut" cx="${62+i*29}" cy="70" r="5" fill="#1f2a44"/>`; return s; } },
     prot:{ name:'Protein', enz:'protease', prod:'amino acids',
@@ -59,7 +59,7 @@
   };
 
   /* ---------- 2. Bile and lipase ---------- */
-  /* Book p.141: lipase breaks lipids down and is helped by bile. One big drop is harder for lipase to work on, so it can work alone but bile helps. */
+  /* Bile emulsifies lipids, increasing the surface area available to lipase. */
   W.bileLab = function(el,U){
     el.innerHTML = `
       <div class="eb-tray"><span class="eb-lbl">Add</span><div class="eb-tag bile" data-z="bile">bile</div><div class="eb-tag" data-z="lipase">lipase</div></div>
@@ -110,10 +110,10 @@
 
   /* ---------- 3. Where is it digested? Drag nutrients onto the organs ---------- */
   const ORG = [
-    {k:'mouth', n:'Mouth', x:120,y:155, need:['carb'], why:'Carbohydrase in saliva breaks down starch into sugar.'},
-    {k:'stomach', n:'Stomach', x:238,y:458, need:['carb','prot'], why:'Carbohydrates and proteins are digested here. Acid helps digestion and kills harmful microorganisms.'},
-    {k:'small', n:'Small intestine', x:175,y:640, need:['carb','prot','lipid'], why:'Carbohydrates, proteins and lipids are all digested here. Bile helps lipase break down lipids.'},
-    {k:'large', n:'Large intestine', x:274,y:580, need:[], why:'Carbohydrates, proteins and lipids are not digested here, so nothing goes in this box.'}
+    {k:'mouth', n:'Mouth', x:194,y:108, need:['carb'], why:'Amylase in saliva begins breaking down starch.'},
+    {k:'stomach', n:'Stomach', x:240,y:392, need:['prot'], why:'Protease starts breaking down protein here. Stomach acid helps it work and kills many harmful microorganisms.'},
+    {k:'small', n:'Small intestine', x:190,y:555, need:['carb','prot','lipid'], why:'Carbohydrates, proteins and lipids are all digested here. Bile helps lipase break down lipids.'},
+    {k:'large', n:'Large intestine', x:282,y:535, need:[], why:'Carbohydrates, proteins and lipids are not digested here, so nothing goes in this box.'}
   ];
   const TOK = {carb:'Carbohydrate', prot:'Protein', lipid:'Lipid'};
   // Step 2 is separate: fibre is not digested, so it is never part of the digestion score.
@@ -123,7 +123,7 @@
       <div class="eb-tray"><span class="eb-lbl">Step 1</span>${Object.entries(TOK).map(([k,n])=>`<div class="eb-tag nut" data-t="${k}">${n}</div>`).join('')}</div>
       <div class="dm">
         <div style="position:relative">
-          <svg class="dm-fig" viewBox="0 0 390 847"><image href="img/digestive-system.svg" width="390" height="847"/>
+          <svg class="dm-fig" viewBox="0 0 390 847"><image href="img/digestive-tract-original.svg" width="390" height="847"/>
             ${ORG.map((o,i)=>`<g class="dm-pin" data-k="${o.k}"><circle cx="${o.x}" cy="${o.y}" r="34" fill="transparent"/><circle class="dm-dot" cx="${o.x}" cy="${o.y}" r="17" fill="#fff" stroke="#1f2a44" stroke-width="3"/><text x="${o.x}" y="${o.y+7}" text-anchor="middle" font-size="20" font-weight="700" font-family="IBM Plex Mono, monospace" pointer-events="none">${i+1}</text></g>`).join('')}</svg>
           <div id="dm-fq" style="position:absolute;left:8px;right:8px;bottom:8px;padding:6px 10px;background:#fde68a;border:1px solid #d9b44a;font-size:.86rem;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center">
             <span><b>Step 2</b> Fibre is <b>not digested</b>. Where do gut bacteria live on it? Drag it onto a number.</span>

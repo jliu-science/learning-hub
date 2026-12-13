@@ -19,12 +19,12 @@ for (const file of ['biology/digestion-data.js', 'biology/digestion-marks.js']) 
 }
 const mark = (lesson, index, answer) => context.Engine.markAnswer(answer, context.MARKS[lesson][index]);
 
-test('percentage mark requires an answer near 45 percent', () => {
-  const working = '5000 divided by 11000 times 100 gives ';
-  assert.equal(mark('l3', 1, working + '45.45%')[3].ok, true);
-  assert.equal(mark('l3', 1, working + '450%')[3].ok, false);
-  assert.equal(mark('l3', 1, working + '450 percent')[3].ok, false);
-  assert.equal(mark('l3', 1, working + '45% or 450%')[3].ok, false);
+test('percentage mark requires an answer near 47 percent', () => {
+  const working = '5000 divided by 10700 times 100 gives ';
+  assert.equal(mark('l3', 1, working + '46.7%')[3].ok, true);
+  assert.equal(mark('l3', 1, working + '470%')[3].ok, false);
+  assert.equal(mark('l3', 1, working + '470 percent')[3].ok, false);
+  assert.equal(mark('l3', 1, working + '47% or 470%')[3].ok, false);
 });
 
 test('food-test colours must indicate positive results', () => {
@@ -66,4 +66,21 @@ test('enzyme products follow the digestion direction', () => {
   assert.equal(mark('final', 3, 'The bar contains starch, sugar and protein. Carbohydrase breaks starch into sugar. Protease makes protein from amino acids.')[4].ok, false);
   assert.equal(mark('final', 1, 'In the small intestine bile acts on lipids. Lipase breaks lipids down into fatty acids and glycerol.')[2].ok, true);
   assert.equal(mark('final', 1, 'In the small intestine bile acts on lipids. Lipase converts fatty acids and glycerol into lipids.')[2].ok, false);
+});
+
+test('food-test safety requires any two distinct hazards from the plan and rejects unrelated fillers', () => {
+  const pts = a => Array.from(mark('l2', 1, a), p => p.ok);
+  // all 3 valid pairs earn 2/2
+  assert.deepEqual(pts('Wear goggles to protect your eyes. Keep ethanol away from flames because it is flammable.'), [true, true]);
+  assert.deepEqual(pts('Wear safety goggles for splashes, and never taste leftover lab samples.'), [true, true]);
+  assert.deepEqual(pts('Keep ethanol away from flames because it is flammable. Never taste the samples because they could contain harmful chemicals.'), [true, true]);
+  // unrelated fillers, duplicates, keywords, negations and contradictions
+  assert.deepEqual(pts('Wear goggles and tie hair.'), [true, false]);
+  assert.deepEqual(pts('Wear goggles and wear gloves.'), [true, false]);
+  assert.deepEqual(pts('Wear goggles and put on safety glasses.'), [true, false]);
+  assert.deepEqual(pts('goggles ethanol flame'), [false, false]);
+  assert.deepEqual(pts('Skip goggles and taste the sample.'), [false, false]);
+  assert.deepEqual(pts('Wear goggles. Never wear goggles.'), [false, false]);
+  assert.deepEqual(pts('Keep ethanol away from flames. Ethanol is not flammable.'), [false, false]);
+  assert.deepEqual(pts('Never taste the sample. Taste it at the end.'), [false, false]);
 });

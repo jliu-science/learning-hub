@@ -411,7 +411,7 @@ h2{font-weight:600;font-size:1.25rem}
 .mpanel ol li{cursor:pointer;padding:2px 0}
 .mpanel ol li.on{color:#0e7f7f;font-weight:700}
 
-/* ===== textbook diagram + spelling ===== */
+/* ===== topic diagram + spelling ===== */
 .spell{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);gap:20px;align-items:start}
 .tbdiagram{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:3px}
 .tbdiagram .slot rect{fill:#fff;stroke:#c9bfa9;stroke-width:1.5}
@@ -1756,10 +1756,11 @@ body.studio-v1.maths .snav button{border:0!important;border-radius:6px!important
 body.studio-v1.maths .snav button.on{background:#142320!important;color:#fff!important;box-shadow:none!important}
 
 /* Unified clean white footer on inner pages */
-.site-copy,footer{
+.site-copy,footer:not(.fc-copy){
   background:#ffffff!important;border-top:1px solid #e7e5de!important;
-  color:#68726f!important;padding:20px 28px 28px!important;font-size:.81rem
+  color:#525e70!important;padding:20px 28px 28px!important;font-size:.81rem
 }
+.site-copy a,footer:not(.fc-copy) a{color:#185c86}
 
 @media (max-width:760px){
   .topbar .wrap{padding:0 14px}

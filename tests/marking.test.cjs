@@ -16,6 +16,7 @@ function load(subject) {
   const run = file => vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context);
   run('assets/engine.js');
   context.Engine.start = topic => context.topic = topic;
+  if (!biology) run('chemistry/energy-widgets.js');
   run(`${subject}/${base}-data.js`);
   run(`${subject}/${base}-marks.js`);
   context.mark = (lesson, index, answer) => {
@@ -69,7 +70,7 @@ test('consumed enzymes and negated correct claims do not earn a catalyst mark', 
 
 test('correct short statements are not discarded for reusing question vocabulary', () => {
   const c = load('chemistry');
-  assert.equal(c.mark('final', 0, 'The independent variable is the type of fuel.')[2].ok, true);
+  assert.equal(c.mark('final', 0, 'The volume of water is different (100 vs 150 cm3).')[2].ok, true);
 });
 
 test('numeric marking terms cannot match prefixes of a different number', () => {
@@ -83,27 +84,15 @@ test('numeric marking terms cannot match prefixes of a different number', () => 
   assert.equal(c.Engine.markAnswer('The reaction is exothermic.', [[['exotherm']]], '')[0].ok, true);
 });
 
-test('any two distinct controls earn two marks; synonyms alone earn one', () => {
+test('both unfair control flaws earn two marks; synonyms for one flaw earn only one', () => {
   const c = load('chemistry');
-  const choices = ['volume of water', 'starting temperature', 'mass of fuel', 'burning time', 'distance from flame to beaker'];
-  for (let i = 0; i < choices.length; i++) for (let j = i + 1; j < choices.length; j++) {
-    const answer = `Keep the ${choices[i]} and the ${choices[j]} the same.`;
-    const result = c.mark('final', 0, answer);
-    assert.equal(result[3].ok, true, answer);
-    assert.equal(result[4].ok, true, answer);
-  }
-  const duplicate = c.mark('final', 0, 'Keep the volume of water and the water volume the same.');
-  assert.equal(duplicate[3].ok, true);
-  assert.equal(duplicate[4].ok, false);
-  for (const answer of [
-    'Keep how much water and how much fuel you use the same.',
-    'Keep the volume and initial temperature of the water the same.'
-  ]) {
-    const result = c.mark('final', 0, answer);
-    assert.equal(result[3].ok, true, answer);
-    assert.equal(result[4].ok, true, answer);
-  }
-  assert.equal(c.mark('final', 0, 'Keep the volume of fuel and the amount of fuel the same.')[4].ok, false);
-  const answer = 'It is exothermic because heat is transferred to the water. The independent variable is the type of fuel. Keep the starting temperature and the distance between flame and beaker the same.';
-  assert.ok(c.mark('final', 0, answer).every(r => r.ok));
+  const both = c.mark('final', 0, 'The volume of water changed and the distance from the burner to the beaker changed. Keep both the same.');
+  assert.equal(both[2].ok, true);
+  assert.equal(both[3].ok, true);
+  assert.equal(both[4].ok, true);
+  const duplicate = c.mark('final', 0, 'Keep the volume of water and the amount of water the same.');
+  assert.equal(duplicate[2].ok, true);
+  assert.equal(duplicate[3].ok, false);
+  const fullAnswer = 'It is exothermic because heat is transferred to the water so its temperature rises. The volume of water (100 vs 150 cm3) and burner distance (2 vs 5 cm) changed; keep both the same.';
+  assert.ok(c.mark('final', 0, fullAnswer).every(r => r.ok));
 });

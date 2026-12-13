@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 847" role="img" aria-label="Unlabelled simplified human digestive tract">
+  <defs>
+    <linearGradient id="body" x2="0" y2="1"><stop stop-color="#f7e6d7"/><stop offset="1" stop-color="#f5d6c2"/></linearGradient>
+    <linearGradient id="gut" x2="1" y2="1"><stop stop-color="#e8a16f"/><stop offset="1" stop-color="#c66f65"/></linearGradient>
+  </defs>
+  <path d="M107 60 Q86 72 79 107 Q69 151 91 183 L119 213 Q112 269 92 302 Q51 366 58 453 L70 690 Q89 768 144 797 L246 797 Q301 768 320 690 L332 453 Q339 366 298 302 Q278 269 271 213 L299 183 Q321 151 311 107 Q304 72 283 60" fill="url(#body)" stroke="#c8a995" stroke-width="4"/>
+  <path d="M117 75 Q120 49 155 39 L235 39 Q270 49 273 75 Q274 128 251 163 Q225 191 195 191 Q165 191 139 163 Q116 128 117 75Z" fill="#f8e8da" stroke="#c8a995" stroke-width="4"/>
+  <path d="M161 104 Q195 90 229 104 Q220 123 195 126 Q170 123 161 104Z" fill="#9f5052" stroke="#713e47" stroke-width="3"/>
+  <path d="M166 105 Q194 112 224 105" fill="none" stroke="#fff0d9" stroke-width="5" stroke-linecap="round"/>
+  <path d="M195 127 C191 162 193 200 194 245 C195 284 191 325 200 346" fill="none" stroke="#a55f56" stroke-width="29" stroke-linecap="round"/>
+  <path d="M195 127 C191 162 193 200 194 245 C195 284 191 325 200 346" fill="none" stroke="#f3b187" stroke-width="21" stroke-linecap="round"/>
+  <path d="M198 344 C222 324 256 332 269 361 C280 387 267 422 242 435 C218 447 191 429 180 402 C169 377 177 356 198 344Z" fill="url(#gut)" stroke="#9f5853" stroke-width="4"/>
+  <path d="M244 435 C242 460 221 458 214 480 C210 491 202 492 191 489" fill="none" stroke="#bf7360" stroke-width="19" stroke-linecap="round"/>
+  <path d="M190 489 C158 484 132 500 139 527 C143 546 187 544 210 535 C247 522 254 543 234 558 C219 570 168 550 146 567 C123 586 154 602 190 590 C226 578 253 590 236 609 C221 625 162 604 148 629 C140 645 164 652 192 647 C180 643 160 637 143 625" fill="none" stroke="#a9605f" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M190 489 C158 484 132 500 139 527 C143 546 187 544 210 535 C247 522 254 543 234 558 C219 570 168 550 146 567 C123 586 154 602 190 590 C226 578 253 590 236 609 C221 625 162 604 148 629 C140 645 164 652 192 647 C180 643 160 637 143 625" fill="none" stroke="#f1ad83" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M143 631 C119 626 112 621 111 607 L111 513 Q111 487 131 481 L255 481 Q273 485 273 510 L273 623 Q271 649 248 653 L208 653 Q194 653 194 672 L194 732" fill="none" stroke="#9d605b" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M143 631 C119 626 112 621 111 607 L111 513 Q111 487 131 481 L255 481 Q273 485 273 510 L273 623 Q271 649 248 653 L208 653 Q194 653 194 672 L194 732" fill="none" stroke="#d89477" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M194 732 L194 765" fill="none" stroke="#9d605b" stroke-width="25" stroke-linecap="round"/>
+  <path d="M194 732 L194 765" fill="none" stroke="#d89477" stroke-width="17" stroke-linecap="round"/>
+  <ellipse cx="194" cy="770" rx="11" ry="6" fill="#8f5554"/>
+</svg>

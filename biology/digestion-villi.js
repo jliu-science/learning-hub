@@ -21,7 +21,7 @@
           <div class="vx-stat"><b id="vx-lost">0</b><span>food particles passed on, not absorbed</span></div>
           <div class="vx-bar"><i id="vx-pc"></i></div>
           <p class="vx-msg" id="vx-msg">Drag the slider to grow villi on the wall, then release some digested food.</p>
-          <figure class="vx-photo"><img src="img/villi-photo.jpg" alt="Photo of villi in the small intestine, from the textbook"><figcaption>Real villi, from your textbook (page 139).</figcaption></figure>
+          <figure class="vx-photo"><img src="img/villus-original.svg" alt="Schematic of finger-shaped villi with blood capillaries inside"><figcaption>Villi schematic: folds increase the absorbing surface area.</figcaption></figure>
         </aside>
       </div>`;
     const $ = s => el.querySelector(s);

@@ -7,105 +7,142 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../physics/forces-widgets.js'), 'utf8');
 
 function harness() {
-  const nodes = new Map(), choices = new Map(), drags = [], frames = new Map();
-  let nextFrame = 1, rangeInput;
-  function node(id) {
-    if (!nodes.has(id)) nodes.set(id, {
-      id, innerHTML: '', textContent: '', children: [], attributes: {}, style: {}, chips: [],
+  const nodes = new Map(), choices = new Map(), svgDrags = new Map(), drags = [], frames = new Map();
+  let nextFrame = 1, now = 0, rangeInput;
+  function makeNode(id) {
+    return {
+      id, innerHTML: '', textContent: '', children: [], attributes: {}, style: {}, chips: [], dataset: {},
+      isConnected: true, disabled: false, value: 0, events: {},
       classList: { add() {}, remove() {}, toggle() {} },
       setAttribute(name, value) { this.attributes[name] = value; },
-      appendChild(child) { this.chips.push(child); }
-    });
+      appendChild(child) { this.chips.push(child); this.children.push(child); },
+      addEventListener(type, fn) { this.events[type] = fn; },
+      insertAdjacentHTML(_pos, html) { this.innerHTML += html; },
+      dispatchEvent(ev) { if (ev.type === 'input' && rangeInput) rangeInput([Number(this.value)]); },
+      animate() { return { cancel() {} }; }
+    };
+  }
+  function node(id) {
+    if (!nodes.has(id)) nodes.set(id, makeNode(id));
     return nodes.get(id);
   }
-  node('lfst').children = Array.from({ length: 3 }, () => ({ classList: { toggle() {} } }));
+  node('spst').children = Array.from({ length: 3 }, () => ({ classList: { toggle() {} } }));
+  node('pbst').children = Array.from({ length: 3 }, () => ({ classList: { toggle() {} } }));
   const el = {
-    innerHTML: '',
-    querySelector(selector) { return node(selector.slice(1)); },
+    innerHTML: '', isConnected: true,
+    querySelector(selector) {
+      if (selector === '.kit-range input') return node('__range_input');
+      if (selector === '.kit-range') return node('__range');
+      return node(selector.replace(/^#/, ''));
+    },
     querySelectorAll(selector) { return selector === '#spw .chip' ? node('spw').chips : []; }
   };
   const Kit = {
-    range() { return '<input type="range">'; },
+    range(_l, _min, _max, _s, v) { node('__range_input').value = v; return '<input type="range">'; },
     ranges(_el, cb) { rangeInput = cb; },
     choices(box, labels, cb, start) { choices.set(box.id, { labels, set: cb }); if (start != null) cb(start); },
+    svgDrag(target, _svg, spec) { svgDrags.set(target.id, spec); },
+    cue() {},
     arrow(x1, y1, x2, y2) { return `<arrow x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }
   };
   const context = {
     window: { Kit },
+    Event: class Event { constructor(type) { this.type = type; } },
     Engine: { drag(chip, spec) { drags.push({ chip, ...spec }); } },
-    document: { body: { contains() { return true; } } },
+    document: {
+      body: { contains() { return true; } },
+      createElementNS() { return { setAttribute() {}, remove() {} }; }
+    },
     MutationObserver: class { observe() {} disconnect() {} },
+    performance: { now: () => now },
+    setTimeout(fn) { fn(); return 1; },
     requestAnimationFrame(fn) { const id = nextFrame++; frames.set(id, fn); return id; },
     cancelAnimationFrame(id) { frames.delete(id); }
   };
   vm.runInNewContext(source, context, { filename: 'forces-widgets.js' });
-  function frame() {
+  function frame(dt = 16) {
     const [id, callback] = frames.entries().next().value || [];
     assert.ok(callback, 'expected a pending animation frame');
-    frames.delete(id); callback();
+    frames.delete(id); now += dt; callback(now);
   }
-  const U = { h(_tag, _props, label) { return { label, style: {}, classList: { add() {}, remove() {} } }; } };
-  return { widgets: context.window.ForcesWidgets, el, U, node, choices, drags, frames, frame, input: (...values) => rangeInput(values) };
+  const U = {
+    toast() {},
+    h(_tag, _props, label) {
+      const b = makeNode(Symbol()); b.label = label; b.textContent = label; return b;
+    }
+  };
+  return {
+    widgets: context.window.ForcesWidgets, el, U, node, choices, svgDrags, drags, frames, frame,
+    input: (...values) => rangeInput(values)
+  };
 }
 
 test('book continues at steady speed when push falls to match friction', () => {
   const h = harness(); h.widgets.pushBook(h.el, h.U);
-  h.input(11); h.frame();
+  h.input(5); h.frame();
   const before = h.node('pbbook').attributes.transform;
-  h.input(10); h.frame();
+  h.input(4); h.frame();
   const after = h.node('pbbook').attributes.transform;
   assert.notEqual(after, before);
-  assert.equal(h.node('pbf').textContent, '10 N');
+  assert.equal(h.node('pbf').textContent, '4 N (sliding)');
   assert.equal(h.node('pbr').textContent, '0 N');
   assert.match(h.node('pbv').innerHTML, /steady speed/);
 });
 
-test('leaf reaches balanced steady fall; pause and reset cancel frames', () => {
+test('leaf checkpoints pause drag until answered, reach equilibrium, and reset cleanly', () => {
   const h = harness(); h.widgets.leaf(h.el, h.U);
-  h.node('lfgo').onclick();
-  for (let i = 0; i < 450; i++) h.frame();
-  assert.equal(h.node('lfres').textContent, '0 (balanced)');
-  assert.equal(h.node('lfa').textContent, '6.00');
-  assert.equal(h.frames.size, 1);
-  h.node('lfgo').onclick();
-  assert.equal(h.frames.size, 0);
-  assert.equal(h.node('lfgo').textContent, 'Drop again');
-  h.node('lfgo').onclick();
-  assert.equal(h.frames.size, 1);
+  const drag = h.svgDrags.get('lfleaf');
+  assert.ok(drag, 'expected interactive leaf drag');
+  drag.move(95, 245); // hits checkpoint 1
+  assert.equal(h.node('lfopts').children.length, 3);
+  h.node('lfopts').children[1].onclick(); // wrong choice stays at checkpoint 1
+  assert.equal(h.node('lfopts').children.length, 3);
+  h.node('lfopts').children[0].onclick(); // Weight
+  drag.move(95, 245); // checkpoint 2
+  h.node('lfopts').children[0].onclick(); // Weight
+  drag.move(95, 245); // checkpoint 3
+  h.node('lfopts').children[2].onclick(); // Equal
+  drag.move(95, 245); // finish fall
+  assert.equal(h.node('lfres').textContent, 'zero (balanced)');
+  assert.equal(h.node('lfa').textContent, '100%');
   h.node('lfr').onclick();
-  assert.equal(h.frames.size, 0);
-  assert.equal(h.node('lfa').textContent, '0.00');
+  assert.equal(h.node('lfa').textContent, '0%');
+  assert.equal(h.node('lfres').textContent, 'down');
 });
 
 test('spring unload retains permanent extension; one new weight measures from original length', () => {
   const h = harness(); h.widgets.springLab(h.el, h.U);
-  for (let i = 0; i < 8; i++) assert.equal(h.drags[i].onDrop(h.drags[i].chip), true);
+  for (let i = 0; i < 9; i++) assert.equal(h.drags[i].onDrop(h.drags[i].chip), true);
+  assert.equal(h.node('spl').textContent, '23.0 cm');
+  assert.equal(h.node('spe').textContent, '17.0 cm');
   h.node('spoff').onclick();
-  assert.match(h.node('spc').innerHTML, /Length now = 7\.0 cm/);
-  assert.match(h.node('spc').innerHTML, /Permanent extension = 2\.0 cm/);
-  assert.match(h.node('spgraph').innerHTML, /transform="translate\(0 230\)"/);
+  assert.equal(h.node('spl').textContent, '9.5 cm');
+  assert.equal(h.node('spe').textContent, '3.5 cm');
+  assert.match(h.node('spv').innerHTML, /did <b>not<\/b> go back to its original length/);
+  assert.match(h.node('spgraph').innerHTML, /cx="0" cy="215"/);
   assert.equal(h.drags[0].onDrop(h.drags[0].chip), true);
-  assert.match(h.node('spc').innerHTML, /Length now = 9\.0 cm/);
-  assert.match(h.node('spc').innerHTML, /Extension from the original length = <b>4\.0 cm<\/b>/);
-  assert.match(h.node('spgraph').innerHTML, /transform="translate\(24 210\)"/); // 1 N, 4 cm on a 24 cm scale
+  assert.equal(h.node('spl').textContent, '11.0 cm');
+  assert.equal(h.node('spe').textContent, '5.0 cm');
+  assert.match(h.node('spv').innerHTML, /Extension = <b>5 cm<\/b>/);
+  assert.match(h.node('spgraph').innerHTML, /cx="24" cy="200"/);
   h.node('spnew').onclick();
-  assert.match(h.node('spc').innerHTML, /Length now = 5\.0 cm/);
-  assert.match(h.node('spc').innerHTML, /Extension from the original length = <b>0\.0 cm<\/b>/);
-  assert.match(h.node('spgraph').innerHTML, /transform="translate\(0 250\)"/);
+  assert.equal(h.node('spl').textContent, '6.0 cm');
+  assert.equal(h.node('spe').textContent, '0.0 cm');
+  assert.match(h.node('spgraph').innerHTML, /translate\(0 250\)/);
 });
 
-test('door push turns clockwise and stays within SVG at maximum settings', () => {
+test('door push opens past 4.8 Nm and stays within SVG viewBox', () => {
   const h = harness(); h.widgets.door(h.el, h.U);
-  h.input(20, 1);
+  h.svgDrags.get('dhand').move(370, 196);
+  h.input(20);
+  for (let i = 0; i < 120 && h.frames.size; i++) h.frame();
   const svg = h.node('dsvg').innerHTML;
-  assert.match(svg, /rotate\(25 60 105\)/);
-  assert.match(svg, /<arrow x1="350" y1="55" x2="350" y2="97"\/>/);
-  assert.match(h.node('dc').innerHTML, /20 Nm/);
-  const a = 25 * Math.PI / 180, pivot = { x: 60, y: 105 };
-  const corners = [[60, 99], [350, 99], [350, 111], [60, 111], [350, 55], [350, 97]];
-  for (const [x, y] of corners) {
-    const xx = pivot.x + (x - pivot.x) * Math.cos(a) - (y - pivot.y) * Math.sin(a);
-    const yy = pivot.y + (x - pivot.x) * Math.sin(a) + (y - pivot.y) * Math.cos(a);
-    assert.ok(xx >= 0 && xx <= 420 && yy >= 0 && yy <= 260, `clipped point ${xx}, ${yy}`);
+  assert.match(h.node('dcalc').innerHTML, /20 N × 1\.00 m/);
+  assert.match(h.node('dcalc').innerHTML, /= 20 Nm/);
+  assert.match(h.node('dv').innerHTML, /door swings open/);
+  assert.ok(h.el.innerHTML.includes('<g id="dleaf"></g>'));
+  for (const m of h.node('dleaf').innerHTML.matchAll(/[ML](-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g)) {
+    const x = Number(m[1]), y = Number(m[2]);
+    assert.ok(x >= 0 && x <= 560 && y >= 0 && y <= 380, `door coordinate out of bounds: ${x}, ${y}`);
   }
 });

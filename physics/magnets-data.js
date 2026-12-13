@@ -1,5 +1,4 @@
-/* ===== Big Idea 2: Magnetism & electromagnets, content =====
-   Lessons follow the textbook pages 2.3.1, 2.4.1 and 2.4.2 (pages 36–42). */
+/* ===== Magnetism & electromagnets: original KS3 practice content ===== */
 (function(){
 const W = window.MagnetWidgets, K = window.Kit;
 
@@ -12,7 +11,7 @@ const TONES = {
 };
 
 const L1 = {
-  id:'l1', code:'2.3.1', short:'Magnets & fields', title:'Magnets and magnetic fields', ico:'magnet', accent:'#dc2626',
+  id:'l1', code:'M1', short:'Magnets & fields', title:'Magnets and magnetic fields', ico:'magnet', accent:'#dc2626',
   hook:'With a magnet you can make something move without even touching it. How?',
   goals:['Describe how magnets interact','Describe how magnetic field diagrams tell you about the direction and strength of a magnetic field','Explain observations about navigation using the Earth’s magnetic field'],
   keywords:[
@@ -34,10 +33,10 @@ const L1 = {
     ['compass','People have used compasses to navigate for thousands of years. A compass needle is a small magnet that lines up with the Earth’s magnetic field.']
   ],
   memory:'<b>Like poles repel, unlike poles attract.</b>',
-  fact:['','Fantastic fact: the Earth’s magnetic field keeps flipping. About 500 000 years ago the magnetic north pole was actually the south pole.'],
+  fact:['','Evidence in rocks shows that the Earth’s magnetic field has reversed many times over hundreds of thousands of years.'],
   widgets:[
     {title:'Two magnets',intro:'Turn the magnets round and watch them move. Which poles <b>attract</b>, which <b>repel</b>?',render:W.twoMagnets},
-    {title:'Plot the field',intro:'Find the shape of the <b>magnetic field</b> two ways, like the textbook: with a <b>plotting compass</b> and with <b>iron filings</b>.',render:W.compassPlot},
+    {title:'Plot the field',intro:'Explore the <b>magnetic field</b> with a <b>plotting compass</b> and <b>iron filings</b>.',render:W.compassPlot},
     {title:'Attract or repel?',intro:'<b>How:</b> press and hold a card, drag it into Attract or Repel, then let go.',render:(el,U)=>U.sorter(el,{
       bins:[{id:'att',label:'Attract',t:'field'},{id:'rep',label:'Repel',t:'magnet'}],
       items:[
@@ -70,9 +69,9 @@ const L1 = {
     {type:'fill',q:'The Earth’s magnetic field is the same shape as that of a big ______ magnet.',answers:['bar']}
   ],
   apply:[
-    {scenario:'Copy and complete: Magnets have a ______ pole and a ______ pole. Two poles that are the same will ______ and two poles that are different will ______. The ______ of a ______ lines up in the magnetic field of a magnet.',question:'Write the six missing words, in order.',marks:6,
-      model:'north-seeking; south-seeking; repel; attract; needle; compass.',
-      points:['north(-seeking)','south(-seeking)','repel','attract','needle','compass']},
+    {scenario:'A student finds an unlabelled bar magnet in a tray. She brings the north-seeking pole of a labelled magnet near End X and the unlabelled magnet is pushed away. Then she places a plotting compass near the other end, End Y.',question:'Identify the poles of End X and End Y, state what happens to the compass needle, and explain both answers.',marks:4,
+      model:'End X is a north-seeking pole because like poles repel, so the north-seeking pole pushed it away. That means End Y is a south-seeking pole. Near End Y, the north-seeking end of the compass needle turns to point towards End Y because unlike poles attract (and the needle lines up with the magnetic field).',
+      points:['End X is north-seeking (like poles repel)','End Y is south-seeking','Compass needle turns / north-seeking end points towards End Y','Unlike poles attract / needle lines up with the magnetic field']},
     {scenario:'A compass always points in the same direction, wherever you point it in a room.',question:'Explain why.',marks:2,
       model:'The needle of the compass is a small magnet. It lines up with the magnetic field of the Earth, so it always points north–south.',
       points:['The needle is a (small) magnet','It lines up with the Earth’s magnetic field']},
@@ -83,7 +82,7 @@ const L1 = {
 };
 
 const L2 = {
-  id:'l2', code:'2.4.1', short:'Electromagnets', title:'Electromagnets', ico:'electro', accent:'#b45309',
+  id:'l2', code:'M2', short:'Electromagnets', title:'Electromagnets', ico:'electro', accent:'#b45309',
   hook:'Permanent magnets are fun, but you can’t turn them off. An electromagnet you can.',
   goals:['Describe how to make an electromagnet','Use a diagram to explain how to make an electromagnet and how to change its strength','Describe how the strength of an electromagnet changes with distance'],
   keywords:[
@@ -101,9 +100,9 @@ const L2 = {
     ['field','The field around a solenoid is the same shape as the field around a bar magnet. Its strength <b>decreases with distance</b>, just like the electric field and gravitational field.']
   ],
   memory:'Stronger electromagnet: <b>more turns, more current, iron core</b>.',
-  fact:['','Fantastic fact: the strongest magnet is an electromagnet that produces a magnetic field 10 million times stronger than the Earth’s magnetic field.'],
+  fact:['','MRI scanners in hospitals use powerful superconducting electromagnets to produce strong magnetic fields without heavy permanent magnets.'],
   widgets:[
-    {title:'Mixed up electromagnets',intro:'What makes an electromagnet <b>stronger</b>? Test one thing at a time with the textbook’s results.',render:W.buildEM},
+    {title:'Build an electromagnet',intro:'Compare one factor at a time using clearly labelled <b>simulated results</b>.',render:W.buildEM},
     {title:'Which field shape?',intro:'<b>How:</b> press and hold a description, drag it onto the box beside the thing it belongs to, then let go.',render:(el,U)=>U.matcher(el,[
       ['A straight wire with a current','Circular field lines around the wire'],
       ['A circular loop of wire','Field lines at the centre are straight'],
@@ -125,8 +124,8 @@ const L2 = {
     {q:'What are most cores made of?',options:['Iron','Copper','Aluminium','Plastic'],answer:0},
     {q:'Why would a steel core be a bad choice for an electromagnet you want to switch off?',options:['Steel keeps its magnetism, so it would still be magnetic','Steel is not magnetic','Steel melts','Steel stops the current'],answer:0},
     {q:'Which change makes an electromagnet stronger?',options:['More turns of wire on the coil','Fewer turns of wire','Less current','Taking the core out'],answer:0},
-    {q:'In the textbook table, 10 coils at 3 V with an iron core picked up 8 paper clips. With 4.5 V it picked up…',options:['12','8','4','0'],answer:0,explain:'More current flowing in the wire makes a stronger electromagnet: 12 paper clips.'},
-    {q:'An electromagnet with an aluminium core picked up 0 paper clips. Why?',options:['Aluminium is not a magnetic material','Aluminium is too heavy','There was no current','The coils were too long'],answer:0},
+    {q:'In the simulated table, a 12-turn copper coil with an iron core picked up 7 clips at 3 V. How many at 4.5 V?',options:['10','7','13','1'],answer:0,explain:'The simulated 4.5 V reading is 10 clips.'},
+    {q:'Why does an aluminium core add less strength than an iron core?',options:['Aluminium is not a magnetic material','Aluminium is too heavy','There was no current','The coil has no field'],answer:0},
     {q:'How does the strength of an electromagnet change as you move away from it?',options:['It decreases','It increases','It stays the same','It doubles'],answer:0},
     {q:'The field around a solenoid is the same shape as the field around…',options:['a bar magnet','a straight wire','a single loop','nothing'],answer:0}
   ],
@@ -144,8 +143,8 @@ const L2 = {
 };
 
 const L3 = {
-  id:'l3', code:'2.4.2', short:'Using electromagnets', title:'Using electromagnets', ico:'bell', accent:'#7c3aed',
-  hook:'High-speed trains that use electromagnets can go faster than a Formula 1 car. They don’t have an engine. How do they work?',
+  id:'l3', code:'M3', short:'Using electromagnets', title:'Using electromagnets', ico:'bell', accent:'#7c3aed',
+  hook:'From doorbells to safety cut-outs and earphones, everyday devices rely on switching a magnetic field on and off at just the right moment.',
   goals:['Explain why you choose an electromagnet rather than a permanent magnet for a purpose','Describe how electric bells, circuit breakers and loudspeakers work'],
   keywords:[
     {word:'Electric bell',t:'device',def:'A circuit with an electromagnet, a switch and a battery. A ‘make and break’ switch keeps it ringing.',example:"The electromagnet attracts the iron armature, moving the hammer to strike the bell."},
@@ -160,9 +159,9 @@ const L3 = {
     ['electro','<b>Electromagnet or permanent magnet?</b> You can turn electromagnets <b>on and off</b>, and make them <b>much stronger</b>. A small permanent magnet works as a fridge magnet, but you need an electromagnet to lift a car.']
   ],
   memory:'Bell: <b>attract → break → spring back → make</b>, again and again.',
-  fact:['','Remember: there is a board in your house with lots of circuit breakers, near your electricity meter. Do not touch the circuit breakers!'],
+  fact:['','Safety note: the main consumer unit in a home contains circuit breakers that switch off faulty circuits quickly. Never tamper with them.'],
   widgets:[
-    {title:'Label the bell',intro:'The parts of an <b>electric bell</b>, as named in the textbook.',render:W.bellLabel},
+    {title:'Label the bell',intro:'Identify the working parts on this schematic <b>electric bell</b>.',render:W.bellLabel},
     {title:'Ring the bell',intro:'How does the <b>make and break switch</b> keep the bell ringing?',render:W.bellSim},
     {title:'Circuit breaker',intro:'Make the current bigger and watch the <b>electromagnet</b> pull on the <b>iron catch</b>.',render:W.breaker},
     {title:'Permanent or electromagnet?',intro:'Which kind of magnet is used? <b>How:</b> press and hold a card, drag it into the right box, then let go.',render:(el,U)=>U.sorter(el,{
@@ -173,7 +172,7 @@ const L3 = {
         {label:'Lifting a car in a scrap yard',bin:'em',why:'it needs to be very strong and to let go of the car'},
         {label:'An electric bell',bin:'em',why:'it has to switch on and off to make and break the circuit'},
         {label:'A circuit breaker',bin:'em'},
-        {label:'Removing a steel splinter from a patient’s eye',bin:'em',why:'doctors have used electromagnets for this'}
+        {label:'Separating steel screws from mixed workshop waste',bin:'em',why:'switching the current off releases the screws'}
       ]})}
   ],
   quiz:[
@@ -189,9 +188,9 @@ const L3 = {
     {q:'Which is a reason to choose an electromagnet instead of a permanent magnet?',options:['You can turn it on and off','It never needs a current','It is always weaker','It works without a coil'],answer:0}
   ],
   apply:[
-    {scenario:'Copy and complete: In an electric bell, circuit breaker, or loudspeaker a coil of wire becomes an ______ when a current flows. A bell contains a ‘make or break’ circuit that makes the bell ______. A circuit breaker is like a ______: you can ______ it. In a loudspeaker the ______ magnet and electromagnet ______ to make a cone move in and out.',question:'Write the six missing words, in order.',marks:6,
-      model:'electromagnet; ring; switch; reset; permanent; repel and attract.',
-      points:['electromagnet','ring','switch','reset','permanent','repel and attract']},
+    {scenario:'A portable speaker plays music using a coil of wire, a permanent magnet and a paper cone.',question:'Explain how a changing current in the coil makes the cone produce sound.',marks:4,
+      model:'The changing current in the coil makes it an electromagnet whose magnetic field changes. The permanent magnet attracts and repels the coil repeatedly. This makes the cone move in and out, causing the air to vibrate and produce sound.',
+      points:['Changing current turns the coil into an electromagnet','Permanent magnet attracts and repels the coil','Cone moves in and out','Produces sound waves / vibrations in the air']},
     {scenario:'Electric bells and circuit breakers both use electromagnets.',question:'Describe one similarity and one difference between an electric bell and a circuit breaker.',marks:2,
       model:'Similarity: both contain an electromagnet that attracts a piece of iron (the armature or the catch), which breaks the circuit. Difference: the bell’s circuit makes again by itself so it keeps ringing, but the circuit breaker stays off until you press the reset button.',
       points:['Similarity: both have an electromagnet that attracts iron / breaks the circuit','Difference: breaker stays off until reset / bell keeps making and breaking']},
@@ -205,23 +204,23 @@ Engine.start({
   id:'magnetism', subject:'Physics', title:'Magnetism & electromagnets', tones:TONES,
   lessons:[L1,L2,L3],
   final:{
-    intro:'Mix it all together. A <b>selection</b> of the textbook’s End-of-Big-Idea questions (not all of them).',
+    intro:'Mix it all together. These questions combine ideas from magnetism, electromagnets and electromagnetic devices.',
     commandWords:[
-      ['State / Name','Give a short answer. One word or a phrase is fine.',"Name a magnetic material.",{answer:'Iron is a magnetic material.',points:['Iron (or steel, cobalt or nickel)'],page:'36'}],
-      ['Describe','Say what happens, step by step. No need to say why.',"Describe how a compass needle moves near a bar magnet.",{answer:'The compass needle turns until it lines up with the magnetic field at its position. Its north-seeking end points in the direction of the field at that point.',points:['Needle turns to line up with the local magnetic field','North-seeking end points along the local field line in the direction of the arrow'],page:'37'}],
-      ['Explain','Say what happens AND why. Use “because” or “so”.',"Explain why an electromagnet with an iron core can lift steel paper clips.",{answer:'A current in the coil creates a magnetic field and magnetises the iron core, strengthening the field. Steel paper clips are magnetic, so the electromagnet attracts them.',points:['Current in the coil creates a magnetic field','The iron core is magnetised and strengthens the field','Steel paper clips are attracted by the magnetic force'],page:'38–39'}],
-      ['Suggest','Use what you know to work out an answer to something new.',"Suggest a change that would make an electromagnet stronger.",{answer:'Wind more turns of wire around the coil.',points:['Increase the number of turns of wire (or increase current or use an iron core)'],page:'39'}],
-      ['Draw','Draw a clear diagram. Field lines need arrows from N to S.',"Draw the field around a bar magnet and add arrows outside it.",{answer:'Draw curved field lines leaving the north-seeking pole and entering the south-seeking pole. Add arrows pointing from north to south outside the magnet, with lines closest together near the poles.',points:['Field lines curve from one pole to the other','Arrows outside point from north-seeking to south-seeking pole','Lines are closer together near the poles'],page:'37',diagram:'magnet'}]
+      ['State / Name','Give a short answer. One word or a phrase is fine.',"Name a magnetic material.",{answer:'Iron is a magnetic material.',points:['Iron (or steel, cobalt or nickel)']}],
+      ['Describe','Say what happens, step by step. No need to say why.',"Describe how a compass needle moves near a bar magnet.",{answer:'The compass needle turns until it lines up with the magnetic field at its position. Its north-seeking end points in the direction of the field at that point.',points:['Needle turns to line up with the local magnetic field','North-seeking end points along the local field line in the direction of the arrow']}],
+      ['Explain','Say what happens AND why. Use “because” or “so”.',"Explain why an electromagnet with an iron core can lift steel paper clips.",{answer:'A current in the coil creates a magnetic field and magnetises the iron core, strengthening the field. Steel paper clips are magnetic, so the electromagnet attracts them.',points:['Current in the coil creates a magnetic field','The iron core is magnetised and strengthens the field','Steel paper clips are attracted by the magnetic force']}],
+      ['Suggest','Use what you know to work out an answer to something new.',"Suggest a change that would make an electromagnet stronger.",{answer:'Wind more turns of wire around the coil.',points:['Increase the number of turns of wire (or increase current or use an iron core)']}],
+      ['Draw','Draw a clear diagram. Field lines need arrows from N to S.',"Draw the field around a bar magnet and add arrows outside it.",{answer:'Draw curved field lines leaving the north-seeking pole and entering the south-seeking pole. Add arrows pointing from north to south outside the magnet, with lines closest together near the poles.',points:['Field lines curve from one pole to the other','Arrows outside point from north-seeking to south-seeking pole','Lines are closer together near the poles'],diagram:'magnet'}]
     ],
     apply:[
-      {scenario:'Two pairs of bar magnets. In diagram A they are placed S N | S N, so a north-seeking pole faces a south-seeking pole. In diagram B they are placed N S | S N, so two south-seeking poles face each other.',question:'Describe what would happen to the magnets in diagrams A and B.',marks:2,
-        model:'A: the poles facing each other are different (unlike), so the magnets attract. B: the poles facing each other are the same (like), so the magnets repel.',
-        points:['A: unlike poles, so they attract','B: like poles, so they repel']},
-      {scenario:'A surgeon wants to use a magnet to remove metal splinters from a patient’s eye.',question:'Suggest and explain whether the surgeon should use an electromagnet or a permanent magnet, and one problem the surgeon might have.',marks:4,
-        model:'An electromagnet, because it can be made much stronger and it can be turned on and off, so the surgeon can control it. One problem: the splinter must be a magnetic material (such as steel or iron); a splinter of another metal would not be attracted.',
-        points:['Electromagnet','Explain one benefit: controlled on/off or a stronger magnet','Problem: the splinter must be a magnetic material','Explain the problem: non-magnetic metal would not be attracted / removed']},
-      {scenario:'Electromagnets have lots of uses.',question:'Copy and complete: An electric bell is like a loudspeaker because… A circuit breaker is like an electric bell because…',marks:2,
-        model:'An electric bell is like a loudspeaker because both contain a coil of wire that becomes an electromagnet when a current flows. A circuit breaker is like an electric bell because in both the electromagnet attracts a piece of iron, which breaks the circuit.',
+      {scenario:'Two wheeled carts each carry a bar magnet on a smooth track. In Test 1, the magnets are arranged N S | N S. In Test 2, they are arranged S N | N S.',question:'Describe and explain what happens to the carts in Test 1 and Test 2.',marks:2,
+        model:'Test 1: the facing poles are south-seeking and north-seeking (unlike poles), so the carts attract and pull together. Test 2: both facing poles are north-seeking (like poles), so the carts repel and push apart.',
+        points:['Test 1: unlike poles, so they attract','Test 2: like poles, so they repel']},
+      {scenario:'A recycling centre wants a magnetic separator above a conveyor belt to lift steel cans out of mixed drinks cans (steel and aluminium) and drop them into a bin.',question:'Suggest and explain whether they should use an electromagnet or a permanent magnet, and explain one limitation of using a magnet to sort mixed metal waste.',marks:4,
+        model:'Use an electromagnet, because it can be made very strong and switched on to lift the steel cans, then switched off to drop them into the bin. Limitation: a magnet only attracts magnetic materials such as steel or iron; non-magnetic metals like aluminium cans or copper will not be attracted or sorted.',
+        points:['Electromagnet','Explain one benefit: switched on/off to drop cans or made much stronger','Limitation: only attracts magnetic materials / aluminium is non-magnetic','Explain: non-magnetic metals will not be attracted or separated']},
+      {scenario:'Electromagnets are used inside bells, loudspeakers and circuit breakers.',question:'State one thing an electric bell and a loudspeaker have in common, and explain what an electric bell and a circuit breaker both do when the electromagnet is switched on.',marks:2,
+        model:'Both an electric bell and a loudspeaker contain a coil of wire that becomes an electromagnet when a current flows. In both an electric bell and a circuit breaker, the electromagnet attracts a piece of iron (an armature or catch), which breaks the circuit.',
         points:['Both contain a coil / electromagnet','The electromagnet attracts iron and breaks the circuit']},
       {scenario:'People have used compasses to navigate for thousands of years.',question:'Explain how you navigate with a compass.',marks:2,
         model:'The compass needle is a small magnet. It lines up with the Earth’s magnetic field and points north, so you can tell which direction you are going.',

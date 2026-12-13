@@ -1,10 +1,9 @@
-/* ===== Topic 8.4 Digestion, content =====
-   Lessons follow the textbook pages 8.4.1–8.4.5. */
+/* ===== Digestion: original KS3 practice content ===== */
 (function(){
 const W = window.DigestionWidgets;
 
 const L1 = {
-  id:'l1', code:'8.4.1', short:'Nutrients', icon:'🥗', title:'Nutrients',
+  id:'l1', code:'B1', short:'Nutrients', icon:'🥗', title:'Nutrients',
   colour:'linear-gradient(135deg,#2fa36b,#1f7a8c)',
   hook:'Why can\'t you live on sweets alone? Your body needs seven different things from food, each with its own job.',
   goals:['Name the nutrients and their jobs','Compare foods and diets','Explain what a balanced diet is'],
@@ -29,7 +28,7 @@ const L1 = {
     ['⚖️','A <b>balanced diet</b> = the right nutrients in the correct amounts.']
   ],
   memory:'<b>"Can Little Penguins Visit Many Wet Fields?"</b> → Carbohydrates, Lipids, Proteins, Vitamins, Minerals, Water, Fibre.',
-  fact:['','Foul fact: eat lots of beetroot and your urine turns pink. Lots of asparagus turns it bright yellow!'],
+  fact:['','Try eating plenty of beetroot: natural pigments in beetroot can turn urine pink, while asparagus can give it a strong smell!'],
   widgets:[
     {title:'Sort the foods',icon:'',intro:'Which nutrient is each food richest in? Drag each food into the right box.',render:(el,U)=>U.sorter(el,{
       bins:[{id:'c',label:'Carbohydrate'},{id:'l',label:'Lipid'},{id:'p',label:'Protein'},{id:'v',label:'Vitamins & minerals'}],
@@ -39,9 +38,9 @@ const L1 = {
         {label:'Chicken',ic:'protein',bin:'p'},{label:'Fish',ic:'fish',bin:'p'},{label:'Meat',ic:'meat',bin:'p'},
         {label:'Broccoli',ic:'broccoli',bin:'v',why:'vegetables are a good source of vitamins and minerals'},{label:'Carrots',ic:'carrot',bin:'v',why:'vegetables are a good source of vitamins and minerals'},{label:'Spinach',ic:'spinach',bin:'v',why:'vegetables are a good source of vitamins and minerals'}
       ]})},
-    {title:'Match the nutrient to its job',icon:'🔗',intro:'Textbook Summary Question 1.',render:(el,U)=>U.matcher(el,[
-      ['Carbohydrates','Provide energy'],['Lipids','Energy store and insulation'],['Protein','Growth and repair'],
-      ['Vitamins and minerals','Needed in small amounts to keep you healthy'],['Water','Needed in cells and body fluids'],['Dietary fibre','Provides bulk to food']])}
+    {title:'Pack a field trip lunch',icon:'🔗',intro:'Match each lunch item to the main reason it helps during a field trip.',render:(el,U)=>U.matcher(el,[
+      ['Oat roll','Starch supplies energy'],['Hummus','Protein helps growth and repair'],['Avocado','Lipids provide an energy store'],
+      ['Orange segments','Vitamins help keep the body healthy'],['Water bottle','Replaces water lost in sweat'],['Wholegrain crackers','Fibre helps food move through the gut']])}
   ],
   quiz:[
     {q:'What is a nutrient?',options:['An important substance your body needs to survive and stay healthy','Any food that tastes good','A type of vitamin only','A chemical that makes food last longer'],answer:0},
@@ -67,7 +66,7 @@ const L1 = {
       model:'Simple carbohydrates (sugars) are found in foods such as sugar and fruit, and they provide a quick source of energy. Complex carbohydrates (starch) are found in foods such as pasta and bread. They have to be broken down by the body, so the energy is released more slowly.',
       points:['Simple carbohydrates (sugars), e.g. sugar or fruit','Sugars give a quick source of energy','Starch, e.g. pasta or bread, is broken down by the body so energy is released slowly']},
     {scenario:'Your friend says, "Fat is bad. My body doesn\'t need any lipids at all."',question:'Describe the role of lipids in the body.',marks:3,
-      hints:['The book gives lipids three important jobs.'],
+      hints:['Think of three different roles of lipids in the body.'],
       model:'Lipids (fats and oils) provide a store of energy. They keep you warm by providing a layer of insulation under your skin. They also protect organs like your kidneys and heart from damage.',
       points:['Store of energy','Keep you warm / insulation under the skin','Protect organs (kidneys, heart) from damage']},
     {scenario:'A school is making a poster about healthy eating.',question:'Explain in detail what is meant by a balanced diet. Give examples of what a balanced diet should contain.',marks:6,
@@ -77,7 +76,7 @@ const L1 = {
 };
 
 const L2 = {
-  id:'l2', code:'8.4.2', short:'Food tests', icon:'🧪', title:'Food tests',
+  id:'l2', code:'B2', short:'Food tests', icon:'🧪', title:'Food tests',
   colour:'linear-gradient(135deg,#3b6fd8,#7a5af8)',
   hook:'Scientists don\'t guess what\'s in food, they test it. Each nutrient has its own colour-change test.',
   goals:['Describe how to test for starch, lipids, sugar and protein','Describe each positive result'],
@@ -101,8 +100,8 @@ const L2 = {
   ],
   memory:'<b>"Starch goes Black, Sugar goes Red (needs heat), Protein goes Purple, Lipids go cloudy."</b> Picture a <b>B</b>lack <b>S</b>tar, a <b>R</b>ed-hot <b>S</b>ugar cube, a <b>P</b>urple <b>P</b>rotein shake and a <b>cloud</b> of fat.',
   widgets:[
-    {title:'Virtual lab',icon:'🔬',intro:'Run the food tests from your textbook. Each sample is named after the nutrient it contains. The mystery sample changes every visit: work out what it contains.',render:W.lab},
-    {title:'Match the test to the result',icon:'🔗',intro:'Textbook Summary Question 1.',render:(el,U)=>U.matcher(el,[
+    {title:'Virtual lab',icon:'🔬',intro:'Run simulated food tests. Each named sample contains its matching nutrient; the mystery sample changes each visit.',render:W.lab},
+    {title:'Match the test to the result',icon:'🔗',intro:'Drag each positive result onto the matching food test.',render:(el,U)=>U.matcher(el,[
       ['Starch (iodine)','Turns blue-black'],['Sugar (Benedict\'s + heat)','Turns orange-red'],['Lipids (ethanol + water)','Turns cloudy'],['Lipids (filter paper)','Paper goes translucent'],['Protein (copper sulfate + sodium hydroxide)','Turns purple']])}
   ],
   quiz:[
@@ -122,21 +121,21 @@ const L2 = {
       chain:['Make solution','Split into 3 tubes','One test each','Colour = result'],
       model:'Crush the biscuit with a pestle and mortar and mix with distilled water. Put some solution into three test tubes. Starch: add iodine; if it turns from orange-yellow to blue-black, starch is present. Sugar: add Benedict\'s solution and heat in a water bath; orange-red means sugar. Protein: add copper sulfate then sodium hydroxide; purple means protein.',
       points:['Crush with pestle and mortar + distilled water','Iodine → blue-black = starch','Benedict\'s + heat in water bath','Orange-red = sugar','Copper sulfate + sodium hydroxide','Purple = protein']},
-    {scenario:'A student wants to test crisps. She will use a hot water bath and ethanol.',question:'Suggest two safety precautions she should take.',marks:2,
-      hints:['Think about eyes, heat and flames.'],
-      model:'Wear eye protection (goggles) in case chemicals splash. Keep ethanol away from flames because it is flammable. (Also: take care with the hot water bath; don\'t eat the food in the lab.)',
-      points:['Wear eye protection / goggles','Ethanol away from flames OR care with hot water / don\'t eat food']},
+    {scenario:'Before testing a liquid food sample for reducing sugar and lipids, a student writes this plan: “1. Heat the Benedict’s tube over an open Bunsen flame next to an open bottle of ethanol. 2. Skip goggles because the liquids are clear. 3. Taste the leftover sample at the end.”',question:'Identify two unsafe steps in this plan and explain the safety precaution that should replace each one.',marks:2,
+      hints:['Choose any two of the three hazards in the plan: eye protection, flammable ethanol near an open flame, or tasting lab samples.'],
+      model:'Wear eye protection (goggles) even when liquids look clear, because reagents can splash into your eyes. Keep ethanol away from open flames (use a hot water bath for Benedict’s instead) because ethanol is flammable. (Or: never taste or eat leftover lab samples because they may be contaminated with chemicals.)',
+      points:['First valid safety precaution from the plan (wear eye protection/goggles; keep flammable ethanol away from open flames / use a water bath; OR never taste/eat lab samples)','Second, different valid safety precaution from those three (unrelated actions such as tying hair or wearing gloves do not replace the three hazards in the plan)']},
     {scenario:'You want to find out which nutrients are in your breakfast cereal.',question:'Describe how to prepare a food solution of a breakfast cereal.',marks:3,
       model:'Crush the cereal using a pestle and mortar. Add a few drops of distilled water. Mix well.',
       points:['Crush the food with a pestle and mortar','Add a few drops of (distilled) water','Mix well']},
-    {scenario:'A student has made a solution of crisps.',question:'Describe how the student should test the food solution for protein.',marks:3,
-      model:'Add a few drops of copper sulfate solution to the food solution. Then add a few drops of sodium hydroxide solution. If the solution turns purple, the crisps contain protein.',
+    {scenario:'A student has made a solution from mashed chickpeas.',question:'Describe how the student should test the food solution for protein.',marks:3,
+      model:'Add a few drops of copper sulfate solution to the food solution. Then add a few drops of sodium hydroxide solution. If the solution turns purple, the chickpeas contain protein.',
       points:['Add copper sulfate solution','Add sodium hydroxide solution','Turns purple = protein']}
   ]
 };
 
 const L3 = {
-  id:'l3', code:'8.4.3', short:'Unhealthy diet', icon:'⚖️', title:'Unhealthy diet',
+  id:'l3', code:'B3', short:'Unhealthy diet', icon:'⚖️', title:'Unhealthy diet',
   colour:'linear-gradient(135deg,#e0702a,#d6455d)',
   hook:'Too much food, too little food, or the wrong food can all damage your health. It comes down to balance.',
   goals:['Recall how you get and use energy','Describe health problems of an unbalanced diet','Calculate energy needs'],
@@ -145,7 +144,7 @@ const L3 = {
     {word:'Starvation',e:'🥄',def:'An extreme case of not eating enough food.',example:"With too little food, a person may lose body mass and eventually suffer starvation."},
     {word:'Obese',e:'📈',def:'Extremely overweight.',example:"Someone who becomes extremely overweight is described as obese."},
     {word:'Deficiency',e:'❗',def:'Not having enough of a certain vitamin or mineral. Can damage health.',example:"A vitamin A deficiency can cause night blindness."},
-    {word:'Kilojoule (kJ)',e:'🔋',def:'Unit for energy in food. 1 kJ = 1000 joules (J).',example:"The textbook graph shows about 8 000 kJ per day for a child aged 5–11."},
+    {word:'Kilojoule (kJ)',e:'🔋',def:'Unit for energy in food. 1 kJ = 1000 joules (J).',example:"A simulated 9 200 kJ day is equivalent to 9 200 000 J."},
     {word:'Rickets',e:'🦴',def:'Weak bones caused by a lack of vitamin D.',example:"A vitamin D deficiency can cause rickets, which makes bones weak."},
     {word:'Night blindness',e:'🌙',def:'Can\'t see clearly in dim light, caused by a lack of vitamin A.',example:"Night blindness makes it difficult to see clearly in dim light."}
   ],
@@ -160,7 +159,7 @@ const L3 = {
   memory:'Think of a <b>see-saw</b>: food energy on one side, energy used on the other. Too heavy on the food side → gain mass. Too light → lose mass.',
   widgets:[
     {title:'Energy balance',icon:'⚖️',intro:'Move the sliders. What happens to body mass?',render:W.balance},
-    {title:'Who needs the most energy?',icon:'📊',intro:'Daily energy needs for different people. <b style="background:#fde68a;padding:0 .3em">These are only estimates</b>, read by eye from the textbook graph. They are not exact values.',render:W.chart},
+    {title:'Explore daily energy use',icon:'📊',intro:'Compare four fictional activity days. Values are <b>simulated for this exercise</b>, not personal energy recommendations or measured results.',render:W.chart},
     {title:'Causes of health problems',icon:'🕵️',intro:'Match the problem to its cause.',render:(el,U)=>U.matcher(el,[
       ['Can\'t see well in dim light (night blindness)','Not enough vitamin A'],['Weak bones (rickets)','Not enough vitamin D'],['Higher risk of heart disease and type 2 diabetes','Eating more energy than you use'],['Tired, poor immune system','Eating less energy than you use'],['Constipation','Not enough fibre']])}
   ],
@@ -172,20 +171,20 @@ const L3 = {
     {q:'Which is a problem caused by being underweight?',options:['Poor immune system','Too much fat under the skin','Stroke','Type 2 diabetes'],answer:0},
     {q:'A lack of vitamin D can cause…',options:['rickets','night blindness','constipation','obesity'],answer:0},
     {q:'Being overweight and being underweight are both caused by…',options:['malnourishment','deficiency of water','exercise','food tests'],answer:0},
-    {q:'Who needs the most energy per day?',options:['A male construction worker','A child aged 5–11','A female office worker','A male office worker'],answer:0,explain:'The more exercise you do, the more energy your body requires.'},
+    {q:'Which simulated day uses the most energy?',options:['Hill walk day','Quiet indoor day','Walk to school day','Cycle tour day'],answer:0,explain:'The hill walk day has the highest simulated value on the chart.'},
     {q:'Which three things affect how much energy you need?',options:['Age, body size and how active you are','Hair colour, height and eye colour','Only what you eat','Only your age'],answer:0},
     {q:'In a healthy food pyramid, the largest part of the diet should be…',options:['carbohydrates','sweets','oils and lipids','vitamins'],answer:0}
   ],
   apply:[
-    {scenario:'A female office worker needs <b style="background:#fde68a;padding:0 .3em">about 10 000 kJ</b> a day. When she becomes pregnant she needs <b style="background:#fde68a;padding:0 .3em">about 13 000 kJ</b> a day. <b style="background:#fde68a;padding:0 .3em">(Estimates read from the graph, not exact.)</b>',question:'Use the graph values to calculate the extra energy she needs each day.',marks:2,
-      model:'Extra energy = 13 000 − 10 000 = <b>about 3000 kJ</b> per day (an estimate, because the graph values are estimates).',
-      points:['Subtracts: 13 000 − 10 000','3000 kJ (the unit kJ is needed)']},
-    {scenario:'A man works in an office and needs <b style="background:#fde68a;padding:0 .3em">about 11 000 kJ</b> a day. He starts a new job as a construction worker and now needs <b style="background:#fde68a;padding:0 .3em">about 16 000 kJ</b> a day. <b style="background:#fde68a;padding:0 .3em">(Estimates read from the graph, not exact.)</b>',question:'Calculate the percentage increase in his daily energy needs.',marks:4,
+    {scenario:'In a fictional activity model, a walk-to-school day uses <b>9 200 kJ</b> and a cycle-tour day uses <b>12 200 kJ</b>. These are simulated values, not measured energy needs.',question:'Calculate the difference in energy use between these two days.',marks:2,
+      model:'Difference = 12 200 − 9 200 = <b>3 000 kJ</b>.',
+      points:['Subtracts: 12 200 − 9 200','3 000 kJ (the unit kJ is needed)']},
+    {scenario:'In the same simulated model, a quiet indoor day uses <b>10 700 kJ</b> and a hill-walk day uses <b>15 700 kJ</b>.',question:'Calculate the percentage increase in energy use.',marks:4,
       chain:['Increase = new − old','÷ old','× 100'],
       hints:['Percentage increase = (increase ÷ original) × 100'],
-      model:'Increase = 16 000 − 11 000 = 5000 kJ. 5000 ÷ 11 000 = 0.4545… × 100 = <b>about 45%</b>. Construction work is much more physically active, so he uses more energy.',
-      points:['Increase = 5000 kJ','Divide by 11 000 (the original)','× 100','≈ 45%']},
-    {scenario:'A doctor sees a child whose bones have become weak and whose legs bend, like the photo on page 137 of your textbook.',question:'Name the condition and explain the cause.',marks:3,
+      model:'Increase = 15 700 − 10 700 = 5 000 kJ. 5 000 ÷ 10 700 × 100 = <b>about 47%</b>. The hill walk is more active in this fictional model.',
+      points:['Increase = 5 000 kJ','Divide by 10 700 (the original)','× 100','≈ 47%']},
+    {scenario:'A clinician describes a child with unusually soft, weak bones and bowed legs.',question:'Name a possible condition and explain the nutritional cause.',marks:3,
       model:'Rickets. It is caused by a vitamin D deficiency. Vitamin D is needed with the mineral calcium to maintain healthy teeth and bones, so without it the bones become weak.',
       points:['Rickets','Lack (deficiency) of vitamin D','Vitamin D + calcium keep bones strong → bones go weak']},
     {scenario:'Your friend says, "Being underweight is healthier than being overweight."',question:'Compare the health problems of being underweight with being overweight. Do you agree?',marks:6,
@@ -195,7 +194,7 @@ const L3 = {
 };
 
 const L4 = {
-  id:'l4', code:'8.4.4', short:'Digestive system', icon:'🌀', title:'Digestive system',
+  id:'l4', code:'B4', short:'Digestive system', icon:'🌀', title:'Digestive system',
   colour:'linear-gradient(135deg,#d6455d,#7a5af8)',
   hook:'How does your body get nutrients out of food? Follow a sandwich from mouth to anus.',
   goals:['State what happens during digestion','Describe the main parts of the digestive system','Explain how the small intestine is adapted'],
@@ -211,7 +210,7 @@ const L4 = {
     {word:'Villi',e:'🧽',def:'Tiny structures that stick out of the wall of the small intestine. They give it a big surface area and contain blood capillaries.',example:"Villi give the small intestine a large surface area for absorbing nutrients."}
   ],
   summary:[
-    ['✂️','<b>Digestion:</b> large molecules (like lipids and proteins) are broken down into <b>small molecules</b> of nutrients. These pass into the <b>blood</b> and are used by the body.'],
+    ['✂️','<b>Digestion:</b> large molecules (like starch, proteins and lipids) are broken down into <b>small molecules</b> of nutrients that are absorbed through the wall of the small intestine (sugars and amino acids enter blood capillaries; digested lipids enter lymph vessels before reaching the blood).'],
     ['🗺️','<b>Order:</b> mouth → gullet → stomach → small intestine → large intestine → rectum → anus.'],
     ['👄','<b>Mouth:</b> teeth chew food; mixed with saliva. <b>Gullet:</b> food passes down this tube. <b>Stomach:</b> mixed with digestive juices and acid.'],
     ['🌀','<b>Small intestine:</b> juices from the liver and pancreas added, digestion <b>completed</b>, small molecules pass through the wall into the <b>bloodstream</b>.'],
@@ -220,10 +219,10 @@ const L4 = {
     ['🧽','The small intestine is adapted for absorption: <b>thin wall</b>, <b>villi</b> → <b>big surface area</b>, villi contain <b>blood capillaries</b> to carry nutrients away.']
   ],
   memory:'<b>"My Giraffe Sings Silly Love Rap Anthems"</b> → Mouth, Gullet, Stomach, Small intestine, Large intestine, Rectum, Anus.',
-  fact:['','Fantastic fact: unravel your small intestine and it would be about <b>four times taller than you</b>, it is not very small.'],
+  fact:['','Your small intestine is called “small” because it is narrow, not short: uncoiled, an adult small intestine is several metres long!'],
   widgets:[
     {title:'Name each part',icon:'',intro:'Follow the food through the digestive system. At each stop, type the name of the part. Spelling counts, just like in the test.',render:W.spellJourney},
-    {title:'Label the diagram',icon:'',intro:'A diagram like the one in the textbook. Put each label in the right box.',render:W.labelPhoto},
+    {title:'Label the diagram',icon:'',intro:'Put each label on the original unlabelled digestive tract diagram.',render:W.labelPhoto},
     {title:'How does food move?',icon:'🪥',intro:'You control the muscles in the gut wall. Try a high-fibre meal, then a low-fibre one, and compare.',render:W.peristalsis},
     {title:'Villi and surface area',icon:'',intro:'Grow villi on the wall of the small intestine, then release digested food. How much is absorbed into the blood?',render:(el,U)=>W.villi(el,U)}
   ],
@@ -247,7 +246,7 @@ const L4 = {
     {scenario:'Food can only be absorbed in the small intestine before it moves on and leaves the body.',question:'Describe the adaptations of the small intestine to its function.',marks:3,
       model:'1) The wall of the small intestine is thin. 2) It is covered with tiny structures called villi, which stick out of the wall and give it a big surface area. 3) The villi contain blood capillaries to carry away the absorbed food molecules.',
       points:['Thin wall','Villi → big surface area','Blood capillaries carry nutrients away']},
-    {scenario:'Look at the diagram of the gut on page 139: the food is squeezed along like toothpaste.',question:'Describe how food moves along the gut.',marks:2,
+    {scenario:'Food continues through the gut even when a person is lying down.',question:'Describe how muscles move food along the gut.',marks:2,
       model:'Muscles in the wall of the gut squeeze the food along, a bit like squeezing a tube of toothpaste. Fibre adds bulk, and the muscles push against this, forcing the food along.',
       points:['Muscles in the gut wall squeeze / push the food along','They push against the bulk (fibre), forcing food along the gut']},
     {scenario:'You have just eaten a cheese sandwich.',question:'Describe in detail the passage of food through the digestive system, from mouth to anus.',marks:6,
@@ -257,7 +256,7 @@ const L4 = {
 };
 
 const L5 = {
-  id:'l5', code:'8.4.5', short:'Enzymes & bacteria', icon:'✂️', title:'Bacteria and enzymes in digestion',
+  id:'l5', code:'B5', short:'Enzymes & bacteria', icon:'✂️', title:'Bacteria and enzymes in digestion',
   colour:'linear-gradient(135deg,#1f7a8c,#2fa36b)',
   hook:'Enzymes chop large molecules into small ones, and bacteria in your gut help with digestion too.',
   goals:['Describe the role of enzymes','Describe the role of gut bacteria','Describe how a meal is turned into simple molecules'],
@@ -274,14 +273,14 @@ const L5 = {
   summary:[
     ['🦷','Your <b>teeth</b> begin digestion by breaking food into smaller pieces. The digestive juices in your gut contain <b>enzymes</b>.'],
     ['✂️','<b>Enzymes</b> are special proteins that chop large molecules into the small molecules they are made from. They are <b>biological catalysts</b>, they <b>speed up</b> digestion <b>without being used up</b>.'],
-    ['🍞','<b>Carbohydrase:</b> carbohydrates (starch) → <b>sugars</b>. Digested in the <b>mouth</b> (saliva), stomach and small intestine.'],
+    ['🍞','<b>Carbohydrase:</b> carbohydrates (starch) → <b>sugars</b>. Digestion starts in the <b>mouth</b> (saliva) and continues in the small intestine.'],
     ['🍗','<b>Protease:</b> proteins → <b>amino acids</b>. Digested in the <b>stomach</b> and small intestine. Stomach <b>acid</b> helps and <b>kills harmful microorganisms</b>.'],
     ['🧈','<b>Lipase:</b> lipids → <b>fatty acids and glycerol</b>. In the <b>small intestine</b>, helped by <b>bile</b> from the liver, which breaks lipids into small droplets.'],
     ['🦠','<b>Gut bacteria</b> in the large intestine live on <b>fibre</b>, make <b>vitamins</b> such as <b>vitamin K</b> (absorbed into the body) and help break food down. <b>Probiotic</b> foods (live yoghurt) contain these bacteria.']
   ],
   memory:'The enzyme name tells you its food: <b>CARBOHYDR</b>ase → carbohydrates, <b>PROT</b>ease → proteins, <b>LIP</b>ase → lipids. Each enzyme is named after the type of nutrient it breaks down.',
   widgets:[
-    {title:'Enzyme workbench',icon:'',intro:'Drag each enzyme onto the large molecule it breaks down. The diagrams are drawn like the ones in your textbook.',render:(el,U)=>W.enzymeBench(el,U)},
+    {title:'Enzyme workbench',icon:'',intro:'Drag each enzyme onto the large molecule it breaks down. These simplified models show what is broken into smaller parts.',render:(el,U)=>W.enzymeBench(el,U)},
     {title:'Bile and lipase',icon:'',intro:'Digest a drop of lipid in the small intestine. Try lipase on its own, then with bile. What does bile do for lipase?',render:(el,U)=>W.bileLab(el,U)},
     {title:'Where is it digested?',icon:'',intro:'Step 1: drag carbohydrate, protein and lipid onto every part of the gut where each is digested, then check. Step 2: fibre is not digested. Drag it to where gut bacteria live on it.',render:(el,U)=>W.digestMap(el,U)}
   ],
@@ -320,21 +319,21 @@ Engine.start({
   final:{
     intro:'Mix it all together! These questions need ideas from more than one lesson, just like the real assessment.',
     commandWords:[
-      ['State / Name','Give a short answer. One word or a phrase is fine.',"Name a nutrient needed for growth and repair.",{answer:'Protein.',points:['Protein.'],page:'132'}],
-      ['Describe','Say what happens, step by step. No need to say why.',"Describe how food moves along the gut.",{answer:'Muscles in the gut wall squeeze food along, like squeezing a tube of toothpaste.',points:['Muscles in the gut wall squeeze the food.','The squeezing moves food along the gut.'],page:'139'}],
-      ['Explain','Say what happens AND why. Use "because" or "so".',"Explain why villi help the small intestine absorb nutrients.",{answer:'Villi give the small intestine a large surface area, so more small nutrient molecules can pass into the blood.',points:['Villi increase the surface area of the small intestine.','A larger surface area allows more small nutrient molecules to pass into the blood.'],page:'139'}],
-      ['Suggest','Use what you know to work out an answer to something new. There may be more than one right answer!',"Suggest a way to add more fibre to a packed lunch and explain why it helps.",{answer:'Choose wholemeal bread for the sandwich. It contains fibre, which adds bulk and helps food move through the gut.',points:['Suggests wholemeal bread or another fibre-rich food.','Explains that fibre adds bulk or helps food move through the gut.'],page:'139'}],
-      ['Compare','Say how two things are similar AND different. Use "whereas" or "but".',"Compare the roles of the small and large intestines.",{answer:'Both intestines absorb substances into the body. The small intestine absorbs small nutrient molecules into the blood, whereas the large intestine absorbs water.',points:['Both intestines absorb substances into the body.','The small intestine absorbs small nutrient molecules.','The large intestine absorbs water.'],page:'138'}],
-      ['Calculate','Show your working and give the unit.',"The graph shows the daily energy requirement for children aged 5–11. Read the value for a girl and convert it to joules. Use 1 kJ = 1 000 J.",{answer:'The graph shows about 8 000 kJ per day.\n8 000 × 1 000 = 8 000 000 J per day.',points:['Read about 8 000 kJ from the graph.','Multiply the number of kilojoules by 1 000.','Give about 8 000 000 J per day.'],page:'136–137',figure:'energy'}]
+      ['State / Name','Give a short answer. One word or a phrase is fine.',"Name a nutrient needed for growth and repair.",{answer:'Protein.',points:['Protein.']}],
+      ['Describe','Say what happens, step by step. No need to say why.',"Describe how food moves along the gut.",{answer:'Muscles in the gut wall squeeze food along by peristalsis.',points:['Muscles in the gut wall squeeze the food.','The squeezing moves food along the gut.']}],
+      ['Explain','Say what happens AND why. Use "because" or "so".',"Explain why villi help the small intestine absorb nutrients.",{answer:'Villi give the small intestine a large surface area, so more small nutrient molecules can pass into the blood.',points:['Villi increase the surface area of the small intestine.','A larger surface area allows more small nutrient molecules to pass into the blood.']}],
+      ['Suggest','Use what you know to work out an answer to something new. There may be more than one right answer!',"Suggest a way to add more fibre to a packed lunch and explain why it helps.",{answer:'Choose wholemeal bread for the sandwich. It contains fibre, which adds bulk and helps food move through the gut.',points:['Suggests wholemeal bread or another fibre-rich food.','Explains that fibre adds bulk or helps food move through the gut.']}],
+      ['Compare','Say how two things are similar AND different. Use "whereas" or "but".',"Compare the roles of the small and large intestines.",{answer:'Both intestines absorb substances into the body. The small intestine absorbs small nutrient molecules into the blood, whereas the large intestine absorbs water.',points:['Both intestines absorb substances into the body.','The small intestine absorbs small nutrient molecules.','The large intestine absorbs water.']}],
+      ['Calculate','Show your working and give the unit.',"A fictional walk-to-school day uses 9 200 kJ in a simulation. Convert this to joules. Use 1 kJ = 1 000 J.",{answer:'9 200 × 1 000 = 9 200 000 J.',points:['Identify 9 200 kJ.','Multiply the number of kilojoules by 1 000.','Give 9 200 000 J.']}]
     ],
     apply:[
       {scenario:'Follow a cheese sandwich through your body. Bread = starch, cheese = protein and lipid.',question:'Compare how and where the carbohydrate and the protein are digested.',marks:4,
-        model:'Carbohydrate (starch in the bread) is broken down by carbohydrase into sugars, in the mouth (saliva), stomach and small intestine. Protein (in the cheese) is broken down by protease into amino acids, in the stomach and small intestine. Both are broken into small molecules that pass into the blood in the small intestine, but only carbohydrate digestion starts in the mouth.',
-        points:['Starch → sugars by carbohydrase','Carbohydrate: mouth, stomach, small intestine','Protein → amino acids by protease','Protein: stomach and small intestine']},
+        model:'Carbohydrate (starch in the bread) starts breaking down into sugar molecules by amylase in saliva and continues in the small intestine. Protein (in the cheese) is broken down by protease into amino acids in the stomach and small intestine. Small nutrient molecules pass into the blood in the small intestine.',
+        points:['Starch → sugars by carbohydrase or amylase','Carbohydrate: mouth and small intestine','Protein → amino acids by protease','Protein: stomach and small intestine']},
       {scenario:'Explain how lipids in a plate of chips are broken down and digested.',question:'Include where it happens and any substances that help.',marks:3,
-        model:'In the small intestine bile (made in the liver) breaks the lipids into small droplets. Lipase then breaks the lipids down into fatty acids and glycerol, which are absorbed into the blood through the villi.',
+        model:'In the small intestine bile (made in the liver) breaks the lipids into small droplets. Lipase then breaks the lipids down into fatty acids and glycerol, which are absorbed through the villi (entering lymph vessels before reaching the bloodstream).',
         points:['Small intestine','Bile breaks lipids into small droplets','Lipase → fatty acids and glycerol']},
-      {scenario:'Look at the end-of-topic diagram of the digestive system.',question:'Describe the role of the stomach in digestion.',marks:2,
+      {scenario:'Trace the route of a meal through the digestive system, from mouth to anus.',question:'Describe the role of the stomach in digestion.',marks:2,
         model:'In the stomach, food is mixed with digestive juices and acid. Proteins are digested here by protease. Acid in the stomach helps digestion and kills harmful microorganisms in food.',
         points:['Food is mixed with digestive juices and acid','Protease digests protein / acid kills harmful microorganisms']},
       {scenario:'Scientists investigating a new sports bar find: iodine → blue-black; Benedict\'s → orange-red; copper sulfate + sodium hydroxide → purple.',question:'Which nutrients does the bar contain? Which enzymes digest the starch and the protein, and what is each broken down into?',marks:5,

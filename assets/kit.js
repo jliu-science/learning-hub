@@ -1,6 +1,6 @@
 /* ===== Kit: shared helpers and widgets for the Chemistry and Physics topics =====
    Kit.spell  – type each key word from its meaning (exact UK spelling)
-   Kit.label  – drag labels into the boxes on a real textbook diagram
+   Kit.label  – drag labels into the boxes on a learning diagram
    plus small helpers used by the subject model files. */
 window.Kit = (function(){
   const NS='http://www.w3.org/2000/svg';
@@ -79,10 +79,10 @@ window.Kit = (function(){
     show();
   }
 
-  /* ---- label a textbook picture: cfg = {img, w, h, alt, slots:[{name, x,y,w,h, lines?:[...]}], tip} ---- */
+  /* ---- label a topic illustration: cfg = {img, w, h, alt, slots:[{name, x,y,w,h, lines?:[...]}], tip} ---- */
   function label(el,U,cfg){
     const slots=cfg.slots.map((s,i)=>{ const lines=s.lines||[s.name]; return `<g class="slot" data-i="${i}" transform="translate(${s.x} ${s.y})"><rect width="${s.w}" height="${s.h}" rx="3"/>${lines.map((t,k)=>`<text x="${s.w/2}" y="${(s.h/lines.length)*(k+.5)+6}" text-anchor="middle" data-line="${k}"></text>`).join('')}</g>`; }).join('');
-    el.innerHTML=`<div class="spell"><div><svg class="tbdiagram lbl" viewBox="0 0 ${cfg.w} ${cfg.h}" role="img" aria-label="${cfg.alt||'Textbook diagram'}"><image href="${cfg.img}" x="0" y="0" width="${cfg.w}" height="${cfg.h}"/>${slots}</svg></div>
+    el.innerHTML=`<div class="spell"><div><svg class="tbdiagram lbl" viewBox="0 0 ${cfg.w} ${cfg.h}" role="img" aria-label="${cfg.alt||'Learning diagram'}"><image href="${cfg.img}" x="0" y="0" width="${cfg.w}" height="${cfg.h}"/>${slots}</svg></div>
       <div class="spell-side"><p><b>Drag each label into the right box on the diagram.</b></p><div class="pool" id="lb-pool"></div><div class="hint" id="lb-st">${cfg.tip||''}</div><button class="btn ghost small" id="lb-r" style="margin-top:8px">Start again</button><div class="fb" id="lb-fb"></div></div></div>`;
     const $=s=>el.querySelector(s); const svg=el.querySelector('svg'); let left=cfg.slots.length, wrong=0;
     U.shuffle(cfg.slots.map((s,k)=>[s.name,k])).forEach(([n,k])=>{ const c=U.h('div',{class:'chip','data-k':k},n);

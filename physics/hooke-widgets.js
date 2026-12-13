@@ -1,7 +1,7 @@
-/* ===== Hooke's law extras for 1.3.2 (from the class notes, 9 and 12 Oct 2026) =====
+/* ===== Hooke's law interactive labs (simulated values for proportionality, elastic limit and force calibration) =====
    measure  – "How would you use this fact to measure a force?": calibrate with 1 N, hang a mystery box,
               read the ruler, extension = measured − original, then count the 2 cm steps.
-   band     – her elastic band results: hang 1 N weights, drag the right extension into the table, graph builds live.
+   band     – simulated elastic band results: hang 1 N weights, drag the right extension into the table, graph builds live.
    detective– four sets of results that don't follow Hooke's law: drag the reason onto the graph, the graph fixes itself. */
 window.HookeWidgets = (function(){
   const K=window.Kit, NS='http://www.w3.org/2000/svg';
@@ -175,12 +175,12 @@ window.HookeWidgets = (function(){
 
   /* ---------------- Elastic band results (class data) ---------------- */
   function band(el){
-    const D=[50,75,102,130,161,193,224,252,275], TOP=34, CX=128, RX=72;   // 1 svg unit per mm
-    let n=0, ext=[0], len=50, wait=false;
+    const D=[60,84,110,138,167,198,230,263,296], TOP=34, CX=128, RX=72;   // simulated mm readings
+    let n=0, ext=[0], len=60, wait=false;
     el.innerHTML=`<div class="stage" style="padding:6px"><svg viewBox="0 0 720 480" id="ebsvg" style="max-height:min(680px,84vh)" aria-label="An elastic band with weights, a results table and a graph"><defs><linearGradient id="ebsteel" ><stop offset="0" stop-color="#203556"/><stop offset="0.25" stop-color="#7c97b6"/><stop offset="0.5" stop-color="#dfedff"/><stop offset="0.75" stop-color="#738fae"/><stop offset="1" stop-color="#304967"/></linearGradient><linearGradient id="ebrail" x2="0" y2="1"><stop offset="0" stop-color="#395370"/><stop offset="0.3333333333333333" stop-color="#dae6f8"/><stop offset="0.6666666666666666" stop-color="#819cbc"/><stop offset="1" stop-color="#263a53"/></linearGradient><linearGradient id="ebmass" ><stop offset="0" stop-color="#142543"/><stop offset="0.25" stop-color="#48688e"/><stop offset="0.5" stop-color="#243d60"/><stop offset="0.75" stop-color="#1f3556"/><stop offset="1" stop-color="#10213f"/></linearGradient><linearGradient id="ebRulerPaint" ><stop offset="0" stop-color="#e4ae54"/><stop offset="0.3333333333333333" stop-color="#ffda89"/><stop offset="0.6666666666666666" stop-color="#ffedbc"/><stop offset="1" stop-color="#ffe5a2"/></linearGradient></defs>
       <rect x="10" y="464" width="200" height="10" rx="2" fill="url(#ebmass)"/><rect x="18" y="12" width="7" height="454" fill="url(#ebsteel)"/><rect x="18" y="14" width="124" height="7" rx="2" fill="url(#ebrail)"/>
       <g id="ebruler"></g><g id="ebband"></g><g id="ebcalc"></g><g id="ebtable"></g><g id="ebgraph"></g><g id="ebchk"></g><g id="ebmsg"></g><g id="ebchips"></g><g id="ebw" class="hk-grab"></g></svg></div>
-      <p class="hint" style="margin:6px 0 0">These are <b>your class results</b> for an elastic band (lengths in mm).</p>`;
+      <p class="hint" style="margin:6px 0 0"><b>Simulated results:</b> elastic band lengths in mm, created for this activity.</p>`;
     const $=s=>el.querySelector(s), svg=$('#ebsvg'), y=mm=>TOP+mm;
     let r=`<rect x="${RX-34}" y="${TOP-8}" width="38" height="316" rx="2" fill="url(#ebRulerPaint)" stroke="#a16207" stroke-width="1.2"/>`;
     for(let m=0;m<=300;m+=10){ r+=`<line x1="${m%50?RX-8:RX-14}" y1="${y(m)}" x2="${RX+4}" y2="${y(m)}" stroke="#7c5a12" stroke-width="${m%50?.8:1.3}"/>`+(m%50?'':`<text x="${RX-31}" y="${y(m)+4.5}" font-size="12" class="mono" fill="#5b420c">${m}</text>`); }
@@ -189,7 +189,7 @@ window.HookeWidgets = (function(){
       const stack=Array.from({length:n},(_,i)=>`<rect x="${CX-22}" y="${b+16+i*9}" width="44" height="8" rx="2" fill="url(#ebmass)" stroke="${INK}" stroke-width=".8"/>`).join('');
       $('#ebband').innerHTML=`<path d="M${CX} 21 L${CX} ${TOP}" stroke="${INK}" stroke-width="2.5"/><rect x="${CX-W/2}" y="${TOP}" width="${W}" height="${len}" rx="3.5" fill="none" stroke="#b45309" stroke-width="3.2"/>
         <path d="M${CX} ${b} l0 14" stroke="${INK}" stroke-width="2"/><line x1="${CX-24}" y1="${b+14}" x2="${CX+24}" y2="${b+14}" stroke="${INK}" stroke-width="2.5"/>${stack}
-        <line x1="${RX+4}" y1="${b}" x2="${CX-6}" y2="${b}" stroke="${BLUE}" stroke-width="1.6"/><line x1="${RX+4}" y1="${y(50)}" x2="${CX+14}" y2="${y(50)}" stroke="${OK}" stroke-width="1.3" stroke-dasharray="5 4"/><text x="${CX+10}" y="${y(50)-6}" font-size="12" font-weight="700" fill="${OK}" ${halo}>original</text>
+        <line x1="${RX+4}" y1="${b}" x2="${CX-6}" y2="${b}" stroke="${BLUE}" stroke-width="1.6"/><line x1="${RX+4}" y1="${y(60)}" x2="${CX+14}" y2="${y(60)}" stroke="${OK}" stroke-width="1.3" stroke-dasharray="5 4"/><text x="${CX+10}" y="${y(60)-6}" font-size="12" font-weight="700" fill="${OK}" ${halo}>original</text>
         ${n?`<text x="${CX+30}" y="${b+28+n*4.5}" font-size="14" font-weight="700" ${halo}>${n} N</text>`:''}
         ${n<8&&!wait?`<circle cx="${CX}" cy="${b+34+n*9}" r="26" fill="none" stroke="${BLUE}" stroke-width="2" stroke-dasharray="6 3" class="hk-ant"/>`:''}`; }
     const setLen=bouncer(()=>len,v=>len=v,drawBand);
@@ -223,22 +223,22 @@ window.HookeWidgets = (function(){
       const btn=document.createElement('button');btn.type='button';btn.textContent='Add 1 N';
       btn.onclick=()=>tapActions.get(wg)();controls.append(btn);
     }
-    function makeChips(){ const i=n, right=D[i]-50, alt=i===1?D[2]-50:D[i]-D[i-1];
+    function makeChips(){ const i=n, right=D[i]-60, alt=i===1?D[2]-60:D[i]-D[i-1];
       const vals=[right,D[i],alt].sort((a,b)=>a-b); $('#ebchips').innerHTML=''; chips=[];
       $('#ebcalc').innerHTML=`<g transform="translate(${TX} 382)"><text x="0" y="0" font-size="13" fill="${MUTED}">extension = measured length − original length</text>
-        <text x="0" y="24" font-size="16" font-weight="700"><tspan fill="${BLUE}">${D[i]}</tspan> − <tspan fill="${OK}">50</tspan> = ?</text><text x="${110}" y="24" font-size="13" fill="${BLUE}" font-weight="700">drag the answer into the table ↑</text></g>`;
+        <text x="0" y="24" font-size="16" font-weight="700"><tspan fill="${BLUE}">${D[i]}</tspan> − <tspan fill="${OK}">60</tspan> = ?</text><text x="${110}" y="24" font-size="13" fill="${BLUE}" font-weight="700">drag the answer into the table ↑</text></g>`;
       vals.forEach((v,k)=>{ const home={x:TX+k*66,y:418}; const g=el$('g',{class:'hk-grab',transform:`translate(${home.x} ${home.y})`});
         g.innerHTML=`<g class="${k===vals.indexOf(right)&&false?'':''}"><rect x="0" y="0" width="56" height="30" rx="3" fill="#fff" stroke="${INK}" stroke-width="1.5" stroke-dasharray="4 2"/><text x="28" y="20" text-anchor="middle" font-size="15" font-weight="700">${v}</text></g>`;
         $('#ebchips').appendChild(g); chips.push(g);
         grab(g,svg,{home:()=>home,tap:()=>{const slot=$('#ebslot');return slot&&{x:+slot.getAttribute('x'),y:+slot.getAttribute('y')};},drop(x,yy){ const sl=$('#ebslot'); if(!sl) return false; const sx=+sl.getAttribute('x'), sy=+sl.getAttribute('y');
           if(Math.abs(x+28-(sx+28))>60||Math.abs(yy+15-(sy+12))>34) return false;
-          if(v!==right){ msg(v===D[i]?`${v} is the <measured length>. Take away the original 50 mm.`:i===1?`${v} is the extension for the <next row>. Check you are on the ${i} N row.`:`${v} is how much it grew since the <last row>. Measure from the original 50 mm.`); return false; }
+          if(v!==right){ msg(v===D[i]?`${v} is the <measured length>. Take away the original 60 mm.`:i===1?`${v} is the extension for the <next row>. Check you are on the ${i} N row.`:`${v} is how much it grew since the <last row>. Measure from the original 60 mm.`); return false; }
           done(); return true; }}); });
       controls.innerHTML='<div class="lab-prompt">Length '+D[n]+' mm. Choose the extension in mm.</div>';
       chips.forEach((g,k)=>{const btn=document.createElement('button');btn.type='button';btn.textContent=String(vals[k]);btn.onclick=()=>tapActions.get(g)();controls.append(btn);});
       chips[0]&&chips[0].firstElementChild.classList.add('hk-wig'); }
     function msg(s){ $('#ebmsg').innerHTML=s?`<text x="${TX}" y="472" font-size="14" fill="${BAD}">${s.replace(/<([^>]+)>/g,'<tspan font-weight="700">$1</tspan>')}</text>`:''; }
-    function done(){ weightButton();ext[n]=D[n]-50; wait=false; msg(''); $('#ebchips').innerHTML=''; $('#ebcalc').innerHTML=''; table(); graph(); drawBand();
+    function done(){ weightButton();ext[n]=D[n]-60; wait=false; msg(''); $('#ebchips').innerHTML=''; $('#ebcalc').innerHTML=''; table(); graph(); drawBand();
       const p=$('#ebgraph').lastElementChild; p&&p.animate([{opacity:0},{opacity:1}],{duration:400});
       if(n===8) check(); else hint(); }
     function hint(){ $('#ebcalc').innerHTML=`<text x="${TX}" y="420" font-size="14" font-weight="700" fill="${BLUE}">← drag the next 1 N weight onto the hanger</text>`; }
@@ -260,23 +260,23 @@ window.HookeWidgets = (function(){
 
   /* ---------------- Results detective ---------------- */
   const REASONS=[{id:'lim',t:'Spring over its elastic limit'},{id:'wt',t:'Incorrect weight'},{id:'math',t:'Incorrect maths'},{id:'eq',t:'Incorrect use of equipment'}];
-  const ok=f=>f*20;   // demo spring: 20 mm per newton
+  const ok=f=>f*18;   // independent simulated spring: 18 mm per newton
   const CASES=[
-    {r:'wt',note:'One of the weights came from a <b>different set</b>.',pts:f=>f===4?100:ok(f),fix:f=>f===4?{f:5,e:100}:null,
+    {r:'wt',note:'One of the weights came from a <b>different set</b>.',pts:f=>f===4?90:ok(f),fix:f=>f===4?{f:5,e:90}:null,
       wrong:'Only <b>one</b> point is off. Read the note again.',why:'That “4 N” weight was really <b>5 N</b>. Move the point to 5 N and it sits on the line.'},
-    {r:'math',note:'Table: 0 N → length <b>50</b>, extension <b>20</b>. 1 N → length <b>70</b>, extension <b>40</b>.',pts:f=>ok(f)+20,fix:f=>({f,e:ok(f)}),
-      wrong:'Look at the note: is 70 − 50 really 40?',why:'Extension = measured − original. <b>70 − 50 = 20</b>, not 40. Fixed, the line goes through (0,0).'},
+    {r:'math',note:'Table: 0 N → length <b>60</b>, extension <b>18</b>. 1 N → length <b>78</b>, extension <b>36</b>.',pts:f=>ok(f)+18,fix:f=>({f,e:ok(f)}),
+      wrong:'Look at the note: is 78 − 60 really 36?',why:'Extension = measured − original. <b>78 − 60 = 18</b>, not 36. Fixed, the line goes through (0,0).'},
     {r:'eq',note:'From 5 N on, the <b>ruler slipped</b> down by 10 mm.',pts:f=>f>=5?ok(f)-10:ok(f),fix:f=>f>=5?{f,e:ok(f)}:null,
       wrong:'Every point after the slip is off by the <b>same</b> amount. What slipped?',why:'The ruler moved, so every reading after it was 10 mm short. Read correctly, they sit on the line.'},
-    {r:'lim',note:'After the weights came off, the spring <b>stayed longer</b> than at the start.',pts:f=>f<=6?ok(f):f===7?165:215,fix:()=>null,
-      wrong:'The spring <b>stayed longer</b> afterwards. What does that tell you?',why:'Past its <b>elastic limit</b> the spring stops obeying Hooke’s law: the graph bends away and it won’t go back.'}
+    {r:'lim',note:'The graph leaves the straight line at 7 N. After loading to 8 N and removing the weights, the spring <b>stayed longer</b>.',pts:f=>f<=6?ok(f):f===7?138:180,fix:()=>null,
+      wrong:'A bend alone shows loss of proportionality. The clue is that it stayed longer after unloading.',why:'The bend at 7 N marks the <b>limit of proportionality</b>. Permanent extension after 8 N shows the <b>elastic limit</b> was passed.'}
   ];
   function detective(el,U){
     let ci=0, solved=false;
     el.innerHTML=`<div id="dtban" style="border-left:4px solid var(--accent);background:var(--accent-soft);padding:8px 12px;margin:0 0 8px;font-size:1rem;border-radius:2px"></div>
       <div class="pool" id="dtpool" style="margin-bottom:8px"></div>
       <div class="stage" id="dtstage"><svg viewBox="0 0 640 410" id="dtsvg" style="max-height:min(600px,72vh)" aria-label="Force–extension graph of a set of results"><g id="dtg"></g><g id="dtp"></g><g id="dtmsg"></g></svg></div>
-      <p class="hint" style="margin:6px 0 0"><b>Estimated values:</b> made-up results for a spring that stretches <b>20 mm per newton</b>.</p>`;
+      <p class="hint" style="margin:6px 0 0"><b>Simulated values:</b> this spring extends <b>18 mm per newton</b> in its proportional range.</p>`;
     const $=s=>el.querySelector(s), GX=90, GY=355, gx=f=>GX+f*56, gy=e=>GY-e*1.1;
     let g=`<line x1="${GX}" y1="${GY}" x2="${GX}" y2="${gy(225)}" stroke="${INK}"/><line x1="${GX}" y1="${GY}" x2="${gx(8)+20}" y2="${GY}" stroke="${INK}"/>
       <text x="${gx(4)}" y="${GY+40}" text-anchor="middle" font-size="15" fill="${MUTED}">force (N)</text><text x="${GX-52}" y="${GY-100}" transform="rotate(-90 ${GX-52} ${GY-100})" text-anchor="middle" font-size="15" fill="${MUTED}">extension (mm)</text>`;
@@ -303,7 +303,7 @@ window.HookeWidgets = (function(){
       const fixed=Array.from({length:9},(_,f)=>{ const m=c.fix(f); return m?{f:m.f,e:m.e}:{f,e:c.pts(f)}; });
       place(fixed,true);
       setTimeout(()=>{ if(!el.isConnected) return;
-        if(c.r==='lim') $('#dtzone').innerHTML=`<rect x="${gx(6)+4}" y="${gy(225)}" width="${gx(8)-gx(6)+12}" height="${GY-gy(225)}" fill="#fee2e2" opacity=".6"/><line x1="${gx(6)}" y1="${GY}" x2="${gx(6)}" y2="${gy(225)}" stroke="${BAD}" stroke-dasharray="5 4"/><text x="${gx(6)+8}" y="${GY-12}" font-size="14" font-weight="700" fill="${BAD}" ${halo}>past the elastic limit</text>`;
+        if(c.r==='lim') $('#dtzone').innerHTML=`<rect x="${gx(6)+4}" y="${gy(225)}" width="${gx(8)-gx(6)+12}" height="${GY-gy(225)}" fill="#fee2e2" opacity=".6"/><line x1="${gx(6)}" y1="${GY}" x2="${gx(6)}" y2="${gy(225)}" stroke="${BAD}" stroke-dasharray="5 4"/><text x="${gx(6)+8}" y="${GY-12}" font-size="13" font-weight="700" fill="${BAD}" ${halo}>bend from 7 N; check unloading</text>`;
         $('#dtline').innerHTML=`<line x1="${gx(0)}" y1="${gy(0)}" x2="${gx(c.r==='lim'?6:8)}" y2="${gy(ok(c.r==='lim'?6:8))}" stroke="${OK}" stroke-width="2" opacity=".7"/>`;
         say(`<b style="color:${OK}">✓ ${REASONS.find(r=>r.id===c.r).t}.</b> <span style="color:${INK}">${c.why}</span>`+(ci<CASES.length-1?' <button class="btn small" id="dtnext" style="margin-left:6px">Next case →</button>':' <b style="color:'+INK+'">All four solved.</b>'),OK);
         const nb=$('#dtnext'); if(nb) nb.onclick=()=>{ ci++; show(); }; },950);

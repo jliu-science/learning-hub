@@ -65,7 +65,7 @@ const permanent={check:(_answer,parts,hit)=>{
   return parts.some(s=>
   /\b(?:not|never|won t|cannot|can t|doesn t) (?:go back|return|recover|regain)\b/.test(s)||
   (hit(s,'permanent')&&/\b(?:stretch|extend|extension|deform|change|long)/.test(s))||
-  ['stays stretched','stay stretched','stays longer','stay longer'].some(t=>hit(s,t))); }};
+  ['stays stretched','stay stretched','stays longer','stay longer','remains longer','remain longer','remains stretched','remain stretched'].some(t=>hit(s,t))); }};
 const badBalance=[/\bunbalanced\b/,/\bnot balanced\b/,/\bresultant(?: force)? (?:is )?(?:not zero|nonzero|non zero)\b/];
 // extension = measured length − original length: the subtraction must go the right way round
 const MEAS='(?:measured|new|stretched|final) length|measured|measurement', ORIG='(?:original|starting|start|unstretched|natural) length|original';
@@ -78,10 +78,10 @@ const extensionSum={check:answer=>{ const ss=sentences(answer);
   const right=ss.some(s=>order(s,MEAS,ORIG)||[[MEAS,ORIG],[ORIG,MEAS]].some(([A,B])=>new RegExp(`\\bdifference between\\b.{0,50}?\\b(?:${A})\\b.{0,30}?\\band\\b.{0,30}?\\b(?:${B})\\b`).test(s)));
   const wrong=ss.some(s=>order(s,ORIG,MEAS));
   return right&&!wrong; }};
-// 1.3.2 tennis ball and floor: the right object must do the right thing, and a contradiction loses the point
+// Elastic deformation (rubber stopper & floor): the right object must do the right thing, and a contradiction loses the point
 const cl=a=>a.toLowerCase().replace(/[’']/g,"'").split(/[.;:!?\n,()]+|\b(?:and|but|while|whereas|so|then|because|which)\b/).map(c=>c.trim()).filter(Boolean);
 const NEG=/\b(?:not|no|never|without|cannot)\b|n't\b/;
-const aboutBall=c=>/\b(?:ball|it)\b/.test(c)||!/\b(?:ground|floor|court|surface)\b/.test(c);
+const aboutBall=c=>/\b(?:ball|stopper|it)\b/.test(c)||!/\b(?:ground|floor|court|surface|tube)\b/.test(c);
 const ballSame=a=>cl(a).some(c=>aboutBall(c)&&(/\b(?:same shape|keeps? (?:its )?shape|stays? the same|stays? round|no change)\b/.test(c)||(NEG.test(c)&&/\b(?:chang|deform|squash|squish|compress|flatten)/.test(c))));
 const ballOnGround=a=>/\b(?:ball|it) (?:\w+ )?(?:squash|compress|flatten|deform)\w* (?:the )?(?:ground|floor|court)/.test(a.toLowerCase());
 const ballDeforms=a=>!ballSame(a)&&!ballOnGround(a)&&cl(a).some(c=>aboutBall(c)&&!NEG.test(c)&&/\b(?:deform|chang\w* (?:its |the |of )?shape|shape chang|squash|squish|flatten|compress|dent)/.test(c));
@@ -94,6 +94,14 @@ const floorCompressed=a=>!BREAK.test(a.toLowerCase())&&!cl(a).some(c=>!NEG.test(
   cl(a).some(c=>!NEG.test(c)&&(/\b(?:compress|squash|squish)/.test(c)||/\b(?:push|press|force|weight)\w*\b.{0,40}\b(?:together|closer)\b/.test(c)));
 const floorPushesBack=a=>!BREAK.test(a.toLowerCase())&&!/\b(?:pull\w* (?:you |me |us )?(?:up|back)|attract\w* (?:you|me))\b/.test(a.toLowerCase())&&
   cl(a).some(c=>!NEG.test(c)&&/\b(?:push\w* (?:you |me |us )?(?:back|up)|force back|reaction|support|hold\w* (?:you |me |us )?up)/.test(c));
+// Mark the hatch and display-beam problems cleanly, rejecting wrong operators, wrong units or same-side placements.
+const hatchMethod=a=>!has(new RegExp(`\\bforce\\s*${NOTTIMES}\\s*(?:the\\s*)?(?:perpendicular\\s*)?distance|\\bdistance\\s*${NOTTIMES}\\s*(?:the\\s*)?force|\\b12\\s*(?:n\\b)?\\s*${NOTTIMES}\\s*0?[.,]4|0?[.,]4\\s*(?:m\\b)?\\s*${NOTTIMES}\\s*12\\b`),a)&&
+  (has(new RegExp(`\\b12\\s*(?:n\\b)?\\s*${TIMES}\\s*0?[.,]4(?!\\d)|0?[.,]4\\s*(?:m\\b)?\\s*${TIMES}\\s*12(?![.,]?\\d)`),a)||
+   (has(new RegExp(`\\bforce\\s*${TIMES}\\s*(?:the\\s*)?(?:perpendicular\\s*)?distance|\\bdistance\\s*${TIMES}\\s*(?:the\\s*)?force`),a)&&/\b12\b/.test(a)&&/0?[.,]4/.test(a)));
+const displayMoment=a=>(has(new RegExp(`\\b300\\s*(?:n\\b)?\\s*${TIMES}\\s*0?[.,]75(?!\\d)|0?[.,]75\\s*(?:m\\b)?\\s*${TIMES}\\s*300\\b`),a)||(/\b0?[.,]75\s*(?:m\b|metre|meter)/.test(a.toLowerCase())&&/\b225\s*(?:nm|n m|n·m|newton[ -]?met)/.test(a.toLowerCase())))&&!/\b450\s*(?:n\b)?\s*(?:×|x|\*)\s*0?[.,]75\s*=\s*337/i.test(a);
+const displayDistance=a=>!has(/0?[.,]5\s*(?:cm|mm|centimet|millimet)|\b450\s*(?:n\s*)?(?:÷|\/|divided by)\s*225\b/,a)&&!/(?<!not on the |not on |not the )\bsame side\b/.test(flat(a))&&
+  has(/(?<![\d.,])0?[.,]5\s*(?:m\b|metres?\b|meters?\b)|(?<![\d.,])50\s*(?:cm\b|centimet)|half a met/,a)&&
+  has(new RegExp(`\\b225\\s*(?:nm\\b|n\\s*m\\b|n\\b)?\\s*(?:÷|\\/|divided by|over)\\s*450|divid\\w* 225\\s*(?:nm\\b|n\\b)? by 450|\\b450\\s*(?:n\\b)?\\s*${TIMES}\\s*(?:d\\b|distance|\\?|0?[.,]5)|\\b(?:d|distance)\\s*${TIMES}\\s*450`),a);
 window.MARKS = {
   l1:[
     [ {all:[['friction'],['against','oppos','between','slow','stop','floor','ground','resist','backward','rough','grip']],reject:[boxForward]}, {all:[['friction','resultant','unbalanced','not balanced','only force'],['slow','stop','decelerat','unbalanced']],reject:[boxForward,boxBalanced,/\b(?:speeds?|speeding) up\b/]}, [['lubric','oil','grease','smooth','wheel','polish']] ],
@@ -104,12 +112,12 @@ window.MARKS = {
   l2:[
     [ {check:ballDeforms}, {check:ballSquashed} ],
     [ {check:floorBonds}, {check:floorCompressed}, {check:floorPushesBack} ],
-    [ [['12']], [['double','twice','2 times','two times','x2','proportion']], permanent ],
-    [ [['extension','extend','stretch'],['measur','ruler','read','how far','how much']], extensionSum, [['1 n','known','each newton','per newton','compare','divide','2 cm','one newton']] ]
+    [ [['9 cm','9cm','nine centimet','9 centimet']], [['double','twice','2 times','two times','x2','proportion']], permanent ],
+    [ [['extension','extend','stretch'],['measur','ruler','read','how far','how much']], extensionSum, [['1 n','known','each newton','per newton','compare','divide','1 5 cm','1.5 cm','2 cm','one newton']] ]
   ],
   l3:[
-    [ {check:doorRight,reject:[doorWrong]}, {check:answer=>/\b3[.,]75\s*(?:n\s*[·⋅*.]?\s*m|newton[ -]*(?:metres?|meters?))\b/i.test(answer)} ],
-    [ {check:childMoment}, {all:[['equal','same','balance','law of moments','150 nm']],reject:[motherWrong]}, {check:seesawRight,reject:[seesawWrong]} ],
+    [ {check:hatchMethod}, {check:answer=>/\b4[.,]8\s*(?:n\s*[·⋅*.]?\s*m|newton[ -]*(?:metres?|meters?))\b/i.test(answer)} ],
+    [ {check:displayMoment}, {all:[['equal','same','balance','law of moments','225 nm']]}, {check:displayDistance} ],
     [ [['centre of gravity','center of gravity','centre of mass','center of mass']], {all:[['above','over','on top'],['pivot','leg']],also:chairAbove,reject:[chairWrong]}, {all:[['turning','moment','topple','tip','fall']],also:chairPast,reject:[chairWrong]} ]
   ],
   final:[

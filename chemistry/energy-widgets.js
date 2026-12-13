@@ -1,23 +1,61 @@
-/* ===== Interactive models for Topic 6.4 Chemical energy ===== */
+/* ===== Interactive models for Chemical energy ===== */
 window.EnergyWidgets = (function(){
   const K = window.Kit;
   const RED='#dc2626', BLUE='#0284c7', INK='#1d1b16', MUTED='#8a8270', LINE='#d9d1bf';
 
-  /* ---------------- 6.4.1 Thermometer lab ---------------- */
-  const EXPTS = [
-    {n:'Citric acid + sodium hydrogen carbonate',src:'Tom’s experiment',a:'citric acid crystals',b:'sodium hydrogen carbonate powder',end:10,type:'endo'},
-    {n:'Dilute sulfuric acid + sodium hydroxide',src:'Zoe’s experiment',a:'dilute sulfuric acid',b:'sodium hydroxide solution',end:30,type:'exo'},
-    {n:'Dissolving potassium chloride',src:'Summary question 2',a:'water',b:'potassium chloride',end:10,type:'endo'},
-    {n:'Dissolving calcium chloride',src:'Summary question 2',a:'water',b:'calcium chloride',end:35,type:'exo'},
-    {n:'Dissolving sodium hydrogen carbonate',src:'Summary question 2',a:'water',b:'sodium hydrogen carbonate',end:15,type:'endo'},
-    {n:'Dissolving sodium carbonate',src:'Summary question 2',a:'water',b:'sodium carbonate',end:24,type:'exo'}
+  /* ---------------- Thermometer lab: independent simulated models (single source of truth) ---------------- */
+  const THERMO_MODELS = [
+    {
+      id:'zinc-cuso4',
+      n:'Zinc + copper sulfate solution',
+      short:'zinc and copper sulfate solution',
+      a:'zinc granules', b:'copper sulfate solution',
+      start:21, end:33, delta:12, type:'exo', kind:'chemical',
+      kindLabel:'Chemical reaction',
+      note:'A displacement reaction forms new substances (zinc sulfate and copper) and transfers energy to the surroundings.',
+      match:/\b(?:zinc\s*(?:\+|and|with|in|reacting with)\s*copper\s*(?:\(ii\)\s*)?sulfate(?:\s+solution)?|zinc\s*(?:\+|and|with)\s*cuso4|zn\s*(?:\+|and|with)\s*cuso4)\b/gi
+    },
+    {
+      id:'sodium-ethanoate',
+      n:'Crystallising sodium ethanoate',
+      short:'crystallising sodium ethanoate',
+      a:'supersaturated sodium ethanoate', b:'trigger click (crystallisation)',
+      start:21, end:36, delta:15, type:'exo', kind:'physical',
+      kindLabel:'Physical change',
+      note:'Liquid crystallises into solid crystals without forming a new substance, transferring energy to the surroundings (reusable gel-pack model).',
+      match:/\b(?:crystallis\w*\s+)?(?:supersaturated\s+)?(?:sodium\s+(?:ethanoate|acetate)|ch3coona)(?:\s+solution)?\b/gi
+    },
+    {
+      id:'urea-water',
+      n:'Dissolving urea in water',
+      short:'dissolving urea in water',
+      a:'water', b:'urea crystals',
+      start:21, end:14, delta:-7, type:'endo', kind:'physical',
+      kindLabel:'Physical change',
+      note:'Dissolving is a physical change that takes in energy from the water, cooling the mixture (used in modern instant cold packs).',
+      match:/\b(?:dissolv\w*\s+)?urea(?:\s+crystals?)?(?:\s+in\s+water)?\b/gi
+    },
+    {
+      id:'epsom-water',
+      n:'Dissolving Epsom salt in water',
+      short:'dissolving Epsom salt in water',
+      a:'water', b:'Epsom salt (hydrated magnesium sulfate)',
+      start:21, end:17, delta:-4, type:'endo', kind:'physical',
+      kindLabel:'Physical change',
+      note:'Hydrated magnesium sulfate (Epsom salt) dissolves endothermically, taking in energy from the water with no new substance formed.',
+      match:/\b(?:dissolv\w*\s+)?(?:epsom\s+salts?|hydrated\s+magnesium\s+sulfate|magnesium\s+sulfate(?:\s+heptahydrate)?|mgso4)(?:\s+in\s+water)?\b/gi
+    }
   ];
+  window.THERMO_MODELS = THERMO_MODELS;
+  const EXPTS = THERMO_MODELS;
   function thermo(el,U){
-    let ex=null, T=20, busy=false, answered=false;
+    let ex=null, T=21, busy=false, answered=false, guess=null;
     el.innerHTML=`<div class="sim">
-      <div class="ctl"><h4>1. Choose an experiment</h4><div id="tx" class="col"></div>
-        <h4>2. Run it</h4><div class="row"><button class="btn" id="tmix" disabled>Mix them</button><button class="btn ghost small" id="twait" disabled>Leave it for a while</button></div>
-        <p class="hint">Both substances start at room temperature, 20 °C. The thermometer is <b>in the mixture</b>, so it shows the temperature of the reacting mixture, not the room.</p></div>
+      <div class="ctl"><h4>1. Choose a model process</h4><div id="tx" class="col"></div>
+        <h4>2. Predict, then run</h4>
+        <div class="row" id="tpred" style="margin-bottom:8px"><button class="btn ghost small" data-g="up" disabled>Predict: warms up</button><button class="btn ghost small" data-g="down" disabled>Predict: cools down</button></div>
+        <div class="row"><button class="btn" id="tmix" disabled>Start change</button><button class="btn ghost small" id="twait" disabled>Leave it for a while</button></div>
+        <p class="hint"><b>Simulated values for learning, not measured laboratory results.</b> Every trial starts at 21 °C. Notice whether each process is a <b>chemical reaction</b> or a <b>physical change</b>.</p></div>
       <div><div class="stage"><svg viewBox="0 0 400 280" id="tsvg" aria-label="Beaker with a thermometer">
         <defs>
           <linearGradient id="gl-body" x1="0" y1="0" x2="1" y2="0">
@@ -51,7 +89,8 @@ window.EnergyWidgets = (function(){
             <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0f172a" flood-opacity=".12"/>
           </filter>
         </defs>
-        <text x="16" y="22" class="mono" font-size="11.5" font-weight="600" fill="#64748b" id="tlbl">No experiment chosen</text>
+        <text x="16" y="22" class="mono" font-size="11.5" font-weight="600" fill="#64748b" id="tlbl">No process chosen</text>
+        <text x="392" y="88" text-anchor="end" font-size="10" font-weight="600" fill="#0369a1" id="tkind"></text>
         <ellipse cx="140" cy="259" rx="102" ry="9" fill="#0f172a" opacity=".09"/>
         <ellipse cx="140" cy="82" rx="100" ry="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
         <path id="tliq" d="M43 152 L43 238 Q43 253 58 253 L222 253 Q237 253 237 238 L237 152 Z" fill="url(#gl-liq)"/>
@@ -73,52 +112,59 @@ window.EnergyWidgets = (function(){
         <g filter="url(#st-sh)">
           <rect x="266" y="100" width="118" height="86" rx="12" fill="#ffffff" stroke="#dbe3ee" stroke-width="1.3"/>
           <text x="325" y="121" text-anchor="middle" font-size="10" font-weight="700" letter-spacing=".1em" fill="#64748b">MIXTURE TEMP</text>
-          <text x="320" y="156" text-anchor="middle" font-size="31" font-weight="700" id="tread" fill="#0f172a">20.0</text>
+          <text x="320" y="156" text-anchor="middle" font-size="31" font-weight="700" id="tread" fill="#0f172a">21.0</text>
           <text x="364" y="144" text-anchor="middle" font-size="13" font-weight="600" fill="#64748b">°C</text>
-          <text x="325" y="175" text-anchor="middle" font-size="11" font-weight="600" id="tdelta" fill="#64748b">Room temp</text>
+          <text x="325" y="175" text-anchor="middle" font-size="11" font-weight="600" id="tdelta" fill="#64748b">21.0 °C baseline</text>
         </g>
       </svg></div>
-      <div class="verdict" id="tver">Pick an experiment from the panel.</div></div></div>
-      <div class="logwrap"><table class="logtable"><thead><tr><th>Experiment</th><th>Start</th><th>End</th><th>Change</th><th>Type</th></tr></thead><tbody id="tlog"><tr><td colspan="5" class="hint">Your results appear here.</td></tr></tbody></table></div>`;
+      <div class="verdict" id="tver">Pick a model process from the panel, predict whether it will warm or cool, then start the change.</div></div></div>
+      <div class="logwrap"><table class="logtable"><thead><tr><th>Simulated process</th><th>Kind</th><th>Start</th><th>End</th><th>Change</th><th>Energy transfer</th></tr></thead><tbody id="tlog"><tr><td colspan="6" class="hint">Your simulated results appear here.</td></tr></tbody></table></div>`;
     const $=s=>el.querySelector(s); const Y=t=>218-(t/40)*168; // 0 °C → y 218, 40 °C → y 50
     $('#tticks').innerHTML=[0,10,20,30,40].map(t=>`<line x1="171" y1="${Y(t)}" x2="178" y2="${Y(t)}" stroke="${INK}"/><text x="182" y="${Y(t)+4}" font-size="11" class="mono" fill="${INK}">${t}</text>`).join('');
     const draw=()=>{
+      const base=ex?ex.start:21;
       $('#tcol').setAttribute('y',Y(T)); $('#tcol').setAttribute('height',232-Y(T)); $('#tread').textContent=T.toFixed(1);
-      const liq=$('#tliq'), men=$('#tmen'), dl=$('#tdelta'), d=T-20;
-      if(liq) liq.setAttribute('fill',T>21.2?'url(#gl-liq-hot)':T<18.8?'url(#gl-liq-cold)':'url(#gl-liq)');
-      if(men){ men.setAttribute('fill',T>21.2?'#ffedd5':T<18.8?'#ecfeff':'#e0f2fe'); men.setAttribute('stroke',T>21.2?'#fdba74':T<18.8?'#67e8f9':'#7dd3fc'); }
-      if(dl){ if(Math.abs(d)<.15){ dl.textContent='20.0 °C baseline'; dl.setAttribute('fill','#64748b'); }
+      const liq=$('#tliq'), men=$('#tmen'), dl=$('#tdelta'), d=T-base;
+      if(liq) liq.setAttribute('fill',T>base+1.2?'url(#gl-liq-hot)':T<base-1.2?'url(#gl-liq-cold)':'url(#gl-liq)');
+      if(men){ men.setAttribute('fill',T>base+1.2?'#ffedd5':T<base-1.2?'#ecfeff':'#e0f2fe'); men.setAttribute('stroke',T>base+1.2?'#fdba74':T<base-1.2?'#67e8f9':'#7dd3fc'); }
+      if(dl){ if(Math.abs(d)<.15){ dl.textContent=`${base.toFixed(1)} °C baseline`; dl.setAttribute('fill','#64748b'); }
         else{ dl.textContent=`${d>0?'+':'−'}${Math.abs(d).toFixed(1)} °C ${d>0?'warmer':'cooler'}`; dl.setAttribute('fill',d>0?'#c2410c':'#0369a1'); } }
     };
     const animate=(to,ms,done)=>{ busy=true; const from=T, t0=performance.now();
       const step=now=>{ const k=Math.min(1,(now-t0)/ms); const e=1-Math.pow(1-k,3); T=from+(to-from)*e; draw(); if(k<1) requestAnimationFrame(step); else { busy=false; done&&done(); } };
       requestAnimationFrame(step); };
     const bubbles=on=>{ $('#tbub').innerHTML=on?Array.from({length:14},(_,i)=>`<circle cx="${55+Math.random()*80}" cy="${170+Math.random()*80}" r="${2+Math.random()*3}" fill="#fff" opacity=".8"><animate attributeName="cy" from="${250}" to="${152}" dur="${1+Math.random()*1.4}s" repeatCount="indefinite" begin="${Math.random()}s"/></circle>`).join(''):''; };
-    K.choices($('#tx'),EXPTS.map(e=>e.n),i=>{ if(busy) return; ex=EXPTS[i]; answered=false; T=20; draw(); bubbles(false);
-      $('#tlbl').textContent=`${ex.a} + ${ex.b}`; $('#tmix').disabled=false; $('#twait').disabled=true;
-      $('#tver').innerHTML=`<b>${ex.n}</b> (${ex.src}). Start temperature 20 °C. Press <b>Mix them</b>.`; });
-    $('#tmix').onclick=()=>{ if(!ex||busy) return; $('#tmix').disabled=true; bubbles(true); $('#tver').textContent='Mixing… watch the thermometer.';
-      animate(ex.end,2600,()=>{ bubbles(false); const d=ex.end-20;
-        $('#tver').innerHTML=`The thermometer <b>in the mixture</b> went from 20 °C to <b>${ex.end} °C</b> (${d>0?'+':''}${d} °C): the mixture got <b>${d>0?'hotter':'colder'}</b>. Is this change exothermic or endothermic?
+    const predBtns=[...el.querySelectorAll('#tpred [data-g]')];
+    predBtns.forEach(b=>b.onclick=()=>{ if(busy||!ex) return; guess=b.dataset.g; predBtns.forEach(x=>x.classList.toggle('on',x===b)); });
+    K.choices($('#tx'),EXPTS.map(e=>e.n),i=>{ if(busy) return; ex=EXPTS[i]; answered=false; guess=null; T=ex.start; draw(); bubbles(false);
+      predBtns.forEach(b=>{ b.disabled=false; b.classList.remove('on'); });
+      $('#tlbl').textContent=`${ex.a} + ${ex.b}`;
+      $('#tkind').textContent=`${ex.kindLabel} · simulated model`;
+      $('#tmix').disabled=false; $('#twait').disabled=true;
+      $('#tver').innerHTML=`<b>${ex.n}</b> (${ex.kindLabel.toLowerCase()}, simulated model). Start temperature ${ex.start} °C. Make a prediction (optional) and press <b>Start change</b>.`; });
+    $('#tmix').onclick=()=>{ if(!ex||busy) return; $('#tmix').disabled=true; predBtns.forEach(b=>b.disabled=true); bubbles(true); $('#tver').textContent='Running model… watch the thermometer.';
+      animate(ex.end,2600,()=>{ bubbles(false); const d=ex.end-ex.start; const actual=d>0?'up':'down';
+        const pNote=guess?(guess===actual?'Your prediction matched. ':'Your prediction differed from the thermometer reading. '):'';
+        $('#tver').innerHTML=`${pNote}The thermometer <b>in the mixture</b> went from ${ex.start} °C to <b>${ex.end} °C</b> (${d>0?'+':'−'}${Math.abs(d)} °C): the mixture got <b>${d>0?'warmer':'cooler'}</b>. Is this change exothermic or endothermic?
           <div class="row" style="margin-top:8px"><button class="btn small" data-a="exo">Exothermic</button><button class="btn small" data-a="endo">Endothermic</button></div>`;
         $('#tver').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ if(answered) return; answered=true; const ok=b.dataset.a===ex.type;
-          const why=ex.type==='exo'?'The mixture\'s temperature <b class="up">increased</b>, so energy was transferred <b>to</b> the surroundings. That is <b>exothermic</b> (exo = exit).':'The mixture\'s temperature <b class="down">decreased</b>, so energy was transferred <b>from</b> the surroundings into the reacting substances. That is <b>endothermic</b> (endo = entrance).';
-          $('#tver').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${why} <br><span class="hint">Now press “Leave it for a while”.</span>`;
+          const why=ex.type==='exo'?'The mixture\'s temperature <b class="up">increased</b>, so energy was transferred <b>to</b> the surroundings. That is <b>exothermic</b> (exo = exit).':'The mixture\'s temperature <b class="down">decreased</b>, so energy was transferred <b>from</b> the surroundings into the substances. That is <b>endothermic</b> (endo = entrance).';
+          $('#tver').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${why} <b>${ex.kindLabel}:</b> ${ex.note}<br><span class="hint">Now press “Leave it for a while”.</span>`;
           const lg=$('#tlog'); if(lg.querySelector('.hint')) lg.innerHTML='';
-          lg.insertAdjacentHTML('afterbegin',`<tr><td>${ex.n}</td><td>20 °C</td><td>${ex.end} °C</td><td>${d>0?'+':''}${d} °C</td><td>${ex.type==='exo'?'exothermic':'endothermic'}</td></tr>`);
+          lg.insertAdjacentHTML('afterbegin',`<tr><td>${ex.n}</td><td>${ex.kindLabel}</td><td>${ex.start} °C</td><td>${ex.end} °C</td><td>${d>0?'+':'−'}${Math.abs(d)} °C</td><td>${ex.type==='exo'?'exothermic':'endothermic'}</td></tr>`);
           $('#twait').disabled=false; }); });
     };
-    $('#twait').onclick=()=>{ if(busy) return; $('#twait').disabled=true; animate(20,2200,()=>{ $('#tver').innerHTML='Once the reaction is complete, the mixture slowly goes back to room temperature, <b>20 °C</b>, as energy moves between it and the surroundings. Choose another experiment.'; }); };
+    $('#twait').onclick=()=>{ if(busy||!ex) return; $('#twait').disabled=true; animate(ex.start,2200,()=>{ $('#tver').innerHTML=`Once the process is complete, the mixture slowly returns to room temperature, <b>${ex.start} °C</b>, as energy moves between it and the surroundings. Choose another process.`; }); };
     draw();
   }
 
-  /* ---------------- 6.4.2 Build the energy level diagram ---------------- */
+  /* ---------------- Build the energy level diagram ---------------- */
   const CHANGES = [
     {n:'Burning methane',r:'methane + oxygen',p:'carbon dioxide + water',type:'exo',why:'Burning (combustion) gives out energy to the surroundings.'},
     {n:'Melting ice',r:'ice',p:'liquid water',type:'endo',why:'Melting takes in energy from the surroundings.'},
     {n:'Freezing water',r:'liquid water',p:'ice',type:'exo',why:'Freezing gives out energy to the surroundings.'},
-    {n:'Dissolving potassium chloride',r:'potassium chloride + water',p:'solution',type:'endo',why:'The temperature fell from 20 °C to 10 °C: energy was taken in from the surroundings.'},
-    {n:'Burning hydrogen',r:'hydrogen + oxygen',p:'water',type:'exo',why:'Burning 1 kg of hydrogen gives out 142 MJ to the surroundings.'},
+    {n:'Dissolving urea in water',r:'urea crystals + water',p:'urea solution',type:'endo',why:'In the simulated model the temperature fell from 21 °C to 14 °C: energy was taken in from the surroundings.'},
+    {n:'Burning hydrogen',r:'hydrogen + oxygen',p:'water',type:'exo',why:'Burning hydrogen in oxygen releases energy to the surroundings.'},
     {n:'Boiling water',r:'liquid water',p:'steam',type:'endo',why:'Boiling takes in energy from the surroundings.'},
     {n:'Condensing steam',r:'steam',p:'liquid water',type:'exo',why:'Condensing gives out energy to the surroundings.'}
   ];
@@ -215,19 +261,19 @@ window.EnergyWidgets = (function(){
     start();
   }
 
-  /* ---------------- 6.4.2 Compare fuels: drag a fuel onto the burner ---------------- */
+  /* ---------------- Compare fictional fuels using simulated values ---------------- */
   const FUELS=[
-    {n:'Hydrogen',neg:1,v:142,r:'hydrogen and oxygen',p:'water'},
-    {n:'Methane (natural gas)',s:'Methane',v:56,r:'methane and oxygen',p:'carbon dioxide and water'},
-    {n:'Diesel',neg:1,v:45,r:'diesel and oxygen',p:'carbon dioxide and water'},
-    {n:'Coal',v:33,r:'coal and oxygen',p:'products'},
-    {n:'Wood',v:21,r:'wood and oxygen',p:'products'}];
+    {n:'Fuel A',neg:1,v:92,r:'fuel A and oxygen',p:'products'},
+    {n:'Fuel B',neg:1,v:68,r:'fuel B and oxygen',p:'products'},
+    {n:'Fuel C',neg:1,v:54,r:'fuel C and oxygen',p:'products'},
+    {n:'Fuel D',neg:1,v:37,r:'fuel D and oxygen',p:'products'},
+    {n:'Fuel E',neg:1,v:25,r:'fuel E and oxygen',p:'products'}];
   const tween=(ms,fn,done)=>{ const t0=performance.now(); const f=now=>{ const k=Math.min(1,(now-t0)/ms), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; fn(e); if(k<1) requestAnimationFrame(f); else done&&done(); }; requestAnimationFrame(f); };
   function fuels(el,U){
-    const TOPY=56, SC=1.8; const fm=f=>(f.neg?'−':'')+f.v; let burned=[], busy=false;
+    const TOPY=56, SC=2.4; const fm=f=>(f.neg?'−':'')+f.v; let burned=[], busy=false;
     el.innerHTML=`<div class="sim">
-      <div class="ctl"><h4>Fuels (1 kg of each)</h4><div class="pool" id="fpool" style="flex-direction:column;align-items:flex-start"></div>
-        <p class="hint">Drag a fuel onto the diagram to burn 1 kg of it. Do all five and compare.</p>
+      <div class="ctl"><h4>Fictional fuels (1 kg of each)</h4><div class="pool" id="fpool" style="flex-direction:column;align-items:flex-start"></div>
+        <p class="hint">Simulated values for diagram practice, not measured fuel data. Drag each fuel onto the diagram and compare.</p>
         <h4>Most energy per kg</h4><ol class="frank" id="frank"><li class="hint">Nothing burned yet.</li></ol>
         <button class="btn ghost small" id="freset">Start again</button></div>
       <div><div class="stage fdrop"><svg viewBox="0 0 520 340" id="fsvg" aria-label="Energy level diagram for burning a fuel"></svg></div>
@@ -239,6 +285,7 @@ window.EnergyWidgets = (function(){
       <line x1="60" y1="${TOPY}" x2="200" y2="${TOPY}" stroke="${INK}" stroke-width="4"/>
       <text x="130" y="${TOPY-10}" text-anchor="middle" font-size="13" id="fr">fuel and oxygen</text>
       <text x="270" y="338" text-anchor="middle" font-size="12" fill="${MUTED}">progress of reaction</text>
+      <text x="504" y="26" text-anchor="end" font-size="11.5" fill="${MUTED}">Simulated values (MJ/kg)</text>
       <g id="fghost"></g><g id="fnow"></g>
       <g id="fburn" opacity=".9"><text x="360" y="${TOPY+70}" text-anchor="middle" font-size="14" fill="${MUTED}">Drop a fuel here</text>
         <rect x="270" y="${TOPY+40}" width="180" height="50" fill="none" stroke="${LINE}" stroke-dasharray="6 4" stroke-width="2"/></g>`;
@@ -263,13 +310,13 @@ window.EnergyWidgets = (function(){
       const pos=s.indexOf(f)+1;
       let msg=`<b>${f.n}</b>: ${f.neg?'energy change':'energy transferred to the surroundings'} <b>${fm(f)} MJ/kg</b>. Energy is given out, so burning is <b>exothermic</b> and the products are <b>lower</b> than the reactants.`;
       if(burned.length>1) msg+=`<br>So far it is number <b>${pos}</b> of ${burned.length}. The lower the products line, the more energy 1 kg gives out.`;
-      if(burned.length===FUELS.length) msg+=`<br><b>All five done.</b> Hydrogen gives out the most per kilogram: about 3 times as much as diesel (142 compared with 45).`;
+      if(burned.length===FUELS.length) msg+=`<br><b>All five done.</b> Fuel A transfers the most energy per kilogram in this fictional data set.`;
       $('#fv').innerHTML=msg;
     }
     $('#freset').onclick=()=>fuels(el,U);
   }
 
-  /* ---------------- 6.4.3 Bond energy calculator: break → make → compare ---------------- */
+  /* ---------------- Bond energy calculator: break → make → compare ---------------- */
   const RXN=[
     {n:'Hydrogen + chlorine',eq:'H₂ + Cl₂ → 2HCl',X:'Cl',xc:'#1f8a4c',xt:'#fff',hh:436,xx:243,hx:432},
     {n:'Hydrogen + fluorine',eq:'H₂ + F₂ → 2HF',X:'F',xc:'#e2c044',xt:INK,hh:436,xx:158,hx:562}
@@ -364,9 +411,9 @@ window.EnergyWidgets = (function(){
     const pick=K.choices($('#bx'),RXN.map(r=>r.n),setup,0);
   }
 
-  /* ---------------- 6.4.3 What is a bond? Pull a molecule apart ---------------- */
+  /* ---------------- What is a bond? Pull a molecule apart ---------------- */
   const EL={C:['#1f8a4c','#fff'],O:['#dc4a3d','#fff'],H:['#fff',INK]};
-  const BE={'C–H':412,'O=O':496,'C=O':803,'O–H':463}; // internal only: sets how far a bond stretches before it snaps; never shown (not in the textbook)
+  const BE={'C–H':412,'O=O':496,'C=O':803,'O–H':463}; // internal only: sets how far a bond stretches before it snaps; never shown
   const bname=(a,b,o)=>{ const k1=a+(o===2?'=':'–')+b, k2=b+(o===2?'=':'–')+a; return BE[k1]?k1:k2; };
   const atomSvg=(a,r,key)=>`<defs><radialGradient id="atom-${key}" cx=".3" cy=".24" r=".8"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".4" stop-color="${EL[a][0]}"/><stop offset="1" stop-color="${a==='H'?'#b7c7d5':EL[a][0]}"/></radialGradient></defs><circle r="${r}" fill="url(#atom-${key})" stroke="${INK}" stroke-width="1.5"/><path d="M${-r*.65} ${-r*.4}q${r*.25} ${-r*.45} ${r*.65} ${-r*.35}" fill="none" stroke="#fff" stroke-width="1.5" opacity=".55"/><text y="${(r*.36).toFixed(1)}" text-anchor="middle" font-size="${Math.round(r*.95)}" font-weight="700" fill="${EL[a][1]}">${a}</text>`;
   function bondSvg(p,q,o,col,w,gap){ const L=Math.hypot(q[0]-p[0],q[1]-p[1])||1, nx=-(q[1]-p[1])/L, ny=(q[0]-p[0])/L;
@@ -433,7 +480,7 @@ window.EnergyWidgets = (function(){
     K.choices($('#px'),MOLS.map(m=>m.n),setup,0);
   }
 
-  /* ---------------- 6.4.3 Burning methane on the energy diagram (class notes example) ---------------- */
+  /* ---------------- Burning methane on the energy diagram ---------------- */
   function methane(el,U){
     const TOP=100, yR=TOP+224, yP=TOP+294, BL='#0284c7', PU='#7c3aed';
     // atoms: 0 C, 1-4 H, 5-8 O

@@ -2,7 +2,7 @@
    Questions come from test-bank.js (window.TC.groups). Ratings and best scores are saved in this browser. ===== */
 (function(){
   const TC=window.TC, U=TC.util, $=(s,el=document)=>el.querySelector(s);
-  const TEST=new Date(2026,11,8), SET=6;
+  const SET=6;
   const KEY='lh-maths-testcheck-v1';
   const load=()=>{ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } };
   let S=load(); S.rate=S.rate||{}; S.best=S.best||{};
@@ -73,7 +73,6 @@
 
   /* ---------- layout ---------- */
   const main=$('#main'), side=$('#lessonnav');
-  const daysLeft=()=>{ const t=new Date(); t.setHours(0,0,0,0); return Math.round((TEST-t)/864e5); };
   const rateDot=id=>`<i class="rd ${S.rate[id]||'none'}" title="${(RATES.find(r=>r[0]===S.rate[id])||['','Not rated yet'])[1]}"></i>`;
   function drawSide(cur){
     side.innerHTML=`<a href="#" class="${!cur?'on':''}"><span class="num">·</span><span class="nm">Overview</span></a><a href="#mixed" class="${cur==='mixed'?'on':''}"><span class="num">${ALL.length}</span><span class="nm">Mixed check</span></a><div class="sep"></div>`+
@@ -83,11 +82,11 @@
     b.parentNode.querySelectorAll('button').forEach(x=>x.className=x===b?'on '+b.dataset.r:''); const h=location.hash.slice(1); drawSide(h.startsWith('t/')?h.slice(2):h||null); after&&after(); }); }
 
   function overview(){
-    drawSide(null); const d=daysLeft();
+    drawSide(null);
     const order={notyet:0,unsure:1,none:2,sure:3}, rated=ALL.filter(t=>S.rate[t.id]).length;
     const plan=ALL.slice().filter(t=>S.rate[t.id]!=='sure').sort((a,b)=>order[S.rate[a.id]||'none']-order[S.rate[b.id]||'none']).slice(0,3);
     main.innerHTML=`<div class="tc-head"><div class="code">Year 8 maths · Revision</div><h1>Test check</h1>
-      <p>${d>0?`<b>${d}</b> day${d===1?'':'s'} to go.`:d===0?'The test is today.':'The test has happened.'} Be honest with yourself, then practise the topics you are least sure about. Every answer is marked straight away, with the working.</p></div>
+      <p>Rate your confidence honestly, then practise the topics you are least sure about. Every answer is marked straight away, with the working.</p></div>
       <div class="tc-grid">
         <section class="card tc-rate"><h2>1 · How sure are you?</h2><p class="hint">${rated}/${ALL.length} rated. You can change these any time.</p>
           ${TC.groups.map(g=>`<div class="grp">${g.name}</div>`+g.topics.map(t=>`<div class="trow"><a class="tname" href="#t/${t.id}"><span class="tcode">${t.code}</span>${t.name}${S.best[t.id]!==undefined?`<span class="best">best ${S.best[t.id]}/${SET}</span>`:''}</a>${rateSeg(t.id)}</div>`).join('')).join('')}

@@ -1,4 +1,4 @@
-/* ===== Interactive models for Topics 2.3 Magnetism and 2.4 Electromagnets ===== */
+/* ===== Interactive models for Magnetism and electromagnets ===== */
 window.MagnetWidgets = (function(){
   const K = window.Kit;
   const INK='#1d1b16', MUTED='#8a8270', LINE='#d9d1bf', NC='#d0402b', SC='#3b82c4', CU='#c2410c', LIVE='#dc2626', OFF='#9ca3af';
@@ -14,7 +14,7 @@ window.MagnetWidgets = (function(){
     <path d="M${x+w/2} ${y}v${h}" stroke="${INK}" stroke-opacity=".45"/><path d="M${x+3} ${y+3}h${w-6}" stroke="#fff" opacity=".55"/>
     <text x="${x+w/4}" y="${y+h/2+6}" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">${left}</text><text x="${x+3*w/4}" y="${y+h/2+6}" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">${right}</text>`; };
 
-  /* ---------------- 2.3.1 Two magnets: attract or repel ----------------
+  /* ---------------- Two magnets: attract or repel ----------------
      Both magnets sit on a table and really move: unlike poles snap together, like poles push apart.
      Tap a magnet to flip it (it turns over), or drag either one. */
   function twoMagnets(el,U){
@@ -58,7 +58,7 @@ window.MagnetWidgets = (function(){
     K.cue(()=>$('#tmB'),{watch:$('#tmsvg'),host:el,ring:true,delay:1500,to:{dx:60,dy:0}});
   }
 
-  /* ---------------- 2.3.1 Find the field: plotting compass or iron filings ---------------- */
+  /* ---------------- Find the field: plotting compass or iron filings ---------------- */
   function compassPlot(el,U){
     const N={x:230,y:160}, S={x:390,y:160}; let mode=0, showLines=false; const marks=[];
     el.innerHTML=`<div class="row"><span class="ch" id="cpm"></span><button class="btn ghost small" id="cpl">Show field lines</button><button class="btn ghost small" id="cpr">Clear</button><button class="btn ghost small" id="cplt" style="display:none">Show field lines</button></div>
@@ -109,25 +109,25 @@ window.MagnetWidgets = (function(){
     $('#cpm').addEventListener('click',()=>{ if(mode) K.cue($('#cpl'),{host:el}); });
   }
 
-  /* ---------------- 2.4.1 Build an electromagnet (textbook “Mixed up electromagnets” data) ---------------- */
-  const BASE={coils:10,pd:'3V',core:'iron',wire:'copper'};
-  const DATA=[ // the textbook results table
-    {coils:10,pd:'1.5V',core:'iron',wire:'copper',clips:4},{coils:10,pd:'3V',core:'iron',wire:'copper',clips:8},{coils:10,pd:'4.5V',core:'iron',wire:'copper',clips:12},
-    {coils:10,pd:'6V',core:'iron',wire:'copper',clips:16},{coils:40,pd:'3V',core:'iron',wire:'copper',clips:20},{coils:30,pd:'3V',core:'iron',wire:'copper',clips:16},
-    {coils:20,pd:'3V',core:'iron',wire:'copper',clips:12},{coils:10,pd:'3V',core:'steel',wire:'copper',clips:10},{coils:10,pd:'3V',core:'aluminium',wire:'copper',clips:0},
-    {coils:30,pd:'3V',core:'iron',wire:'tungsten',clips:3}];
+  /* ---------------- Simulated electromagnet comparison ---------------- */
+  const BASE={coils:12,pd:'3V',core:'iron',wire:'copper'};
+  const DATA=[ // independent simulated clip counts, not measured results
+    {coils:12,pd:'1.5V',core:'iron',wire:'copper',clips:3},{coils:12,pd:'3V',core:'iron',wire:'copper',clips:7},{coils:12,pd:'4.5V',core:'iron',wire:'copper',clips:10},
+    {coils:12,pd:'6V',core:'iron',wire:'copper',clips:13},{coils:48,pd:'3V',core:'iron',wire:'copper',clips:18},{coils:36,pd:'3V',core:'iron',wire:'copper',clips:15},
+    {coils:24,pd:'3V',core:'iron',wire:'copper',clips:11},{coils:12,pd:'3V',core:'steel',wire:'copper',clips:8},{coils:12,pd:'3V',core:'aluminium',wire:'copper',clips:1},
+    {coils:36,pd:'3V',core:'iron',wire:'tungsten',clips:4}];
   const VARS=[
-    {k:'coils',n:'Number of coils',opts:[10,20,30,40],fix:BASE},
+    {k:'coils',n:'Number of coils',opts:[12,24,36,48],fix:BASE},
     {k:'pd',n:'Potential difference',opts:['1.5V','3V','4.5V','6V'],fix:BASE},
     {k:'core',n:'Type of core',opts:['iron','steel','aluminium'],fix:BASE},
-    {k:'wire',n:'Type of wire',opts:['copper','tungsten'],fix:{coils:30,pd:'3V',core:'iron',wire:'copper'}}];
+    {k:'wire',n:'Type of wire',opts:['copper','tungsten'],fix:{coils:36,pd:'3V',core:'iron',wire:'copper'}}];
   function buildEM(el,U){
     // One question at a time: pick the thing to change, keep everything else the same (fair test),
-    // switch on, watch the paper clips jump up, and see the bar chart build up from the textbook's data.
+    // switch on, watch the paper clips jump up, and see the bar chart build from simulated data.
     const F={coils:{n:'number of coils',tab:'Number of coils',fmt:v=>v+' coils',concl:'More <b>turns on the coil</b> → more paper clips → a <b>stronger</b> electromagnet.'},
       pd:{n:'potential difference',tab:'Potential difference',fmt:v=>v,concl:'Bigger <b>potential difference</b> → more paper clips → a <b>stronger</b> electromagnet.'},
-      core:{n:'type of core',tab:'Type of core',fmt:v=>v+' core',concl:'Iron and steel cores pick up paper clips, aluminium picks up <b>none</b>. A core made of a <b>magnetic material</b> makes a <b>stronger</b> electromagnet.'},
-      wire:{n:'type of wire',tab:'Type of wire',fmt:v=>v+' wire',concl:'With everything else the same, <b>copper</b> wire picks up 16 paper clips and <b>tungsten</b> wire only 3. The type of wire changes the strength too.'}};
+      core:{n:'type of core',tab:'Type of core',fmt:v=>v+' core',concl:'An iron or steel core strengthens the coil field. Aluminium does not add magnetic strength, though the coil itself can still attract a clip.'},
+      wire:{n:'type of wire',tab:'Type of wire',fmt:v=>v+' wire',concl:'In this simulated circuit, <b>copper</b> wire picks up 15 clips and <b>tungsten</b> wire 4. Wire resistance changes current when the supply is unchanged.'}};
     const keys=['coils','pd','core','wire'], AC=CU, NCLIP=20;
     let f='coils', set, on=false, held=0, run=0; const tested={coils:{},pd:{},core:{},wire:{}};
     el.innerHTML=`<p class="hint" style="margin:0 0 6px">Choose what to change, then press the <b>switch</b>.</p>
@@ -177,8 +177,8 @@ window.MagnetWidgets = (function(){
         <g class="embtn" data-d="1" style="cursor:pointer;opacity:${i<v.opts.length-1?1:.25}"><circle cx="${w/2-17}" cy="0" r="13" fill="${AC}"/><text x="${w/2-17}" y="6" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">+</text></g></g>`; }
     function chart(){ const v=V(), n=v.opts.length, X0=455, Wd=205, B=372, k=10, slot=Wd/n, bw=Math.min(42,slot-16), T=tested[f];
       let s=`<text x="${X0+Wd/2}" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="${INK}">paper clips picked up</text>
-        <text x="${X0+Wd/2}" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#9a3412">measured results, not a calculation</text>
-        <text x="${X0+Wd/2}" y="132" text-anchor="middle" font-size="11.5" fill="${MUTED}">a student’s results table, textbook p42</text>
+        <text x="${X0+Wd/2}" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#9a3412">simulated results for exploration</text>
+        <text x="${X0+Wd/2}" y="132" text-anchor="middle" font-size="11.5" fill="${MUTED}">not experimental measurements</text>
         <line x1="${X0-8}" y1="${B}" x2="${X0+Wd}" y2="${B}" stroke="${INK}" stroke-width="2"/><line x1="${X0-8}" y1="${B}" x2="${X0-8}" y2="${B-k*20-10}" stroke="${INK}" stroke-width="2"/>`;
       for(let c=0;c<=20;c+=5) s+=`<text x="${X0-14}" y="${B-c*k+4}" text-anchor="end" font-size="11" class="mono" fill="${MUTED}">${c}</text><line x1="${X0-8}" y1="${B-c*k}" x2="${X0+Wd}" y2="${B-c*k}" stroke="${LINE}" stroke-width="${c?1:0}"/>`;
       v.opts.forEach((o,i)=>{ const cx=X0+slot*(i+.5), cur=o===set[f], val=cur&&(on||held)?held:T[o];
@@ -203,67 +203,71 @@ window.MagnetWidgets = (function(){
     K.choices($('#emtabs'),keys.map(k=>F[k].tab),pick,0);
   }
 
-  /* ---------------- 2.4.2 Electric bell ----------------
-     One realistic drawing used by both "Label the bell" and "Ring the bell".
+  /* ---------------- Electric bell (independent schematic diagram) ----------------
+     Used by both "Label the bell" and "Ring the bell".
      o.a: armature position 0 (rest) … 1 (hammer on the gong); o.live: current flowing; o.pressed: bell push held;
      o.hit: seconds since the hammer hit the gong; o.focus: step 1–4 to highlight on the diagram. */
-  const BELL_PIV={x:430,y:62};
+  const BELL_PIV={x:238,y:74};
   function bellArt(o={}){
-    const a=o.a||0, live=!!o.live, pressed=!!o.pressed, th=a*8*Math.PI/180, closed=a<.32;
-    const W=live?'#dc2626':'#7c8594', flow=live?'stroke-dasharray="10 7" class="emflow"':'';
+    const a=o.a||0, live=!!o.live, pressed=!!o.pressed, th=a*12*Math.PI/180, closed=a<.32;
+    const W=live?'#dc2626':'#64748b', flow=live?'stroke-dasharray="10 7" class="emflow"':'';
     const rot=(dx,dy)=>[BELL_PIV.x+dx*Math.cos(th)-dy*Math.sin(th), BELL_PIV.y+dx*Math.sin(th)+dy*Math.cos(th)];
-    let coil=''; for(let i=0;i<15;i++){ const x=252+i*9; coil+=`<path d="M${x} 104 C${x+5} 100 ${x+8} 140 ${x+4} 137" stroke="url(#bcu)" stroke-width="4.2" fill="none" stroke-linecap="round"/>`; }
-    const [bx,by]=rot(7,114), tip=closed?[452,150]:[452-(a-.32)*34,150+(a-.32)*6];
+    let coil=''; for(let i=0;i<11;i++){ const x=84+i*9; coil+=`<path d="M${x} 131 C${x+5} 127 ${x+8} 169 ${x+4} 166" stroke="url(#bcu)" stroke-width="4" fill="none" stroke-linecap="round"/>`; }
+    const [bx,by]=rot(7,108), tip=closed?[286,178]:[286-(a-.32)*34,178+(a-.32)*4];
     const hitAge=o.hit===undefined?9:o.hit, shake=hitAge<.25?Math.sin(hitAge*90)*2.2*(1-hitAge*4):0;
-    const waves=hitAge<.7?[0,1,2].map(k=>`<circle cx="320" cy="322" r="${70+hitAge*110+k*15}" fill="none" stroke="#a16207" stroke-width="${2.2-k*.6}" opacity="${Math.max(0,.55-hitAge*.8-k*.14)}"/>`).join(''):'';
+    const waves=hitAge<.7?[0,1,2].map(k=>`<circle cx="128" cy="304" r="${56+hitAge*100+k*14}" fill="none" stroke="#b45309" stroke-width="${2.2-k*.6}" opacity="${Math.max(0,.55-hitAge*.8-k*.14)}"/>`).join(''):'';
     const ring=(x,y,r,n)=>`<g><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="${x+r*.72}" cy="${y-r*.72}" r="11" fill="#ea580c"/><text x="${x+r*.72}" y="${y-r*.72+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${n}</text></g>`;
-    const [ax,ay]=rot(0,60);
-    const focus={1:ring(320,120,58,1),2:ring(ax-14,ay,30,2),3:ring(452,150,20,3),4:ring((bx+tip[0])/2,(by+tip[1])/2,22,4)}[o.focus]||'';
+    const [ax,ay]=rot(0,75);
+    const focus={1:ring(134,149,58,1),2:ring(ax,ay,32,2),3:ring(286,178,22,3),4:ring((bx+tip[0])/2,(by+tip[1])/2,22,4)}[o.focus]||'';
     return `<defs>
-        <linearGradient id="bcore" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9ced6"/><stop offset=".45" stop-color="#8d949e"/><stop offset="1" stop-color="#5d636c"/></linearGradient>
+        <linearGradient id="bcore" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbd5e1"/><stop offset=".45" stop-color="#94a3b8"/><stop offset="1" stop-color="#64748b"/></linearGradient>
         <linearGradient id="bcu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${live?'#f97316':'#e0905a'}"/><stop offset=".5" stop-color="${live?'#c2410c':'#b4632f'}"/><stop offset="1" stop-color="#7c2d12"/></linearGradient>
-        <linearGradient id="biron" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b7280"/><stop offset=".5" stop-color="#9ca3af"/><stop offset="1" stop-color="#4b5563"/></linearGradient>
-        <radialGradient id="bgong" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#fdf6d8"/><stop offset=".35" stop-color="#e3c66a"/><stop offset=".8" stop-color="#b08a2e"/><stop offset="1" stop-color="#7a5c16"/></radialGradient>
-        <linearGradient id="bwood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4e8cf"/><stop offset="1" stop-color="#e6d3ac"/></linearGradient>
+        <linearGradient id="biron" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#64748b"/><stop offset=".5" stop-color="#94a3b8"/><stop offset="1" stop-color="#475569"/></linearGradient>
+        <radialGradient id="bgong" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#fef9c3"/><stop offset=".35" stop-color="#eab308"/><stop offset=".85" stop-color="#b45309"/><stop offset="1" stop-color="#78350f"/></radialGradient>
         <radialGradient id="bbrass" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#a16207"/></radialGradient></defs>
       <rect x="0" y="0" width="680" height="440" fill="#fffdf8"/>
-      <rect x="168" y="28" width="476" height="396" rx="16" fill="url(#bwood)" stroke="#b9975b" stroke-width="2"/>
-      <rect x="173" y="33" width="466" height="386" rx="12" fill="none" stroke="#fff7df" stroke-width="2" opacity=".65"/>
-      <path d="M183 66Q320 58 460 68T629 64M183 195Q295 184 418 196T629 190M183 281Q310 271 450 282T629 278M183 402Q290 390 460 402T629 398" stroke="#b89458" stroke-width=".8" opacity=".25" fill="none"/>
-      ${[[186,46],[626,46],[186,406],[626,406]].map(([x,y])=>`<circle cx="${x}" cy="${y+1}" r="5" fill="#957743" opacity=".35"/><circle cx="${x}" cy="${y}" r="4" fill="url(#bbrass)" stroke="#80642f" stroke-width=".7"/><path d="M${x-2} ${y+2}l4-4" stroke="#6a542c" stroke-width="1"/>`).join('')}
-      <!-- wires -->
-      <path d="M82 142 L82 118 L190 118 M190 118 L250 118 M392 120 L404 120 L404 50 L420 50 M548 164 L548 384 L190 384 M82 272 L82 314 M108 342 L132 342 L132 384 L190 384" fill="none" stroke="${W}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" ${flow}/>
+      <rect x="24" y="24" width="632" height="392" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+      <path d="M40 112 H640 M40 220 H640 M40 328 H640" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 6"/>
+      <!-- schematic circuit wires (no crossings) -->
+      <path d="M608 104 V46 H58 V138 H78 M190 149 H212 V62 H238 M342 178 H348 V392 H608 V344 M608 286 V214" fill="none" stroke="${W}" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" ${flow}/>
       <!-- battery -->
-      <rect x="58" y="146" width="48" height="126" rx="8" fill="#334155" stroke="#0f172a" stroke-width="2"/><rect x="58" y="146" width="48" height="34" rx="8" fill="#b45309"/><rect x="72" y="136" width="20" height="12" rx="3" fill="#94a3b8" stroke="#0f172a"/>
-      <text x="82" y="232" text-anchor="middle" font-size="13" fill="#e2e8f0" transform="rotate(-90 82 232)">battery</text>
+      <rect x="586" y="104" width="44" height="110" rx="7" fill="#1e293b" stroke="#0f172a" stroke-width="2"/><rect x="586" y="104" width="44" height="30" rx="7" fill="#c2410c"/>
+      <rect x="598" y="96" width="20" height="10" rx="2" fill="#94a3b8" stroke="#0f172a"/>
+      <text x="608" y="123" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">+</text>
+      <text x="608" y="182" text-anchor="middle" font-size="12.5" font-weight="600" fill="#e2e8f0" transform="rotate(-90 608 182)">battery</text>
       <!-- bell push -->
-      <g id="bpush" style="cursor:pointer"><rect x="40" y="300" width="90" height="90" fill="transparent"/>
-        <circle cx="82" cy="342" r="27" fill="#f8fafc" stroke="#475569" stroke-width="2"/><circle cx="82" cy="342" r="${pressed?12:15}" fill="${pressed?'#c2410c':'#ea580c'}" stroke="#7c2d12" stroke-width="2"/>
-        <circle cx="78" cy="${pressed?339:337}" r="4" fill="#fff" opacity="${pressed?.25:.6}"/>
-        <text x="82" y="392" text-anchor="middle" font-size="14" font-weight="700" fill="#7c2d12">bell push</text>
-        ${o.prompt&&!pressed?`<text x="82" y="410" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ea580c">press and hold</text><circle cx="82" cy="342" r="30" fill="none" stroke="#ea580c" stroke-width="3"><animate attributeName="r" values="28;40;28" dur="1.3s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.1;1" dur="1.3s" repeatCount="indefinite"/></circle>`:''}</g>
-      <!-- terminals on the board -->
-      <circle cx="190" cy="118" r="7" fill="url(#bbrass)" stroke="#713f12"/><circle cx="190" cy="384" r="7" fill="url(#bbrass)" stroke="#713f12"/>
-      <!-- electromagnet: coil of copper wire on an iron core, mounted on a bracket -->
-      <rect x="248" y="134" width="12" height="12" fill="#a8a29e" stroke="#57534e"/><rect x="372" y="134" width="12" height="12" fill="#a8a29e" stroke="#57534e"/>
-      ${live?`<g fill="none" stroke="#dc2626" stroke-dasharray="3 5" opacity=".55"><ellipse cx="320" cy="120" rx="108" ry="36"/><ellipse cx="320" cy="120" rx="124" ry="52" opacity=".6"/></g>`:''}
-      <rect x="236" y="104" width="160" height="32" rx="8" fill="url(#bcore)" stroke="#374151" stroke-width="2"/>${coil}
-      <text x="320" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="${live?'#b91c1c':'#78716c'}">${live?'magnetic':'not magnetic'}</text>
+      <g id="bpush" style="cursor:pointer"><rect x="564" y="274" width="90" height="90" fill="transparent"/>
+        <circle cx="608" cy="316" r="25" fill="#fff" stroke="#475569" stroke-width="2"/><circle cx="608" cy="316" r="${pressed?11:14}" fill="${pressed?'#c2410c':'#ea580c'}" stroke="#7c2d12" stroke-width="2"/>
+        <circle cx="604" cy="${pressed?313:311}" r="3.5" fill="#fff" opacity="${pressed?.25:.6}"/>
+        <text x="608" y="358" text-anchor="middle" font-size="13.5" font-weight="700" fill="#7c2d12">bell push</text>
+        ${o.prompt&&!pressed?`<text x="608" y="376" text-anchor="middle" font-size="12" font-weight="700" fill="#ea580c">press &amp; hold</text><circle cx="608" cy="316" r="28" fill="none" stroke="#ea580c" stroke-width="3"><animate attributeName="r" values="26;38;26" dur="1.3s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.1;1" dur="1.3s" repeatCount="indefinite"/></circle>`:''}</g>
+      <!-- electromagnet -->
+      <rect x="82" y="166" width="12" height="14" fill="#94a3b8" stroke="#475569"/><rect x="172" y="166" width="12" height="14" fill="#94a3b8" stroke="#475569"/>
+      ${live?`<g fill="none" stroke="#dc2626" stroke-dasharray="3 5" opacity=".55"><ellipse cx="134" cy="149" rx="76" ry="30"/><ellipse cx="134" cy="149" rx="90" ry="42" opacity=".6"/></g>`:''}
+      <rect x="76" y="132" width="114" height="34" rx="6" fill="url(#bcore)" stroke="#334155" stroke-width="2"/>${coil}
+      <text x="134" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="${live?'#b91c1c':'#64748b'}">${live?'magnetic':'not magnetic'}</text>
       <!-- gong -->
-      <g transform="translate(${shake} 0)"><rect x="312" y="384" width="16" height="24" fill="#a8a29e" stroke="#57534e"/>
-        <ellipse cx="322" cy="327" rx="65" ry="64" fill="#6b4f12" opacity=".15"/><circle cx="320" cy="322" r="66" fill="url(#bgong)" stroke="#6b4f12" stroke-width="2"/><circle cx="320" cy="322" r="62" fill="none" stroke="#fff0bd" opacity=".6"/>${[28,36,44,52].map(r=>`<circle cx="320" cy="322" r="${r}" fill="none" stroke="#7e5c18" stroke-width=".5" opacity=".25"/>`).join('')}<path d="M270 302A54 54 0 0 1 333 270" fill="none" stroke="#fff8d7" stroke-width="3" opacity=".5"/><circle cx="320" cy="322" r="8" fill="url(#bbrass)" stroke="#6b4f12"/><path d="M316 325l8-6" stroke="#6b4f12" stroke-width="2"/></g>${waves}
-      <!-- armature on its hinge (bracket at the top), hammer at the bottom -->
-      <rect x="418" y="38" width="24" height="16" rx="2" fill="#a8a29e" stroke="#57534e"/><circle cx="420" cy="50" r="4" fill="url(#bbrass)"/>
-      <g transform="rotate(${a*8} ${BELL_PIV.x} ${BELL_PIV.y})">
-        <rect x="425" y="62" width="10" height="20" fill="#cbd5e1" stroke="#475569"/>
-        <rect x="423" y="80" width="14" height="150" rx="2" fill="url(#biron)" stroke="#1f2937" stroke-width="1.6"/>
-        <rect x="428" y="228" width="4" height="80" fill="#57534e"/><circle cx="430" cy="314" r="11" fill="#475569" stroke="#111827" stroke-width="1.5"/><circle cx="426" cy="310" r="3" fill="#cbd5e1"/></g>
-      <!-- springy metal strip on the armature, touching the contact screw: the make and break switch -->
-      <path d="M${bx} ${by} Q${(bx+tip[0])/2+8} ${(by+tip[1])/2+4} ${tip[0]} ${tip[1]}" stroke="#d4a017" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-      <rect x="532" y="140" width="22" height="40" fill="#a8a29e" stroke="#57534e"/>
-      <path d="M454 150 L466 144 L532 144 L532 156 L466 156 Z" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>${[0,1,2,3,4,5].map(i=>`<line x1="${474+i*9}" y1="144" x2="${470+i*9}" y2="156" stroke="#64748b"/>`).join('')}
-      <rect x="500" y="138" width="10" height="24" rx="2" fill="url(#bbrass)" stroke="#713f12"/>
-      ${live&&a>.28&&a<.4?`<path d="M454 141 l5 -9 l-1 7 l7 -3 l-8 11" fill="#facc15" stroke="#ca8a04"/>`:''}
+      <g transform="translate(${shake} 0)">
+        <rect x="121" y="356" width="14" height="24" fill="#94a3b8" stroke="#475569"/>
+        <circle cx="128" cy="304" r="52" fill="url(#bgong)" stroke="#78350f" stroke-width="2"/>
+        <circle cx="128" cy="304" r="48" fill="none" stroke="#fef08a" opacity=".55"/>
+        <circle cx="128" cy="304" r="7" fill="url(#bbrass)" stroke="#78350f"/>
+      </g>${waves}
+      <!-- armature pivot, swinging bar and hammer -->
+      <rect x="224" y="54" width="28" height="20" rx="3" fill="#94a3b8" stroke="#475569"/><circle cx="238" cy="74" r="5" fill="url(#bbrass)" stroke="#713f12"/>
+      <g transform="rotate(${a*12} ${BELL_PIV.x} ${BELL_PIV.y})">
+        <rect x="233" y="74" width="10" height="18" fill="#cbd5e1" stroke="#475569"/>
+        <rect x="231" y="90" width="14" height="140" rx="2" fill="url(#biron)" stroke="#1e293b" stroke-width="1.6"/>
+        <rect x="236" y="228" width="4" height="66" fill="#475569"/>
+        <circle cx="238" cy="304" r="11" fill="#475569" stroke="#0f172a" stroke-width="1.5"/>
+        <circle cx="234" cy="300" r="3" fill="#cbd5e1"/>
+      </g>
+      <!-- springy metal strip and fixed contact screw -->
+      <path d="M${bx} ${by} Q${(bx+tip[0])/2+4} ${(by+tip[1])/2+4} ${tip[0]} ${tip[1]}" stroke="#d97706" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <rect x="336" y="160" width="14" height="36" rx="2" fill="#94a3b8" stroke="#475569"/>
+      <path d="M286 178 L296 172 L342 172 L342 184 L296 184 Z" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+      <rect x="314" y="167" width="9" height="22" rx="2" fill="url(#bbrass)" stroke="#713f12"/>
+      ${live&&a>.28&&a<.4?`<path d="M286 168 l5 -9 l-1 7 l7 -3 l-8 11" fill="#facc15" stroke="#ca8a04"/>`:''}
       ${focus}`;
   }
   // the make-and-break model shared by both bell widgets. draw(st) is called every frame.
@@ -287,23 +291,22 @@ window.MagnetWidgets = (function(){
   }
   function bellLabel(el,U){
     const L=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#1d1b16" stroke-width="1.6" fill="none"/><circle cx="${x2}" cy="${y2}" r="3.5" fill="#1d1b16"/>`;
-    // labels sit in the order of the parts from top to bottom, so no leader lines cross
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 440" font-family="Atkinson Hyperlegible, sans-serif">${bellArt({}).replace(/<text x="320" y="92"[^]*?<\/text>/,'')}
-      ${L(560,98,456,147)}${L(560,205,448,172)}${L(560,258,437,200)}${L(300,212,300,138)}</svg>`;
+    const leaders=`${L(362,83,286,174)}${L(362,221,262,184)}${L(362,291,244,236)}${L(140,96,134,132)}`;
+    const stripStatus=h=>h.replace(/<text x="134" y="114"[^]*?<\/text>/,'');
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 440" font-family="Atkinson Hyperlegible, sans-serif">${stripStatus(bellArt({}))}${leaders}</svg>`;
     const img='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
-    K.label(el,U,{img,w:680,h:440,alt:'Electric bell diagram',tip:'These are the labels from the textbook diagram.',slots:[
-      {name:'make and break switch',x:470,y:64,w:200,h:34,info:'Where the springy metal strip touches the contact screw. When the armature moves it breaks the circuit; when it springs back it makes the circuit again.'},
-      {name:'springy metal strip',x:470,y:188,w:200,h:34,info:'Returns the armature to its original position when the electromagnet is no longer magnetic.'},
-      {name:'iron armature',x:470,y:241,w:200,h:34,info:'The piece of iron that the electromagnet attracts. The hammer is on the end of it.'},
-      {name:'electromagnet',x:200,y:212,w:200,h:34,info:'A coil of wire around an iron core. It is magnetic only while a current flows.'}]});
+    K.label(el,U,{img,w:680,h:440,alt:'Schematic electric bell diagram',tip:'Drag each working part onto the schematic electric bell.',slots:[
+      {name:'make and break switch',x:362,y:66,w:200,h:34,info:'Where the springy metal strip touches the contact screw. When the armature moves it breaks the circuit; when it springs back it makes the circuit again.'},
+      {name:'springy metal strip',x:362,y:204,w:200,h:34,info:'Returns the armature to its original position when the electromagnet is no longer magnetic.'},
+      {name:'iron armature',x:362,y:274,w:200,h:34,info:'The piece of iron that the electromagnet attracts. The hammer is on the end of it.'},
+      {name:'electromagnet',x:56,y:62,w:168,h:34,info:'A coil of wire around an iron core. It is magnetic only while a current flows.'}]});
     // when every label is in place, the picture becomes a working bell: press the bell push to ring it
-    const leaders=`${L(560,98,456,147)}${L(560,205,448,172)}${L(560,258,437,200)}${L(300,212,300,138)}`;
     const mo=new MutationObserver(()=>{ if(!el.isConnected){ mo.disconnect(); return; } const svgEl=el.querySelector('svg.lbl'), im=svgEl&&svgEl.querySelector('image');
       if(!im||!/All labelled \(/.test(el.querySelector('#lb-st')?.textContent||'')) return;
       const g=document.createElementNS(K.NS,'g'); im.replaceWith(g);
-      const bell=bellEngine(el,st=>{ g.innerHTML=bellArt({a:st.a,live:st.pressed&&st.a<.32,pressed:st.pressed,hit:(performance.now()-st.ringT)/1000,prompt:!st.rings}).replace(/<text x="320" y="92"[^]*?<\/text>/,'')+leaders; });
+      const bell=bellEngine(el,st=>{ g.innerHTML=stripStatus(bellArt({a:st.a,live:st.pressed&&st.a<.32,pressed:st.pressed,hit:(performance.now()-st.ringT)/1000,prompt:!st.rings}))+leaders; });
       bell.sound=true;
-      g.innerHTML=bellArt({prompt:true}).replace(/<text x="320" y="92"[^]*?<\/text>/,'')+leaders;
+      g.innerHTML=stripStatus(bellArt({prompt:true}))+leaders;
       svgEl.addEventListener('pointerdown',e=>{ if(e.target.closest('#bpush')) bell.down(e); });
       el.querySelector('#lb-st').innerHTML='All labelled. Now <b>press and hold the bell push</b> on the diagram to ring the bell.'; });
     mo.observe(el,{subtree:true,childList:true,characterData:true});
@@ -349,11 +352,11 @@ window.MagnetWidgets = (function(){
     frame();
   }
 
-  /* ---------------- 2.4.2 Circuit breaker ----------------
+  /* ---------------- Circuit breaker ----------------
      Same drawing style as the bell. The current flows in → contact arm → contacts → electromagnet coil → out.
      A larger current makes the electromagnet pull harder on the iron catch. At the trip value the catch is pulled
      off the contact arm, the spring pulls the contacts apart, and the reset button pops up. It stays off until reset.
-     The numbers are demo values (the textbook gives none): it starts at 3 and is set to trip at 6. */
+     Simulated values: it starts at 3 and is set to trip at 6. */
   function breaker(el,U){
     const TRIP=6; let I=3, tripped=false, catchA=0, armA=0, raf=0, spark=0, capKey='';
     el.innerHTML=`<div class="stage" style="padding:0">
@@ -415,7 +418,7 @@ window.MagnetWidgets = (function(){
           <text x="614" y="${gy(TRIP/10)+4}" font-size="12.5" font-weight="700" fill="${INK}">trips</text>
           ${live?'':`<rect x="560" y="${gy(I/10)}" width="40" height="${350-gy(I/10)}" rx="5" fill="none" stroke="${I>=TRIP?'#dc2626':'#475569'}" stroke-width="2" stroke-dasharray="4 3"/>`}
           <text x="580" y="372" text-anchor="middle" font-size="12" fill="${MUTED}">${live?'current '+I:'set to '+I+', but no current'}</text>
-          <text x="580" y="398" text-anchor="middle" font-size="11.5" fill="${MUTED}"><tspan font-weight="700">Demo values</tspan>: set to</text><text x="580" y="412" text-anchor="middle" font-size="11.5" fill="${MUTED}">trip at ${TRIP}</text></g>`;
+          <text x="580" y="398" text-anchor="middle" font-size="11.5" fill="${MUTED}"><tspan font-weight="700">Simulated values</tspan>: set to</text><text x="580" y="412" text-anchor="middle" font-size="11.5" fill="${MUTED}">trip at ${TRIP}</text></g>`;
       $('#cbreset').onclick=reset;
       const txt=tripped?`<b>Tripped.</b> The large current made the <b>electromagnet</b> strong enough to <b>attract the iron catch</b>. The <b>spring</b> pulled the <b>contacts</b> apart, so the circuit is <b>broken</b>. It <b>stays off</b> until you push the <b>reset button</b>.`+(I>=TRIP?'<br>The fault is still there: if you reset now, it trips again. <b>Lower the current</b> first.':'<br>The current is small again: press the <b>reset button</b> to switch it back on.')
         :I>=TRIP?'The current is <b>too large</b>…'

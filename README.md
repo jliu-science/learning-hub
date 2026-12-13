@@ -1,15 +1,18 @@
 # Learning Hub
 
-Interactive Year 8 science and maths revision, built with HTML, CSS and JavaScript.
+A selection of interactive KS3 science and maths activities by Jie. These samples complement school resources and cover selected concepts only.
 
-Author: jie
+## Review order
 
-Website: https://jliu-science.github.io/learning-hub/
+1. Open [Coast or stop?](sample/index.html) directly. It runs offline with no dependencies. Start the cart, balance the forces and compare the velocity with a second run balanced from rest.
+2. Explore the [collection](index.html) and [daily retrieval practice](flashcards/daily.html). See [Credits & Licences](credits.html).
 
-Open `index.html` locally, or use the website above after deployment. Progress is stored in the current browser and is not synced between devices.
+The project grew from home revision. Changing a variable helped a learner connect an explanation on paper with an observable result. Each activity pairs exploration with recall and application.
 
-## Publish updates
+## Picture studio
 
-From this folder, review and commit the changed website files, then run `git push origin main`. GitHub Pages publishes from the root of the `main` branch.
+Children can make the home-page buddy and the flashcard characters their own: upload a drawing or a favourite character, remove the paper background, pick a style (original, sticker, comic, pencil, paint or pixel) and give it a name. Pictures are processed and stored only in the browser (`assets/studio.js`); nothing is uploaded. The hand-drawn buddy and character set that ship with the site are the samples.
 
-This is a personal revision resource. Educational content and answer accuracy have not been independently reviewed.
+## Review build
+
+Local preview only. Browser storage keeps progress on the current device. Review the source register before sharing. No official mark scheme or full curriculum coverage is implied.

@@ -62,7 +62,15 @@ const paraphrases = {
     ],
     [
       "Wear goggles to protect her eyes. Keep the ethanol away from any flames because it is flammable.",
-      "She should wear safety goggles. She should be careful with the hot water so she does not get scalded."
+      "She should wear safety goggles. Use a water bath instead of an open flame near ethanol, and take care not to get scalded.",
+      "Wear eye protection to guard against chemical splashes, and never taste the leftover sample in the lab.",
+      "Keep ethanol away from flames because it is flammable. Never taste the samples because they could contain harmful chemicals.",
+      "Wear goggles. Do not put ethanol near a flame.",
+      "Wear goggles and do not heat ethanol over a flame.",
+      "Never taste the sample. Do not put ethanol near a flame.",
+      "Never use a Bunsen flame next to ethanol; do not eat lab samples.",
+      "Avoid heating ethanol over a naked flame and do not skip eye protection.",
+      "Do not light a flame near alcohol, and never drink or taste any test sample."
     ],
     [
       "Crush the cereal with a pestle and mortar. Add a few drops of distilled water. Then mix it well.",
@@ -75,12 +83,12 @@ const paraphrases = {
   ],
   "l3": [
     [
-      "13 000 - 10 000 = 3000 kJ",
-      "She needs 13000 minus 10000 which is 3000kJ extra each day"
+      "12 200 - 9 200 = 3000 kJ",
+      "She uses 12200 minus 9200 which is 3000kJ extra in the model"
     ],
     [
-      "16000 - 11000 = 5000 kJ. 5000 divided by 11000 = 0.45. Times 100 = 45%.",
-      "Increase is 5000 kJ. Divide by the original 11000 and times by 100 to get about 45%."
+      "15700 - 10700 = 5000 kJ. 5000 divided by 10700 = 0.467. Times 100 = 47%.",
+      "Increase is 5000 kJ. Divide by the original 10700 and times by 100 to get about 47%."
     ],
     [
       "Rickets. It is caused by a lack of vitamin D. Vitamin D is needed with calcium to keep bones strong, so the bones go weak and bend.",
@@ -171,20 +179,35 @@ const loopholes = [
   ["l2",0,"pestle water iodine blue black Benedict heat orange red copper purple","101000"],
   ["l2",1,"Wear goggles. Be careful.","10"],
   ["l2",1,"Wear goggles. Taste the food.","10"],
-  ["l2",1,"Eat the crisps and wear glasses","10"],
-  ["l2",1,"goggles hot","10"],
-  ["l2",1,"Wear goggles. Keep long hair tied back.","11"],
+  ["l2",1,"Skip goggles and taste the sample.","00"],
+  ["l2",1,"Put ethanol next to the Bunsen flame and wear goggles.","10"],
+  ["l2",1,"goggles hot","00"],
+  ["l2",1,"goggles ethanol flame","00"],
+  ["l2",1,"Wear goggles and tie hair.","10"],
+  ["l2",1,"Wear goggles. Keep long hair tied back.","10"],
+  ["l2",1,"Wear goggles and wear gloves.","10"],
+  ["l2",1,"Wear goggles and put on safety glasses.","10"],
+  ["l2",1,"Wear goggles. Never wear goggles.","00"],
+  ["l2",1,"Wear goggles. You do not need to wear goggles. Never taste the food.","10"],
+  ["l2",1,"Goggles are not needed, keep ethanol away from flames.","10"],
+  ["l2",1,"Keep ethanol away from flames. Ethanol is not flammable.","00"],
+  ["l2",1,"Keep ethanol away from flames. You do not need to keep ethanol away from flames. Wear goggles.","10"],
+  ["l2",1,"Never taste the sample. Taste the sample at the end.","00"],
+  ["l2",1,"Never taste the food. It is fine to taste it after. Wear goggles.","10"],
+  ["l2",1,"Wear goggles. It is safe to heat ethanol over a flame.","10"],
+  ["l2",1,"Wear goggles. Do not put ethanol on the table.","10"],
+  ["l2",1,"Keep ethanol away from flames and never put ethanol near a flame.","10"],
   ["l2",2,"Do not use a pestle and mortar","000"],
   ["l2",3,"Add copper sulfate and sodium hydroxide. Purple means starch is present.","110"],
   ["l2",3,"Add copper sulfate, then sodium hydroxide. If it turns purple, the sugar is present.","110"],
   ["l2",3,"Copper sulfate then sodium hydroxide, if it stays blue then protein is present, purple is not.","110"],
   ["l2",3,"Add copper sulfate and sodium hydroxide. It does not turn purple, protein is present.","110"],
   ["l2",3,"Add copper sulfate and sodium hydroxide. Purple means protein. Purple means no protein.","110"],
-  ["l3",0,"13 000 − 10 000 = 3000 J","10"],
-  ["l3",0,"13000 minus 10000 = 3000","10"],
-  ["l3",0,"13000 - 10000 = 3000 kg","10"],
-  ["l3",0,"13000 - 10000 = 3000 litres","10"],
-  ["l3",0,"13 000 - 10 000 = 3000 kJ = 3000 J","10"],
+  ["l3",0,"12 200 − 9 200 = 3000 J","10"],
+  ["l3",0,"12200 minus 9200 = 3000","10"],
+  ["l3",0,"12200 - 9200 = 3000 kg","10"],
+  ["l3",0,"12200 - 9200 = 3000 litres","10"],
+  ["l3",0,"12 200 - 9 200 = 3000 kJ = 3000 J","10"],
   ["l3",2,"Vitamin D deficiency causes rickets: strong bones.","110"],
   ["l3",3,"Both malnourishment. Underweight people eat too much and gain fat and get heart disease and stroke, tired immune vitamin deficiency; overweight people eat not enough food, fat? tired","100100"],
   ["l3",3,"Underweight people get heart disease, stroke, diabetes and cancer. Overweight people have a poor immune system, are tired and lack vitamins. Both are malnourishment. They eat less energy and too much fat.","100000"],
@@ -228,9 +251,9 @@ test('wrong, reversed and contradictory answers lose the right points', () => {
 });
 
 test('extra energy answer must give the unit kJ', () => {
-  assert.equal(score('l3', 0, '13 000 − 10 000 = 3000 kJ'), '11');
-  assert.equal(score('l3', 0, '13000 - 10000 = 3000 kilojoules'), '11');
-  for (const answer of ['13 000 − 10 000 = 3000 J', '13 000 − 10 000 = 3000', '13 000 − 10 000 = 3000 kg']) {
+  assert.equal(score('l3', 0, '12 200 − 9 200 = 3000 kJ'), '11');
+  assert.equal(score('l3', 0, '12200 - 9200 = 3000 kilojoules'), '11');
+  for (const answer of ['12 200 − 9 200 = 3000 J', '12 200 − 9 200 = 3000', '12 200 − 9 200 = 3000 kg']) {
     assert.equal(score('l3', 0, answer)[1], '0', answer);
   }
 });

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 280" role="img" aria-label="Schematic cross section of finger shaped villi with blood capillaries inside">
+  <rect width="520" height="280" rx="12" fill="#fbf6ea"/>
+  <path d="M0 172 H35 V64 Q35 20 64 20 Q93 20 93 64 V172 H140 V76 Q140 28 169 28 Q198 28 198 76 V172 H250 V58 Q250 16 279 16 Q308 16 308 58 V172 H355 V75 Q355 30 384 30 Q413 30 413 75 V172 H460 V66 Q460 24 489 24 Q518 24 518 66 V280 H0Z" fill="#f3b9a6" stroke="#ad615e" stroke-width="5"/>
+  <path d="M0 231 H520" stroke="#a83342" stroke-width="33"/>
+  <path d="M64 199 V61 Q64 48 64 48 M169 199 V69 Q169 56 169 56 M279 199 V53 Q279 42 279 42 M384 199 V70 Q384 58 384 58 M489 199 V63 Q489 50 489 50" fill="none" stroke="#d34c51" stroke-width="11" stroke-linecap="round"/>
+  <path d="M52 82 Q64 68 76 82 M157 91 Q169 77 181 91 M267 77 Q279 63 291 77 M372 93 Q384 79 396 93 M477 85 Q489 71 501 85" fill="none" stroke="#d34c51" stroke-width="5"/>
+  <g fill="#368f73"><circle cx="23" cy="72" r="5"/><circle cx="119" cy="50" r="5"/><circle cx="222" cy="109" r="5"/><circle cx="332" cy="41" r="5"/><circle cx="438" cy="115" r="5"/></g>
+  <g stroke="#368f73" stroke-width="2" fill="none"><path d="M23 72 Q30 83 37 99"/><path d="M119 50 Q132 61 142 82"/><path d="M222 109 Q232 122 252 135"/><path d="M332 41 Q346 50 357 72"/><path d="M438 115 Q450 124 462 135"/></g>
+</svg>

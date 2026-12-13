@@ -47,7 +47,7 @@ Object.assign(window.ICONS, {
   circuit:  '<path d="M3 12h6M15 12h6M9 7v10M12 9.5v5"/>',
   material: '<path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5M12 13v7"/>'
 });
-/* Food icons for "Sort the foods" (8.4.1). */
+/* Food icons for "Sort the foods". */
 Object.assign(window.ICONS, {
   broccoli: '<path d="M6.8 12.5a3 3 0 0 1 0-6 4 4 0 0 1 7.6-1.4 3.2 3.2 0 0 1 3.1 5.5 2.6 2.6 0 0 1-1.8 1.9z"/><path d="M10 12.5l.8 7.5h2.4l.8-7.5M12 16l-1.6-2M12 16l1.6-2"/>',
   spinach:  '<path d="M5 19C5 11 9.5 5 19.5 4.5 19.5 13 14 19 5 19z"/><path d="M5 19 16 8M9.5 14.5h4M12.5 11.5V8"/>',

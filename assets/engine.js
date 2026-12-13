@@ -61,15 +61,6 @@
   const dots = n => `<span class="dots">${[0,1,2].map(i=>`<i class="${i<n?'f':''}"></i>`).join('')}</span>`;
 
   /* ---------- flip cards ---------- */
-  function questionFigure(id){
-    if(id!=='energy') return '';
-    return `<svg class="energy-reading" viewBox="0 -10 260 135" role="img" aria-label="Daily energy in kJ for children aged 5 to 11. Both bars reach the fourth tick above zero. Each tick represents 2 000 kJ.">
-      <text x="8" y="6">Daily energy (kJ) · Ages 5–11</text>
-      ${[0,2,4,6,8,10].map(n=>`<path d="M53 ${102-8*n}H250" stroke="#cbd8e9"/><text x="47" y="${106-8*n}" text-anchor="end">${n?n+' 000':0}</text>`).join('')}
-      <path d="M84 102V38H130V102Z" fill="#23756e"/><path d="M174 102V38H220V102Z" fill="#bc5c28"/>
-      <text x="107" y="118" text-anchor="middle">Boys</text><text x="197" y="118" text-anchor="middle">Girls</text>
-    </svg>`;
-  }
   function answerDiagram(id){
     if(id==='leaf') return `<svg viewBox="0 0 260 184" role="img" aria-label="Equal arrows show air resistance upwards and weight downwards on a falling leaf.">
       <path d="M100 72 Q62 97 100 112 Q138 97 100 72" fill="#dba24a" stroke="#875119" stroke-width="2"/>
@@ -88,7 +79,7 @@
     </svg>`;
     return '';
   }
-  function answerPanel({answer,points,page,diagram}){
+  function answerPanel({answer,points,diagram}){
     const panel=h('details',{class:'model-answer',hidden:''});
     const label=points.length===1?'1 mark':points.length+' marks';
     panel.appendChild(h('summary',{},`<span>Check answer</span><small>${label}</small>`));
@@ -102,7 +93,7 @@
       item.textContent=point;
       list.appendChild(item);
     });
-    body.append(list,h('small',{},'Textbook '+(page.includes('–')?'pp. ':'p. ')+page));
+    body.append(list);
     panel.appendChild(body);
     return panel;
   }
@@ -115,7 +106,7 @@
       const example=w.example?'<span class="card-example"><strong>'+(exam?'Try this':'Example')+'</strong>'+w.example+'</span>':'';
       b.innerHTML=`<span class="in">
         <span class="f"><span class="card-title">${mark}${w.word}</span><span class="card-action">Tap to flip &#8635;</span></span>
-        <span class="b" aria-hidden="true"><strong class="card-term">${w.word}</strong><span>${w.def}</span>${example}${questionFigure(w.guide?.figure)}</span>
+        <span class="b" aria-hidden="true"><strong class="card-term">${w.word}</strong><span>${w.def}</span>${example}</span>
       </span>`;
       const front=b.querySelector('.f'), back=b.querySelector('.b');
       const panel=exam && w.guide ? answerPanel(w.guide) : null;

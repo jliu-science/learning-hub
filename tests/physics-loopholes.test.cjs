@@ -44,22 +44,22 @@ const cases = {
       ['The weight is smaller than air resistance so it accelerates, air resistance decreases, steady speed.', [false, false, false, false]]]],
     ['l1', 3, ['Keep the area of the parachute, the mass and the drop height the same.',
       'Use the same size parachute, hang the same weight on it and drop it from the same height.'], []],
-    ['l3', 0, ['Moment = force x distance = 5 x 0.75 = 3.75 Nm', '5 N × 0.75 m = 3.75 N m', '0.75 times 5 = 3.75 newton metres'], [
-      ['5 + 0.75 = 3.75 Nm', [false, true]],
-      ['moment = force + distance = 5 + 0.75 = 3.75 Nm', [false, true]],
-      ['moment = force x distance. 5 / 0.75 = 3.75 Nm', [false, true]],
-      ['moment = distance / force = 0.75/5 = 3.75 Nm', [false, true]],
-      ['moment = force divided by distance, 5 x 0.75 = 3.75 Nm', [false, true]],
-      ['5 x 0.75 = 3.75 Nm. Moment = force / distance.', [false, true]],
-      ['moment = force / distance = 5 / 0.75 = 6.67 Nm', [false, false]]]],
-    ['l3', 1, ['Child: 150 x 1 = 150 Nm. The moments must be equal, so 600 x d = 150, d = 0.25 m.',
-      'The child is 1 m from the pivot so her moment is 150 N × 1 m = 150 Nm. For balance the mother’s moment is the same. d = 150 ÷ 600 = 0.25 m.',
-      'Child moment = 150 x 1 = 150 Nm. Mother must also make 150 Nm, 150 / 600 = 25 cm from the pivot.'], [
-      ['Child 150 x 1 = 150 Nm. Mother 600 x d = 150, d = 0.25 cm.', [true, true, false]],
-      ['Child 150 x 1 = 150 Nm. Mother 600 x 2 = 1200. The moments are equal. d = 0.25 m', [true, false, false]],
-      ['Child moment 150 x 1 = 150 Nm, equal, so d = 600/150 = 4 m, or 0.25 m', [true, true, false]],
-      ['Child 150 x 1 = 150 Nm. Moments equal. d = 150 ÷ 600 = 0.25 m but she sits on the same side', [true, true, false]],
-      ['150 N 1 m balance 0.25 m', [false, true, false]]]],
+    ['l3', 0, ['Moment = force x distance = 12 x 0.4 = 4.8 Nm', '12 N × 0.4 m = 4.8 N m', '0.4 times 12 = 4.8 newton metres'], [
+      ['12 + 0.4 = 4.8 Nm', [false, true]],
+      ['moment = force + distance = 12 + 0.4 = 4.8 Nm', [false, true]],
+      ['moment = force x distance. 12 / 0.4 = 4.8 Nm', [false, true]],
+      ['moment = distance / force = 0.4/12 = 4.8 Nm', [false, true]],
+      ['moment = force divided by distance, 12 x 0.4 = 4.8 Nm', [false, true]],
+      ['12 x 0.4 = 4.8 Nm. Moment = force / distance.', [false, true]],
+      ['moment = force / distance = 12 / 0.4 = 30 Nm', [false, false]]]],
+    ['l3', 1, ['Left: 300 x 0.75 = 225 Nm. The moments must be equal, so 450 x d = 225, d = 0.5 m.',
+      'The load is 0.75 m from the pivot so its moment is 300 N × 0.75 m = 225 Nm. For balance the counterweight moment is the same. d = 225 ÷ 450 = 0.5 m.',
+      'Left moment = 300 x 0.75 = 225 Nm. Right must also make 225 Nm, 225 / 450 = 50 cm from the pivot.'], [
+      ['Left 300 x 0.75 = 225 Nm. Counterweight 450 x d = 225, d = 0.5 cm.', [true, true, false]],
+      ['Left 300 x 0.75 = 225 Nm. Right 450 x 0.75 = 337.5 Nm. The moments are equal. d = 0.5 m', [false, true, false]],
+      ['Left moment 300 x 0.75 = 225 Nm, equal, so d = 450/225 = 2 m, or 0.5 m', [true, true, false]],
+      ['Left 300 x 0.75 = 225 Nm. Moments equal. d = 225 ÷ 450 = 0.5 m but it hangs on the same side', [true, true, false]],
+      ['300 N 0.75 m balance 0.5 m', [false, true, false]]]],
     ['l3', 2, ['His weight acts through his centre of gravity. When it is above the back legs there is no turning force. When he leans back it goes past the pivot so his weight has a moment and he topples.',
       'The centre of gravity is above the pivot so there is no turning force. When he leans back further the centre of gravity moves behind the pivot and there is a turning force that tips him over.'], [
       ['The centre of gravity is above the pivot so there is a turning force, so he falls.', [true, false, false]],
@@ -75,8 +75,9 @@ const cases = {
       ['clockwise anticlockwise force distance further heavy', [false, false, false]]]]
   ],
   magnets: [
-    ['l1', 0, ['north; south; repel; attract; needle; compass', 'North-seeking, south-seeking, repel, attract, needle, compass.'], [
-      ['north-seeking; south-seeking; repel; attract; needle; compass; also like poles attract', [true, true, false, false, true, true]]]],
+    ['l1', 0, ['End X is a north-seeking pole because like poles repel. End Y is a south-seeking pole, so the north-seeking end of the compass needle turns to point towards End Y as unlike poles attract.'], [
+      ['End X is south-seeking and End Y is north-seeking. The compass needle points away because like poles attract.', [false, false, false, false]],
+      ['End X is north-seeking and End Y is south-seeking. The needle is repelled because like poles attract.', [false, true, false, false]]]],
     ['l1', 1, ['The needle is a little magnet and it lines up with the Earth’s magnetic field.',
       'The compass needle is magnetic. It points north because it is in the Earth’s magnetic field.'], [
       ['The compass needle is a magnet. It points towards the sun and ignores the earth magnetic field.', [false, false]],
@@ -98,7 +99,8 @@ const cases = {
       ['Steel is only magnetic when current flows, loses magnetism when switched off.', [false, false]],
       ['Steel is easy to magnetise and loses its magnetism easily, so it switches off.', [false, false]],
       ['Steel keeps its magnetism. Iron keeps its magnetism too, so it would still be magnetic.', [false, false]]]],
-    ['l3', 0, ['electromagnet, ring, switch, reset, permanent, attract and repel'], []],
+    ['l3', 0, ['Current in the coil turns it into an electromagnet. The permanent magnet attracts and repels the coil so the cone moves in and out to make sound waves in the air.'], [
+      ['Current in the coil turns it into an electromagnet. The permanent magnet repels the coil so the cone stays still.', [true, false, false, false]]]],
     ['l3', 1, ['Both have an electromagnet that attracts iron and breaks the circuit. The bell keeps ringing because the circuit makes again by itself, but the breaker stays off until you press reset.',
       'Similarity: both use an electromagnet that attracts an iron armature or catch. Difference: you have to reset the circuit breaker by hand.'], [
       ['Both have an electromagnet that attracts iron and breaks the circuit. The breaker stays off until you press reset, but it also resets automatically.', [true, false]],
@@ -108,9 +110,9 @@ const cases = {
       'An electromagnet is very strong so it can lift heavy cars, and you turn the current off to let go of the car.'], [
       ['Permanent magnets are strong and you cannot switch them off', [false, false]],
       ['Electromagnets are weaker and you cannot turn them off.', [false, false]]]],
-    ['final', 0, ['A attracts and B repels.'], []],
-    ['final', 1, ['An electromagnet, because you can switch it on and off. A problem is that the splinter might not be magnetic, so it would not be attracted.'], [
-      ['Electromagnet because it can be switched on and off. A problem: it is non-magnetic and will be removed.', [true, true, false, false]]]],
+    ['final', 0, ['Test 1 attracts and Test 2 repels.'], []],
+    ['final', 1, ['An electromagnet, because you can switch it on and off to drop the cans. A limitation is that aluminium cans are non-magnetic, so they would not be attracted.'], [
+      ['Electromagnet because it can be switched on and off. A limitation: aluminium is non-magnetic and will be removed.', [true, true, false, false]]]],
     ['final', 2, ['Both contain a coil of wire that becomes an electromagnet. In both the electromagnet attracts iron and breaks the circuit.'], []],
     ['final', 3, ['The needle lines up with the Earth’s magnetic field so it points north and you know which direction you are going.',
       'The compass needle is a magnet that is pulled by the Earth’s magnetic field. It always points north, so you can work out which way to go.'], [

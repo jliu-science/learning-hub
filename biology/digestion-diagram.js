@@ -1,22 +1,22 @@
-/* ===== Digestive system on the textbook diagram: spelling journey + labelling ===== */
+/* ===== Digestive system: spelling journey + labelling ===== */
 (function(){
   const W = window.DigestionWidgets;
-  const IMG = 'img/digestive-system.svg'; // public-domain vector (M. Ruiz), cropped to 390×847
+  const IMG = 'img/digestive-tract-original.svg'; // Original unlabelled schematic, 390×847
   // points on the 390×847 picture; ly = height of the label on the right
   const STEPS = [
-    {k:'mouth', name:'mouth', answers:['mouth'], x:120, y:155, ly:155,
+    {k:'mouth', name:'mouth', answers:['mouth'], x:194, y:108, ly:108,
       info:'Teeth chew the food into smaller pieces and it mixes with saliva. Saliva contains carbohydrase, which starts breaking starch down into sugar.'},
-    {k:'gullet', name:'gullet', answers:['gullet','oesophagus'], alt:{esophagus:'That is the American spelling. In the UK it is <b>oesophagus</b>.'}, x:182, y:355, ly:355,
+    {k:'gullet', name:'gullet', answers:['gullet','oesophagus'], alt:{esophagus:'That is the American spelling. In the UK it is <b>oesophagus</b>.'}, x:194, y:251, ly:245,
       info:'A tube that carries food from the mouth down to the stomach. Muscles in its wall squeeze the food along. (Its other name is the oesophagus.)'},
-    {k:'stomach', name:'stomach', answers:['stomach'], x:238, y:458, ly:440,
+    {k:'stomach', name:'stomach', answers:['stomach'], x:240, y:392, ly:375,
       info:'Food is mixed with digestive juices and acid. Protease starts digesting proteins, and the acid kills harmful microorganisms.'},
-    {k:'small', name:'small intestine', answers:['small intestine'], x:175, y:640, ly:640,
+    {k:'small', name:'small intestine', answers:['small intestine'], x:190, y:555, ly:555,
       info:'Juices from the liver and pancreas are added and digestion is completed. Small nutrient molecules pass through the thin wall and villi into the blood.'},
-    {k:'large', name:'large intestine', answers:['large intestine'], x:274, y:580, ly:540,
+    {k:'large', name:'large intestine', answers:['large intestine'], x:282, y:535, ly:485,
       info:'Only food that cannot be digested gets here. Water is absorbed back into the body, leaving faeces. Gut bacteria live here and make vitamin K.'},
-    {k:'rectum', name:'rectum', answers:['rectum'], x:160, y:752, ly:740,
+    {k:'rectum', name:'rectum', answers:['rectum'], x:194, y:710, ly:690,
       info:'Faeces are stored here until they leave the body.'},
-    {k:'anus', name:'anus', answers:['anus'], x:163, y:792, ly:810,
+    {k:'anus', name:'anus', answers:['anus'], x:194, y:770, ly:780,
       info:'A muscular ring. Faeces pass out of the body through it.'}
   ];
   const norm = s => String(s).toLowerCase().replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
@@ -89,7 +89,7 @@
     show();
   }
 
-  /* ---- label the textbook diagram: drag each word into its box ---- */
+  /* ---- label the digestive tract diagram: drag each word into its box ---- */
   function labelPhoto(el,U){
     el.innerHTML=`<div class="spell"><div>${diagram()}</div><div class="spell-side"><p><b>Drag each word into the right box on the diagram.</b></p><div class="pool" id="lp"></div><div class="hint" id="lps"></div><button class="btn ghost small" id="lpr" style="margin-top:8px">Start again</button></div></div>`;
     const $=s=>el.querySelector(s); const svg=el.querySelector('svg'); let left=STEPS.length, wrong=0;

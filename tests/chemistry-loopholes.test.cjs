@@ -15,6 +15,7 @@ vm.createContext(c);
 const run = file => vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), c);
 run('assets/engine.js');
 c.Engine.start = topic => { c.topic = topic; };
+run('chemistry/energy-widgets.js');
 run('chemistry/energy-data.js');
 run('chemistry/energy-marks.js');
 const section = id => id === 'final' ? c.topic.final : c.topic.lessons.find(l => l.id === id);
@@ -43,24 +44,103 @@ test('l1 Q1 cold pack: direction of energy and temperature', () => {
   ]);
 });
 
-test('l1 Q2 hand warmer / cold pack: substance, use and direction must agree', () => {
+test('l1 Q2 model warmer / model cooler: all valid open-choice combinations and loopholes', () => {
+  const warmers = c.THERMO_MODELS.filter(m => m.type === 'exo');
+  const coolers = c.THERMO_MODELS.filter(m => m.type === 'endo');
+  for (const w of warmers) {
+    for (const k of coolers) {
+      const a1 = `Model warmer: ${w.n} is exothermic, rising from ${w.start} to ${w.end} degrees. Model cooler: ${k.n} is endothermic, falling from ${k.start} to ${k.end} degrees.`;
+      const a2 = `For the model cooler I choose ${k.n} because it cools by ${Math.abs(k.delta)} °C. For the model warmer I choose ${w.n} because it warms by ${w.delta} °C.`;
+      assert.equal(mark('l1', 1, a1), '1111', `combo ${w.id} + ${k.id}`);
+      assert.equal(mark('l1', 1, a2), '1111', `reversed order ${k.id} + ${w.id}`);
+    }
+  }
   expect([
-    // correct, including formulas and everyday words
-    ['l1', 1, 'Use CaCl2 for the hand warmer because it rises 15 °C and KCl for the cold pack because it falls 10 °C.', '1111'],
-    ['l1', 1, 'Hand warmer: CaCl2, exothermic, +15. Cold pack: KCl, endothermic, -10.', '1111'],
-    ['l1', 1, 'Hand warmer: CaCl₂ because it is exothermic and the temperature rises by 15 °C. Cold pack: KCl because it is endothermic and the temperature falls by 10 °C.', '1111'],
-    ['l1', 1, 'For the hand warmer I choose calcium chloride because it gets hot. For the cold pack I choose potassium chloride because it gets cold.', '1111'],
-    ['l1', 1, 'I would choose calcium chloride for the hand warmer because its temperature went up the most, from 20 to 35. For the cold pack I would choose potassium chloride because it went down the most, from 20 to 10.', '1111'],
-    ['l1', 1, 'Hand warmer: calcium chloride. It gets hotter by 15. Cold pack: potassium chloride. It gets colder by 10.', '1111'],
-    // reviewer item: reversed temperatures lose the reason points
-    ['l1', 1, 'Hand warmer: calcium chloride because it drops to 35 °C. Cold pack: potassium chloride because it rises to 10 °C.', '1010'],
-    ['l1', 1, 'Calcium chloride for the hand warmer because it falls to 35 and potassium chloride for the cold pack because it rises to 10.', '1010'],
-    ['l1', 1, 'Calcium chloride for the hand warmer because it falls 15 and potassium chloride for the cold pack because it rises 10', '1010'],
-    // bare choice: 'hand warmer' itself is not a reason
-    ['l1', 1, 'Calcium chloride for the hand warmer and potassium chloride for the cold pack', '1010'],
-    ['l1', 1, 'Hand warmer: calcium chloride. Cold pack: potassium chloride.', '1010'],
-    ['l1', 1, 'Calcium chloride for the cold pack and potassium chloride for the hand warmer.', '0000'],
-    ['l1', 1, 'Calcium chloride hand warmer endothermic. Potassium chloride cold pack exothermic.', '1010'],
+    // synonyms and chemical formulas
+    ['l1', 1, 'Hand warmer: sodium acetate because it warms up from 21 to 36 °C. Cold pack: dissolving urea because it cools down from 21 to 14 °C.', '1111'],
+    ['l1', 1, 'Model warmer: Zn + CuSO4 gives out energy (+12 °C). Model cooler: MgSO4 dissolves endothermically (−4 °C).', '1111'],
+    ['l1', 1, 'Model warmer: crystallising sodium ethanoate is exothermic and warms up. Model cooler: dissolving Epsom salt is endothermic and cools down.', '1111'],
+    // partial credit
+    ['l1', 1, 'Model warmer: crystallising sodium ethanoate rises by 15 °C. Model cooler: dissolving urea.', '1110'],
+    ['l1', 1, 'Model warmer: dissolving urea. Model cooler: dissolving Epsom salt cools to 17 °C.', '0011'],
+    // Codex-reported wrong temperature / delta / reversed-range counterexamples
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose by 99 degrees. Model cooler: dissolving urea fell from 21 to 14 degrees.', '1011'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose from 21 to 99 degrees. Model cooler: dissolving urea fell from 21 to 14 degrees.', '1011'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose by 12.5 degrees. Model cooler: dissolving urea fell from 21 to 14 degrees.', '1011'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose from 33 to 21 degrees. Model cooler: dissolving urea fell from 21 to 14 degrees.', '1011'],
+    // extra numeric boundary counterexamples (swapped end/delta, wrong sign, reversed cooler range)
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose by 33 degrees. Model cooler: dissolving urea fell from 14 to 21 degrees.', '1010'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose to 12 degrees. Model cooler: dissolving Epsom salt fell by 17 degrees.', '1010'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution (−12 °C, exothermic). Model cooler: dissolving urea (+7 °C, endothermic).', '1010'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution (21 °C). Model cooler: dissolving urea (21 °C).', '1010'],
+    // mismatched temperatures across models lose evidence point
+    ['l1', 1, 'Model warmer: zinc + copper sulfate because it rises from 21 to 36 °C. Model cooler: dissolving urea because it falls from 21 to 17 °C.', '1010'],
+    // reversed temperatures lose the reason points
+    ['l1', 1, 'Warmer: zinc + copper sulfate because it drops to 33 °C. Cooler: dissolving urea because it rises to 14 °C.', '1010'],
+    ['l1', 1, 'Crystallising sodium ethanoate for the warmer because it falls 15 and dissolving Epsom salt for the cooler because it rises 4.', '1010'],
+    // bare choice: 'model warmer' itself is not a reason
+    ['l1', 1, 'Crystallising sodium ethanoate for the model warmer and dissolving urea for the model cooler.', '1010'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate. Model cooler: dissolving Epsom salt.', '1010'],
+    // swapped roles
+    ['l1', 1, 'Crystallising sodium ethanoate for the model cooler and dissolving urea for the model warmer.', '0000'],
+    // negated choices
+    ['l1', 1, 'Do not use crystallising sodium ethanoate for the model warmer. Do not use dissolving urea for the model cooler.', '0000'],
+    // contradictory exo/endo labels
+    ['l1', 1, 'Crystallising sodium ethanoate warmer endothermic. Dissolving urea cooler exothermic.', '1010'],
+  ]);
+});
+
+test('l1 Q2 English number words, negation/correction and extra numeric boundaries', () => {
+  expect([
+    // Codex-reported English number-word counterexamples
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose by ninety-nine degrees. Model cooler: dissolving urea fell from 21 to 14 degrees.', '1011'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose by seven degrees. Model cooler: dissolving urea fell from 21 to 14 degrees.', '1011'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose by fifteen degrees. Model cooler: dissolving urea fell from 21 to 14 degrees.', '1011'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose by twenty degrees. Model cooler: dissolving urea fell from 21 to 14 degrees.', '1011'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose by zero degrees. Model cooler: dissolving urea fell from 21 to 14 degrees.', '1011'],
+    // Valid English number words (including compounds and pronoun "one" guard)
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose by twelve degrees. Model cooler: dissolving urea fell from 21 to 14 degrees.', '1111'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose from twenty-one to thirty-three degrees. Model cooler: dissolving urea fell by seven degrees.', '1111'],
+    ['l1', 1, 'Model warmer: crystallising sodium ethanoate rose by fifteen degrees. Model cooler: dissolving Epsom salt cooled by four degrees.', '1111'],
+    ['l1', 1, 'Choose one warmer: zinc + copper sulfate rose by twelve degrees. Choose one cooler: dissolving urea fell from twenty one to fourteen degrees.', '1111'],
+    // Negation and correction expressions
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose by 12 degrees, not 99 degrees. Model cooler: dissolving urea fell from 21 to 14 degrees.', '1111'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose by twelve degrees, not ninety-nine degrees. Model cooler: dissolving urea fell from 21 to 14 degrees.', '1111'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose from 21 to 33 degrees instead of 21 to 99. Model cooler: dissolving urea fell by 7 degrees rather than 15.', '1111'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose by 99 degrees, not 12 degrees. Model cooler: dissolving urea fell from 21 to 14 degrees.', '1011'],
+    // Extra non-overfit numeric word boundaries (decimals, signs, reversed word ranges, large compounds, negated verb)
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose by twelve point five degrees. Model cooler: dissolving urea fell from 21 to 14 degrees.', '1011'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose by minus twelve degrees. Model cooler: dissolving urea fell from 21 to 14 degrees.', '1011'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose from thirty-three to twenty-one degrees. Model cooler: dissolving urea fell from 21 to 14 degrees.', '1011'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose by one hundred and twelve degrees. Model cooler: dissolving urea fell from 21 to 14 degrees.', '1011'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose by one degree. Model cooler: dissolving urea fell from 21 to 14 degrees.', '1011'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution did not rise by twelve degrees. Model cooler: dissolving urea fell from 21 to 14 degrees.', '1011'],
+  ]);
+});
+
+test('l1 Q2 cross-sentence start/final temperature and negated warming/cooling contradictions', () => {
+  const goodCooler = ' Model cooler: dissolving urea fell from 21 to 14 degrees.';
+  const goodWarmer = 'Model warmer: zinc + copper sulfate solution rose from 21 to 33 degrees. ';
+  expect([
+    // Codex-reported cross-sentence warmer contradictions (must lose warmer reason -> 1011)
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose by 12 degrees. The final temperature was 21 degrees.' + goodCooler, '1011'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose by 12 degrees. It started at 33 degrees.' + goodCooler, '1011'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose by 12 degrees. It did not get warmer.' + goodCooler, '1011'],
+    // Corresponding valid cross-sentence warmer answers (must keep 1111)
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose by 12 degrees. The final temperature was 33 degrees.' + goodCooler, '1111'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose by 12 degrees. It started at 21 degrees.' + goodCooler, '1111'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution rose by 12 degrees. It got warmer.' + goodCooler, '1111'],
+    ['l1', 1, 'Model warmer: zinc + copper sulfate solution. It got warmer.' + goodCooler, '1111'],
+    // Symmetric cross-sentence cooler contradictions (must lose cooler reason -> 1110)
+    ['l1', 1, goodWarmer + 'Model cooler: dissolving urea fell by 7 degrees. The final temperature was 21 degrees.', '1110'],
+    ['l1', 1, goodWarmer + 'Model cooler: dissolving urea fell by 7 degrees. It started at 14 degrees.', '1110'],
+    ['l1', 1, goodWarmer + 'Model cooler: dissolving urea fell by 7 degrees. It did not get cooler.', '1110'],
+    ['l1', 1, goodWarmer + 'Model cooler: dissolving urea fell by 7 degrees. Temperature stayed the same.', '1110'],
+    // Symmetric valid cross-sentence cooler answers (must keep 1111)
+    ['l1', 1, goodWarmer + 'Model cooler: dissolving urea fell by 7 degrees. The final temperature was 14 degrees.', '1111'],
+    ['l1', 1, goodWarmer + 'Model cooler: dissolving urea fell by 7 degrees. It started at 21 degrees.', '1111'],
+    ['l1', 1, goodWarmer + 'Model cooler: dissolving urea fell by 7 degrees. It got cooler.', '1111'],
+    ['l1', 1, goodWarmer + 'Model cooler: dissolving urea. It got cooler.', '1111'],
   ]);
 });
 
@@ -78,49 +158,73 @@ test('l1 Q3/Q4 melting ice and burning ethanol', () => {
   ]);
 });
 
-test('l2 freezing (Sam): a wrong conclusion never scores the conclusion point', () => {
+test('l2 freezing (Maya): a wrong conclusion never scores the conclusion point', () => {
   expect([
-    ['l2', 1, 'Sam is wrong. Ice has less energy than water, so the ice is lower down on the diagram. The arrow goes down because energy is given out to the surroundings, so freezing is exothermic.', '111'],
-    ['l2', 1, 'Sam thinks freezing is endothermic but it is exothermic. The water gives out energy as it freezes, so the ice is lower than the water and the arrow points down.', '111'],
-    ['l2', 1, 'Sam is wrong. Water loses energy when it freezes to the surroundings. Exothermic.', '111'],
+    ['l2', 1, 'Maya is wrong. Ice has less energy than water, so the ice is lower down on the diagram. The arrow goes down because energy is given out to the surroundings, so freezing is exothermic.', '111'],
+    ['l2', 1, 'Maya thinks freezing is endothermic but it is exothermic. The water gives out energy as it freezes, so the ice is lower than the water and the arrow points down.', '111'],
+    ['l2', 1, 'Maya is wrong. Water loses energy when it freezes to the surroundings. Exothermic.', '111'],
     ['l2', 1, 'Freezing is endothermic. Ice has less energy than water. Energy given out.', '110'],
     ['l2', 1, 'Freezing is endothermic because ice has less energy; the products are lower; energy is given out. Exothermic is wrong.', '110'],
     ['l2', 1, 'Freezing is exothermic so it takes in energy from the surroundings. Ice has more energy, lower down.', '000'],
     ['l2', 1, 'Freezing is endothermic. Ice has less energy and the arrow points down, energy given out to the surroundings, exothermic', '110'],
-    ['l2', 1, 'Sam is right because freezing is endothermic. Products are lower and the arrow points down.', '110'],
-    ['l2', 0, 'boiling is exothermic, end state is higher, energy given out', '110'],
+    ['l2', 1, 'Maya is right because freezing is endothermic. Products are lower and the arrow points down.', '110'],
+    ['l2', 0, 'The student is only partly right. State Y is higher so energy is taken in (endothermic), but melting also has an upward diagram.', '111'],
+    ['l2', 0, 'The student is right, it must be boiling because boiling is exothermic and the arrow points down.', '000'],
+    ['l2', 0, 'State Y is higher so energy is taken in and it is endothermic. So it must be boiling.', '100'],
   ]);
 });
 
-test('l2 fuels: coal or wood ranked highest loses the ranking points (methane 56 MJ/kg is highest)', () => {
+test('l2 fuels: Fuel D or Fuel E ranked highest loses the ranking points (Fuel C 54 MJ/kg is highest)', () => {
   expect([
-    ['l2', 2, 'I would choose methane because it gives the most energy per kg: 56 MJ compared with 33 MJ for coal and 21 MJ for wood. They should also think about the cost.', '111'],
-    ['l2', 2, 'Natural gas has the highest energy, 56 MJ/kg, which is more than coal (33) and wood (21). Another factor is how much pollution it makes.', '111'],
-    ['l2', 2, 'Coal releases the most energy per kg. Methane 56, coal 33, wood 21 MJ/kg. Cost matters.', '001'],
-    ['l2', 2, 'Coal releases the most energy per kg (33), methane is 56 and wood is 21. Pollution is a factor.', '001'],
-    ['l2', 2, 'Coal releases the most energy per kg, more than methane (56) and wood (21).', '000'],
-    ['l2', 2, 'Coal has the most energy because 33 is more than 56. Methane 56. cost', '001'],
-    ['l2', 2, 'Wood gives the most energy, 21 MJ, and is cheap. Coal 33 and methane 56 are less.', '001'],
-    ['l2', 2, 'Methane 56, coal 33, wood 21. Wood releases the most energy per kg. Cost.', '001'],
+    ['l2', 2, 'I would choose Fuel C because it gives the most energy per kg: 54 MJ compared with 37 MJ for Fuel D and 25 MJ for Fuel E. They should also think about the cost.', '111'],
+    ['l2', 2, 'Fuel C has the highest energy, 54 MJ/kg, which is more than Fuel D (37) and Fuel E (25). Another factor is how much pollution it makes.', '111'],
+    ['l2', 2, 'Fuel D releases the most energy per kg. Fuel C 54, Fuel D 37, Fuel E 25 MJ/kg. Cost matters.', '001'],
+    ['l2', 2, 'Fuel D releases the most energy per kg (37), Fuel C is 54 and Fuel E is 25. Pollution is a factor.', '001'],
+    ['l2', 2, 'Fuel D releases the most energy per kg, more than Fuel C (54) and Fuel E (25).', '000'],
+    ['l2', 2, 'Fuel D has the most energy because 37 is more than 54. Fuel C 54. cost', '001'],
+    ['l2', 2, 'Fuel E gives the most energy, 25 MJ, and is cheap. Fuel D 37 and Fuel C 54 are less.', '001'],
+    ['l2', 2, 'Fuel C 54, Fuel D 37, Fuel E 25. Fuel E releases the most energy per kg. Cost.', '001'],
   ]);
 });
 
-test('l3 bond energies: roles, comparison and conclusion', () => {
+test('l3 bond energies: stoichiometry error diagnosis and inverse H-F calculation', () => {
   expect([
-    ['l3', 0, 'Breaking: 436 + 243 = 679 kJ/mol. Making: 2 x 432 = 864 kJ/mol. More energy is released making the bonds than is needed to break them, so the reaction is exothermic.', '1111'],
-    ['l3', 0, 'Break 679, make 864. Breaking takes in less energy than making gives out. Exothermic.', '1111'],
-    ['l3', 0, '679 to break and 864 to make, which is exothermic', '1101'],
-    ['l3', 1, 'Break: 594. Make: 1124. Breaking needs less energy than making releases, so exothermic.', '1111'],
-    ['l3', 1, 'To break the bonds: 436 + 158 = 594. To make the bonds: 2 × 562 = 1124. 1124 is bigger than 594 so more energy is given out than taken in. It is exothermic.', '1111'],
-    // endothermic conclusion never earns the conclusion point
-    ['l3', 0, 'Breaking 679, making 864. Energy to break is less than energy released, so it is endothermic.', '1110'],
-    ['l3', 0, 'Energy to break is 679 and energy released is 864. So endothermic.', '1000'],
-    ['l3', 0, 'Break 679 make 864. Breaking needs more energy than making releases so it is endothermic.', '0000'],
-    ['l3', 1, 'Break 594 make 1124, 594 is less than 1124, so it is endothermic.', '0010'],
-    // swapped break/make roles
-    ['l3', 0, 'Breaking bonds gives out 679 and making bonds takes in 864. Less energy is needed to break bonds than released, exothermic.', '0011'],
-    ['l3', 0, 'Break: 436 + 243 = 679. Make: 2 × 432 = 864. Breaking bonds releases energy, making bonds takes in energy so exothermic', '0001'],
-    ['l3', 1, 'Break 594, make 1124. Breaking bonds gives out energy and making bonds takes in energy. 594 is less than 1124 so exothermic.', '0011'],
+    // l3 Q1: diagnose Sam's missing factor of 2 in 2HCl
+    ['l3', 0, 'Sam forgot there are two H-Cl bonds in 2HCl. Making bonds releases 2 x 432 = 864 kJ/mol. Since 679 is less than 864, more energy is released making bonds than needed to break them, so the reaction is exothermic.', '1111'],
+    ['l3', 0, 'Sam only counted one H-Cl bond instead of multiplying 432 by 2. Make = 864 kJ/mol. Breaking (679) takes in less than making (864) releases. Exothermic.', '1111'],
+    // Codex-reported multi-line valid calculation + symbol variants (×, x, *, -, −) and release vs signed change
+    ['l3', 0, 'Sam forgot there are two H-Cl bonds.\n2 × 432 = 864 kJ/mol.\nThe energy change is 679 − 864 = −185 kJ/mol.\nMaking bonds releases more energy than breaking them takes in, so it is exothermic.', '1111'],
+    ['l3', 0, 'Sam missed the 2 in 2HCl.\n2 * 432 = 864 kJ/mol\n679 - 864 = -185 kJ/mol\nSince 679 < 864, it is exothermic.', '1111'],
+    ['l3', 0, 'There are two H-Cl bonds, so 2 x 432 = 864 kJ/mol. 864 - 679 = 185 kJ/mol is released overall; breaking needs less energy than making releases, so it is exothermic.', '1111'],
+    ['l3', 0, 'Sam forgot to double 432 for two H-Cl bonds. Making = 864 kJ. Overall it releases 185 kJ/mol because 864 > 679, so the reaction is exothermic.', '1111'],
+    // Equivalent energy-change phrasings & unit conversions (kJ/mol, kJ mol⁻¹, J/mol)
+    ['l3', 0, 'Sam forgot there are two H-Cl bonds. 2 × 432 = 864 kJ/mol. 679 < 864, so it is exothermic. The energy change is −185 kJ/mol.', '1111'],
+    ['l3', 0, 'Sam forgot there are two H-Cl bonds. 2 × 432 = 864 kJ/mol. 679 < 864, so it is exothermic. 185 kJ/mol is released.', '1111'],
+    ['l3', 0, 'Sam forgot there are two H-Cl bonds. 2 × 432 = 864 kJ/mol. 679 < 864, so it is exothermic. It gives out 185 kJ/mol of energy.', '1111'],
+    ['l3', 0, 'Sam forgot there are two H-Cl bonds. 2 × 432 = 864 kJ/mol. 679 < 864, so it is exothermic. The energy change is −185 kJ mol⁻¹.', '1111'],
+    ['l3', 0, 'Sam forgot there are two H-Cl bonds. 2 × 432 = 864 kJ/mol. 679 < 864, so it is exothermic. The energy change is −185000 J/mol.', '1111'],
+    // Passive overall absorption & wrong unit magnitude (J/mol instead of kJ/mol)
+    ['l3', 0, 'Sam forgot there are two H-Cl bonds. 2 × 432 = 864 kJ/mol. 679 < 864, so it is exothermic. Overall, 185 kJ/mol is absorbed.', '1110'],
+    ['l3', 0, 'Sam forgot there are two H-Cl bonds. 2 × 432 = 864 kJ/mol. 679 < 864, so it is exothermic. The overall energy change is −185 J/mol.', '1110'],
+    // Codex-reported wrong overall energy change values/signs must lose conclusion mark while keeping valid step credit
+    ['l3', 0, section('l3').apply[0].model.replace('−185', '−999'), '1110'],
+    ['l3', 0, section('l3').apply[0].model.replace('−185', '+185'), '1110'],
+    ['l3', 0, 'Sam forgot there are two H-Cl bonds.\n2 * 432 = 864 kJ/mol.\nThe energy change is 679 - 864 = +185 kJ/mol.\nMaking releases more than breaking takes in, so exothermic.', '1110'],
+    ['l3', 0, 'Sam forgot there are two H-Cl bonds. 2 × 432 = 864 kJ/mol. Overall change is −200 kJ/mol. 679 < 864 so exothermic.', '1110'],
+    ['l3', 0, 'Sam forgot there are two H-Cl bonds. 2 × 432 = 864 kJ/mol. Overall it releases 200 kJ/mol. 679 < 864 so exothermic.', '1110'],
+    // Wrong 864 or wrong 679 calculations lose corresponding points
+    ['l3', 0, 'Sam forgot there are two H-Cl bonds. 2 × 432 = 860 kJ/mol. 679 < 864, so exothermic.', '1000'],
+    ['l3', 0, 'Sam forgot there are two H-Cl bonds. 436 + 243 = 700 kJ/mol. 2 × 432 = 864 kJ/mol. 679 < 864, so exothermic.', '1100'],
+    // Contradictory exothermic + endothermic conclusion
+    ['l3', 0, 'Sam forgot there are two H-Cl bonds. 2 × 432 = 864 kJ/mol. 679 < 864, so it is exothermic and endothermic.', '1110'],
+    ['l3', 0, 'Sam is right, 679 > 432 so it is endothermic.', '0000'],
+    ['l3', 0, 'Two H-Cl bonds make 864 kJ/mol. Energy to break (679) is less than energy released (864), so it is endothermic.', '1110'],
+    ['l3', 0, 'Two H-Cl bonds make 864. Breaking bonds gives out 679 and making bonds takes in 864. Exothermic.', '1001'],
+    // l3 Q2: inverse calculation for H-F bond energy (break 594, overall -530 -> make 1124 -> one H-F = 562)
+    ['l3', 1, 'Exothermic means making bonds releases more energy than breaking takes in: 594 + 530 = 1124 kJ/mol total. Since 2HF has two H-F bonds, divide by 2: 1124 / 2 = 562 kJ/mol.', '1111'],
+    ['l3', 1, 'Add 530 to 594 to get 1124 kJ/mol for making two bonds. Half of 1124 is 562 kJ/mol.', '1111'],
+    ['l3', 1, '594 - 530 = 64 kJ/mol, divided by 2 is 32 kJ/mol.', '0010'],
+    ['l3', 1, '594 + 530 = 1124 kJ/mol for one H-F bond.', '1000'],
   ]);
 });
 
@@ -135,27 +239,22 @@ test('l3 engine: bonds broken need energy; catalyst makes gases less harmful', (
   ]);
 });
 
-test('final Q1 Marcus: transfer direction and independent variable', () => {
+test('final Q1 spirit burner log: transfer direction, two unfair flaws, and fix', () => {
   expect([
-    ['final', 0, 'Combustion is exothermic: energy is transferred to the water so it gets hotter. I change the type of fuel burned. I keep the volume of water and the starting temperature the same.', '11111'],
-    ['final', 0, 'Combustion is exothermic: energy is transferred to the water so it gets hotter. The thing he changes is the fuel. He keeps the volume of water and the starting temperature the same.', '11111'],
-    ['final', 0, 'Burning is exothermic because energy is transferred from the fuel to the water, so the water heats up. The independent variable is which fuel he burns. He must keep the amount of water and the distance from the flame the same.', '11111'],
-    ['final', 0, 'It is exothermic: heat goes from the flame into the water and the water\'s temperature rises. He changes the fuel (ethanol or propanol). Keep the mass of fuel burned and the starting temperature of the water the same.', '11111'],
-    ['final', 0, 'Combustion is exothermic. Heat transfers from the water to the flame so the water temperature rises. The independent variable is the type of fuel. Keep the volume of water and the starting temperature the same.', '10111'],
-    ['final', 0, 'Exothermic. Heat goes from the water to the flame. Independent variable is fuel. Same water volume and time.', '10110'],
-    ['final', 0, 'Combustion is exothermic. Independent variable is the amount of water. Keep fuel type and starting temperature the same.', '10011'],
-    ['final', 0, 'Exothermic. Energy goes to the water so the temperature rises. The independent variable is fuel type. Keep the time and the time of day the same.', '11100'],
-    ['final', 0, 'Exothermic. Energy goes to the water so the temperature rises. The independent variable is the temperature. Keep the fuel the same, the type of fuel the same', '11000'],
+    ['final', 0, 'Combustion is exothermic: energy is transferred from the fuel to the water so it gets hotter. The test is unfair because the volume of water changed (100 vs 150 cm3) and the distance from the burner to the beaker changed (2 cm vs 5 cm). Keep both the same so only the fuel type changes.', '11111'],
+    ['final', 0, 'Burning is exothermic because heat goes to the water and the temperature rises. Two unfair variables: different amounts of water and different burner heights. Fix it by using the same volume of water and the same distance for both fuels.', '11111'],
+    ['final', 0, 'Combustion is exothermic. Heat transfers from the water to the flame so the water temperature rises. Water volume and distance changed; keep both the same.', '10111'],
+    ['final', 0, 'Exothermic. Energy goes to the water so the temperature rises. Water volume changed, and keep the type of fuel the same.', '11100'],
+    ['final', 0, 'Endothermic. Energy goes from water to flame. Both water volume and distance were already the same.', '00000'],
   ]);
 });
 
-test('final Q2 dissolving diagram', () => {
+test('final Q2 Reaction P vs Reaction Q energy diagrams and cooling decision', () => {
   expect([
-    ['final', 1, 'It is endothermic because the solution is higher than the solute and solvent, so it has more energy. It takes in energy from the surroundings. It would be good for a cold pack because it takes heat from the injury and cools it.', '111'],
-    ['final', 1, 'It is endothermic as the solution is higher up. It takes energy in from the surroundings. It is better for a cold pack as it takes energy from your skin.', '111'],
-    ['final', 1, 'The solution is lower than the reactants. It is endothermic and takes in energy from the surroundings. Cold pack because it takes energy from the injury.', '011'],
-    ['final', 1, 'Endothermic because it is higher. It would be good for hand warmer, not cold pack: it cools the injury.', '100'],
-    ['final', 1, 'It is endothermic but it gives out energy to the surroundings. Hand warmer, it makes hands cold.', '000'],
+    ['final', 1, 'Reaction Q is endothermic because its products are higher than its reactants, taking in energy. Reaction P is exothermic because its products are lower, giving out energy. Choose Reaction Q to cool the beaker.', '111'],
+    ['final', 1, 'Q is endothermic (products higher) and P is exothermic (products lower). Use Reaction Q to cool the beaker because it takes in energy from the surroundings.', '111'],
+    ['final', 1, 'Reaction Q is exothermic and Reaction P is endothermic. Choose Reaction P to cool the beaker.', '000'],
+    ['final', 1, 'Reaction Q is endothermic because products are higher. Reaction P is exothermic because products are lower. Choose Reaction P to cool the beaker.', '110'],
   ]);
 });
 
