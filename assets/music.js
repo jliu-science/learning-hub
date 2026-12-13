@@ -34,8 +34,12 @@
     const tab=m=>{ p.querySelectorAll('.mt button').forEach(x=>x.classList.toggle('on',x.dataset.m===m)); p.querySelectorAll('[data-pane]').forEach(x=>x.style.display=x.dataset.pane===m?'':'none'); store.set('tab',m); };
     p.querySelectorAll('.mt button').forEach(b=>b.onclick=()=>tab(b.dataset.m));
     let first=true;
-    fab.onclick=()=>{ p.classList.toggle('open'); if(first){ first=false; if(store.get('sp')) loadSp(store.get('sp'),false); if(store.get('tab')==='files') tab('files'); } };
-    $('h3 button').onclick=()=>p.classList.remove('open');
+    const close=()=>p.classList.remove('open');
+    fab.onclick=e=>{ e.stopPropagation(); p.classList.toggle('open'); if(first){ first=false; if(store.get('sp')) loadSp(store.get('sp'),false); if(store.get('tab')==='files') tab('files'); } };
+    $('h3 button').onclick=e=>{ e.stopPropagation(); close(); };
+    p.addEventListener('click',e=>e.stopPropagation());
+    document.addEventListener('click',()=>{ if(p.classList.contains('open')) close(); });
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&p.classList.contains('open')) close(); });
     const bad=(box,msg)=>{ $(box).innerHTML=`<p class="hint" style="color:var(--bad)">${msg}</p>`; };
     function loadSp(link,save){ const u=spEmbed(link); if(!u) return bad('#spbox','That doesn\'t look like a Spotify link. It should start with https://open.spotify.com/');
       if(save) store.set('sp',link); $('#spbox').innerHTML=`<iframe src="${u}" height="352" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Spotify player"></iframe>`; fab.classList.add('playing'); }
