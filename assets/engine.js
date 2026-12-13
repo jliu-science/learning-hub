@@ -69,10 +69,117 @@
 
   /* ---------- drag helper: pointer events, so mouse, pen and touch all work ----------
      drag(chip, {targets: selector, onDrop(chip, target) → true if accepted}) */
+  // Tapping an item and then its destination uses the same checks as dragging.
+  const narrow=()=>window.matchMedia?.('(max-width: 960px)').matches;
+  let picked=null;
+  // Move live controls, not copies. Mark their desktop positions for rotation.
+  function diagramZoom(svg){
+    const original=svg.getAttribute('viewBox');
+    if(!original||svg.previousElementSibling?.classList.contains('diagram-tools')) return;
+    const [x,y,width,height]=original.split(/[ ,]+/).map(Number);
+    if(width<390) return;
+    const bar=h('div',{class:'diagram-tools'});
+    const button=h('button',{type:'button','aria-pressed':'false'},'Enlarge');
+    const pan=h('input',{type:'range',min:0,max:100,value:50,'aria-label':'Pan diagram left or right'});
+    pan.hidden=true;
+    function update(){
+      const visible=width*.58;
+      svg.setAttribute('viewBox',pan.hidden?original:[x+(width-visible)*pan.value/100,y,visible,height].join(' '));
+      svg.classList.toggle('detail-view',!pan.hidden);
+    }
+    button.onclick=()=>{
+      pan.hidden=!pan.hidden;
+      button.textContent=pan.hidden?'Enlarge':'Fit diagram';
+      button.setAttribute('aria-pressed',String(!pan.hidden));
+      update();
+    };
+    pan.oninput=update;
+    bar.append(button,pan);
+    if(svg.matches('#mfsvg,#ebsvg'))bar.prepend(h('span',{},'Tap or drag a weight'));
+    svg.before(bar);
+  }
+  const locations=new Map();
+  function arrangeTools(stage){
+    for(const [node,marker] of locations){
+      if(marker.isConnected) marker.replaceWith(node);
+    }
+    locations.clear();
+    if(!stage||!narrow()) return;
+    const move=(node,anchor,before=false)=>{
+      if(!node||!anchor) return;
+      const marker=document.createComment('desktop position');
+      node.before(marker);locations.set(node,marker);
+      if(before) anchor.before(node); else anchor.after(node);
+    };
+    const get=s=>stage.querySelector(s);
+    move(get('.insp-sub'),stage.firstElementChild,true);
+    move(get('#spw'),get('#spstage'));
+    move(get('#spminus'),get('#spw'));
+    move(get('#fpool'),get('.fdrop'));
+    move(get('#lfq'),get('#lfsvg')?.closest('.stage'));
+    move(get('#lp'),get('.tbdiagram')?.parentElement);
+    move(get('#lb-pool'),get('.spell-side')?.previousElementSibling);
+    move(get('.logwrap'),get('.lab .controls'));
+    const push=get('#pbsvg');
+    if(push){
+      const lab=push.closest('.book-lab');
+      move(get('.kit-range'),lab,true);
+      move(get('#pbzero')?.parentElement,lab,true);
+      move(get('#pbs'),get('#pbban'),true);
+    }
+    if(get('.draggable')){
+      const tip=h('div',{class:'tap-tip'});
+      tip.textContent=get('#spw')?'Tap a weight or drag it to the spring.':get('#fpool,#dtpool,.bl-stage')?'Tap an item or drag it onto the diagram.':'Drag, or tap an item and then its target.';
+      const tray=get('#spw,#fpool,#dtpool,#lp,#lb-pool,.eb-tray,.pool,#btab');
+      if(tray) (tray.closest('table')||tray).before(tip);
+    }
+  }
+  window.matchMedia?.('(max-width: 960px)').addEventListener('change',()=>{
+    clearPick();
+    if(!narrow())document.querySelectorAll('.diagram-tools button[aria-pressed=true]').forEach(b=>b.click());
+    const stage=document.querySelector('.studio-v1 .stage-body');
+    stage?.querySelector('.tap-tip')?.remove();
+    arrangeTools(stage);
+  });
+  function clearPick(){
+    if(!picked) return;
+    picked.chip.classList.remove('tap-picked');
+    picked.nodes.forEach(n=>n.classList.remove('tap-target'));
+    document.removeEventListener('click',picked.choose,true);
+    picked=null;
+  }
+  function pickItem(chip,targets,onDrop){
+    const same=picked?.chip===chip;
+    clearPick();
+    if(same) return;
+    const host=chip.closest('.stage-body')||chip.closest('main');
+    if(!host) return;
+    const nodes=[...host.querySelectorAll(targets)].filter(n=>!n.matches('.ok,.done'));
+    if(!nodes.length) return;
+    if(['#spstage','.fdrop','#dtstage','.bl-stage'].includes(targets)){
+      onDrop(chip,nodes[0]); return;
+    }
+    const choose=e=>{
+      if(!chip.isConnected){clearPick();return;}
+      if(chip.contains(e.target)) return;
+      const dest=e.target.closest(targets);
+      clearPick();
+      if(dest&&nodes.includes(dest)){
+        e.preventDefault(); e.stopPropagation(); onDrop(chip,dest);
+      }
+    };
+    chip.classList.add('tap-picked');
+    nodes.forEach(n=>n.classList.add('tap-target'));
+    picked={chip,nodes,choose};
+    document.addEventListener('click',choose,true);
+  }
   function drag(chip,{targets,onDrop}){
     chip.classList.add('draggable');
     chip.addEventListener('pointerdown',e=>{
-      if(chip.classList.contains('ok')||e.button>0) return;
+      if(chip.classList.contains('ok')||e.button>0||e.isPrimary===false) return;
+      const canTap=narrow();
+      let travelled=false;
+      if(picked?.chip!==chip) clearPick();
       e.preventDefault();
       const r=chip.getBoundingClientRect(); const dx=e.clientX-r.left, dy=e.clientY-r.top;
       const ghost=chip.cloneNode(true); ghost.classList.add('ghost'); ghost.style.width=r.width+'px';
@@ -80,11 +187,16 @@
       let over=null;
       let auto=null, lastY=e.clientY;
       const edge=()=>{ const z=70, v=lastY<z?-(z-lastY)/4:lastY>innerHeight-z?(lastY-innerHeight+z)/4:0; if(v) window.scrollBy(0,v); };
-      const move=ev=>{ lastY=ev.clientY; if(!auto) auto=setInterval(edge,16); ghost.style.left=(ev.clientX-dx)+'px'; ghost.style.top=(ev.clientY-dy)+'px';
+      const move=ev=>{
+        if(ev.pointerId!==e.pointerId) return;
+        if(!travelled && Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)>6){travelled=true;clearPick();}
+        lastY=ev.clientY; if(travelled&&!auto) auto=setInterval(edge,16); ghost.style.left=(ev.clientX-dx)+'px'; ghost.style.top=(ev.clientY-dy)+'px';
         const t=document.elementFromPoint(ev.clientX,ev.clientY); const tg=t&&t.closest(targets);
         if(tg!==over){ over&&over.classList.remove('over'); over=tg; over&&over.classList.add('over'); } };
-      const up=ev=>{ clearInterval(auto); document.removeEventListener('pointermove',move); document.removeEventListener('pointerup',up); document.removeEventListener('pointercancel',up);
+      const up=ev=>{ if(ev.pointerId!==e.pointerId) return; clearInterval(auto); document.removeEventListener('pointermove',move); document.removeEventListener('pointerup',up); document.removeEventListener('pointercancel',up);
         over&&over.classList.remove('over'); chip.classList.remove('lifted');
+        if(ev.type==='pointercancel'){ghost.remove();return;}
+        if(canTap&&!travelled){ghost.remove();pickItem(chip,targets,onDrop);return;}
         const ok = over ? onDrop(chip,over) : false;
         if(!ok){ const r2=chip.getBoundingClientRect(); ghost.style.transition='left .25s, top .25s'; ghost.style.left=r2.left+'px'; ghost.style.top=r2.top+'px'; setTimeout(()=>ghost.remove(),260); }
         else ghost.remove(); };
@@ -392,7 +504,19 @@
         }
         return foot;
       };
-      const show=i=>{ seenActs.add(i); pills.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',i===j)); const w=l.widgets[i];
+      const switcher=h('div',{class:'mobile-activity'});
+      const menu=h('select',{'aria-label':'Choose an activity'});
+      l.widgets.forEach((w,i)=>{const opt=h('option',{value:i});opt.textContent=(i+1)+' / '+l.widgets.length+'   '+w.title;menu.appendChild(opt);});
+      const back=h('button',{type:'button','aria-label':'Previous activity'},'&#8592;');
+      const forward=h('button',{type:'button','aria-label':'Next activity'},'&#8594;');
+      switcher.append(back,menu,forward);
+      if(isStudio) box.insertBefore(switcher,stage);
+      menu.onchange=()=>show(menu.selectedIndex);
+      back.onclick=()=>show(menu.selectedIndex-1);
+      forward.onclick=()=>show(menu.selectedIndex+1);
+      const show=i=>{ const changing=!!stage.firstChild;
+        clearPick(); menu.selectedIndex=i; back.disabled=i===0; forward.disabled=i===l.widgets.length-1;
+        seenActs.add(i); pills.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',i===j)); const w=l.widgets[i];
         sub.innerHTML=w.intro||''; sub.style.display=!isStudio&&w.intro?'':'none'; bar.style.display=isStudio?'none':''; stage.innerHTML='';
         w.render(stage,{sorter,matcher,toast,confetti,h,shuffle});
         if(isStudio){
@@ -414,6 +538,11 @@
             while(stage.firstChild) gStage.appendChild(stage.firstChild);
             gCtl.append(insp,nextBox); wrap.append(gCtl,gStage); stage.appendChild(wrap);
           }
+        }
+        if(isStudio){
+          stage.querySelectorAll('#spsvg,#mfsvg,#ebsvg,#dtsvg,#sssvg,#emsvg,#cbsvg,#bsvg,#cpsvg,#msvg,#fsvg,#psvg,#tsvg,#dsvg,#chsvg,#lfsvg').forEach(diagramZoom);
+          arrangeTools(stage);
+          if(changing&&narrow()) switcher.scrollIntoView({block:'start',behavior:'instant'});
         }
         if(window.Kit&&Kit.after) Kit.after(stage,w); };
       l.widgets.forEach((w,i)=>{ const b=h('button',{type:'button'},w.title); b.onclick=()=>show(i); pills.appendChild(b); }); show(0);
@@ -504,5 +633,5 @@
     else renderLesson(TOPIC.lessons.find(l=>l.id===id)||TOPIC.lessons[0],tab);
     nav(id); window.scrollTo(0,0);
   }
-  window.Engine={ markAnswer, tone, toneKey, vars, svg:(k,n)=>svgIcon(k,n), start(t){ TOPIC=t; document.title=t.title+' · Revision'; window.addEventListener('hashchange',route); route(); }, Store, sorter, matcher, drag, toast, confetti, shuffle, h, stepBridge };
+  window.Engine={ diagramZoom, markAnswer, tone, toneKey, vars, svg:(k,n)=>svgIcon(k,n), start(t){ TOPIC=t; document.title=t.title+' · Revision'; window.addEventListener('hashchange',route); route(); }, Store, sorter, matcher, drag, toast, confetti, shuffle, h, stepBridge };
 })();

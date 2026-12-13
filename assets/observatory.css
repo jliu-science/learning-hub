@@ -93,3 +93,17 @@ body.observatory{background:#fafaf8!important;color:#132341;--ink:#132341;--gold
   #orbit{width:min(110%,490px);margin:4px 0 8px}
   .cover img{height:auto;max-height:none;aspect-ratio:1.77;object-fit:cover}
 }
+@media(max-width:720px){
+  .observatory .topbar .wrap{flex-wrap:wrap;gap:0 5px;padding-block:6px}
+  .observatory .topbar :is(.sum-top,.music-btn){min-height:38px}
+  .observatory .topbar .top-links{display:flex;order:5;flex-basis:100%;margin:0;gap:0;justify-content:space-around}
+  .observatory .top-links a{display:block;padding:9px 4px;font-size:13px;color:#284775}
+  .observatory .shelf,.observatory .ra-path{scroll-margin-top:94px}
+  .observatory .shelf{column-gap:6px}
+  .observatory #buddy{gap:3px}
+  .observatory #buddy .nz-tag{padding-inline:6px;min-height:38px}
+  .observatory .course h3{line-height:1.28!important}
+  .observatory .course p{font-size:15px;margin-bottom:8px}
+  .observatory .cover span{width:36px;height:36px}
+  .observatory .recall{min-height:46px}
+}

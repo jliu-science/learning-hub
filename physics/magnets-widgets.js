@@ -421,7 +421,8 @@ window.MagnetWidgets = (function(){
         :I>=TRIP?'The current is <b>too large</b>…'
         :`Current <b>${I}</b>: the electromagnet pulls on the iron catch, but <b>not enough</b> to release it. The circuit stays <b>on</b>.`+(I===3?' Drag the <b>current</b> up.':'');
       if(txt!==capKey){ capKey=txt; $('#cbv').innerHTML=txt; } }
-    function animate(){ const tC=tripped?8:I/TRIP*2.5, tA=tripped?14:0; catchA+=(tC-catchA)*.25; armA+=(tA-armA)*.3; if(spark) spark--; draw();
+    const breakerStage=$('#cbsvg');
+    function animate(){ if(!breakerStage.isConnected) return; const tC=tripped?8:I/TRIP*2.5, tA=tripped?14:0; catchA+=(tC-catchA)*.25; armA+=(tA-armA)*.3; if(spark) spark--; draw();
       if((Math.abs(tC-catchA)>.05||Math.abs(tA-armA)>.05||spark)&&el.isConnected) raf=requestAnimationFrame(animate); else raf=0; }
     const go=()=>{ if(!raf) raf=requestAnimationFrame(animate); };
     let timer=0; const check=()=>{ clearTimeout(timer); if(I>=TRIP&&!tripped) timer=setTimeout(()=>{ tripped=true; spark=10; go(); },450); };

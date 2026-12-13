@@ -153,3 +153,173 @@ body.atlas.studio-v1 .stage #dsvg{max-width:none!important;max-height:none!impor
 body.atlas.studio-v1 .stage :is(#lfsvg,#sssvg,#chsvg,#spsvg,#mfsvg,#ebsvg){
   filter:none;display:block;margin-inline:auto
 }
+/* Phone and portrait tablet workspaces. */
+.mobile-activity,#spminus{display:none}
+@media(max-width:960px){
+  body.atlas.studio-v1 .stage-body :is(.sim,.lab,.vx,.spell),
+  body.atlas.maths :is(.msplit,.pgrid){
+    grid-template-columns:minmax(0,1fr)!important;gap:12px!important
+  }
+  .mobile-activity{
+    display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:6px;
+    scroll-margin-top:68px;margin:0 0 12px
+  }
+  .mobile-activity :is(button,select){
+    background:#edf3fc;color:var(--night);border:1px solid #d3def0;border-radius:10px;
+    height:43px;font:600 16px Inter,"Segoe UI",sans-serif;min-width:0;padding:0 8px
+  }
+  .mobile-activity button{font-size:21px}
+  .mobile-activity select{background:var(--night);color:white;border-color:var(--night);width:100%;text-overflow:ellipsis}
+  .mobile-activity button:disabled{opacity:.38}
+  .atlas .insp-head,.atlas .stage-body:has(#spw)>.insp-sub,.atlas .stage-body:has(#pbsvg)>.insp-sub,
+  .atlas .stage-body:has(#lfq)>.insp-sub,.atlas .stage-body:has(#spw) .ctl>:is(h4,.hint),
+  .atlas .stage-body:has(#pbsvg) .ctl h4,.atlas .stage-body:has(#fpool) .ctl>h4:first-of-type{display:none}
+  .atlas .stage-body>.insp-sub{margin:0 0 10px!important;color:#364963;font-size:14px!important}
+  .atlas .insp-next{margin-top:8px;padding-top:8px}
+  .atlas .insp-head+.insp-next{margin:0;padding:0;border:0}
+  .atlas .insp-next button{min-height:42px}
+  body.atlas.studio-v1 .stage-body :is(.stage:not(.book-lab),.bench,.vx-main,.spell>:first-child),
+  body.atlas.studio-v1.maths .msplit>.mleft{padding:8px!important;min-width:0}
+  body.atlas.studio-v1 .stage-body .stage.ws-game-stage:has(>.stage){padding:0!important;border:0!important}
+  body.atlas.studio-v1 .stage-body :is(.sim>.ctl,.lab>.controls,.ws-rpanel),
+  body.atlas.studio-v1.maths .msplit>.mright{padding:12px!important;min-width:0}
+  .atlas .stage-body :is(.chip,.eb-tag,.ch button,.choices button,.btn){min-height:40px}
+  .atlas .stage-body .chip{display:flex;align-items:center;gap:4px;max-width:100%;font-size:14px;padding:6px 9px;line-height:1.3}
+  .atlas .stage-body .pool{padding:7px;gap:6px;margin:0 0 8px}
+  .atlas .bins{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .atlas .bin{padding:8px;min-height:78px;overflow-wrap:anywhere}
+  .atlas .tap-tip{font-size:13px;font-weight:600;line-height:1.4;color:#295288;margin:8px 0}
+  .atlas .tap-picked{outline:3px solid #245dba!important;outline-offset:1px;background:#e4eeff!important}
+  .atlas .tap-target:not(g){outline:2px dashed #3876bd;outline-offset:-2px;cursor:pointer}
+  .atlas g.tap-target rect{stroke:#316bbb!important;stroke-width:3;fill:#ebf3ff!important}
+  .atlas .match2{gap:10px}
+  .atlas .mrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:45px}
+  .atlas .mrow .drop{min-height:32px}
+  .atlas .stage-body #spw{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:6px;min-height:0;background:#eaf1fb!important}
+  .atlas #spw .chip{justify-content:center;min-height:40px;font-weight:650;color:#173764;background:#fff;border:1px solid #b6cae6;border-radius:8px;padding:4px}
+  .atlas #spw:not(:has(.chip:not(.ok))){display:none}
+  .atlas #spminus{display:block;min-height:38px;width:100%;border:1px solid #d3e0f3;border-radius:9px;color:#153b75;background:#f4f8fe}
+  .atlas #spminus:disabled{opacity:.5}
+  .atlas :is(#spban,#pbban){font-size:14px!important;line-height:1.4}
+  .atlas :is(#spsvg,#lfsvg,#sssvg,#mfsvg,#ebsvg,#dtsvg,#bsvg,#cpsvg,#emsvg){width:100%;height:auto;display:block}
+  .atlas .sim .readout{font-size:14px;gap:5px 14px;flex-wrap:wrap;margin-block:10px}
+  .atlas #pbs,.atlas #tx{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .atlas :is(#pbs,#tx) button{flex:1 1 44%;min-height:40px;padding:6px 8px;font-size:13px;text-align:center}
+  .atlas #pbv{min-height:0!important;font-size:14px}
+  .atlas .stage-body .kit-range{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;margin:8px 0}
+  .atlas .kit-range input{grid-column:1/-1;height:32px;min-width:0;width:100%}
+  .atlas .row:has(#pbzero){margin:0 0 10px!important;gap:6px}
+  .atlas .row:has(#pbzero) button{flex:1;font-size:13px;padding:6px}
+  .atlas #lfq{margin-top:10px}
+  .atlas #fpool{flex-direction:row!important;align-items:stretch!important;flex-wrap:wrap}
+  .atlas #fpool .chip{flex:1 1 auto;justify-content:center}
+  .atlas #tube{max-height:210px!important}
+  .atlas .lab .logwrap{order:3;overflow:auto}
+  .atlas .spell>.pool,.atlas .spell>.tap-tip{order:1;align-self:start;margin-block:0}
+  .atlas .spell .chip.ok{display:none}
+  .atlas .eb-tray{flex-wrap:wrap;gap:6px;padding:8px}
+  .atlas .stage-body .eb-tag{padding:6px 9px;font-size:14px;display:inline-flex;align-items:center}
+  .atlas .stage-body .verdict{font-size:14px;line-height:1.48}
+  .atlas .stage-body .tbl{overflow-wrap:anywhere}
+  .atlas :is(input[type=text],input[type=number],textarea,select){font-size:16px}
+  .atlas .side a{min-height:38px}
+  .atlas .topbar :is(.home-btn,.music-btn){min-width:38px;min-height:38px}
+  body.atlas.studio-v1 .studio-mast .tabbar.journey-bar button{min-height:35px}
+  .atlas .tc-rate .rseg button{min-height:40px}
+  .atlas .fc-foot button,.atlas .fc-tools button{min-height:38px}
+}
+@media(max-width:600px){
+  body.atlas.studio-v1 .studio-mast{padding-block:12px!important;margin-bottom:12px!important}
+  .atlas .stage-body .stage.ws-game-stage .stage{padding:5px!important}
+  .atlas .stage-body :is(.match2 .pool,.bins .items){gap:5px}
+  .atlas .stage-body .pool .fi{margin:0}
+  .atlas .stage-body .pool .fi svg{width:17px;height:17px}
+  .atlas .stage-body .chip{padding:6px 7px;font-size:13px}
+  .atlas .stage-body .match2 .chip{font-size:14px}
+  .atlas .stage-body .pool .chip.ok{display:none}
+  .atlas .stage-body .spell .tbdiagram{width:100%;max-height:58vh!important}
+}
+.diagram-tools{display:none}
+@media(max-width:960px){
+  .atlas .diagram-tools{display:flex;align-items:center;gap:8px;margin-bottom:5px;min-width:0;color:#385678;font:500 13px/1.3 Inter,"Segoe UI",sans-serif}
+  .atlas .diagram-tools button{flex:none;margin-left:auto;background:#fff;border:1px solid #becfe7;color:#1d477f;font-size:13px;font-weight:600;border-radius:8px;min-height:36px;padding:4px 12px}
+  .atlas .diagram-tools input:not([hidden]){display:block;min-width:0;flex:1;height:32px;accent-color:#245da7}
+  .atlas .diagram-tools input[hidden],.atlas .diagram-tools:has(button[aria-pressed=true]) span{display:none}
+  body.atlas.studio-v1 .stage svg.detail-view,body.atlas.maths svg.mstage.detail-view{
+    width:100%!important;height:auto!important;max-height:none!important;overflow:hidden!important
+  }
+  .atlas #spstage .diagram-tools{margin-bottom:0}
+  .atlas .stage-body .eb-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .atlas .eb-st{display:grid;grid-template-columns:46% 1fr;gap:6px 10px;padding:10px}
+  .atlas .eb-st header,.atlas .eb-st.done .eb-out{grid-column:1/-1}
+  .atlas .eb-st.done svg,.atlas .eb-st.busy svg{grid-column:1/-1;max-height:115px}
+  .atlas .eb-st .eb-out{min-height:0;align-self:center;font-size:13px}
+  .atlas .eb-st .eb-drop{font-size:13px;padding:6px}
+  .atlas .eb-grid+.verdict,.atlas .stage-body .eb-tray+.verdict{font-size:14px}
+  .atlas .stage-body .eb-tray .eb-lbl{display:none}
+  .atlas .stage-body .eb-tray{gap:5px;padding:5px}
+  .atlas .stage-body .eb-tag{font-size:13px;padding:6px;flex:auto;text-align:center;justify-content:center}
+  .atlas .stage-body .dm-zones{gap:6px}
+  .atlas .stage-body .dm-z{padding:7px}
+  .atlas .stage-body .dm-fig{max-height:41vh}
+  .atlas .stage-body .spell-side:has(#lps)>p:first-of-type{display:none}
+  .atlas #spw+.btn{margin-bottom:6px}
+  .atlas .sim:has(#spstage) .readout{display:flex;justify-content:space-between;gap:4px;margin:7px 0}
+  .atlas .stage-body .sim:has(#spstage) .readout span{font-size:13px}
+  .atlas .stage-body .sim:has(#spstage) .readout b{font-size:15px}
+  .atlas .stage-body .lab>.controls .choices{display:flex;flex-wrap:wrap;gap:5px}
+  .atlas .stage-body .lab>.controls .choices button{padding:6px 9px}
+  .atlas .stage-body .lab>.controls .row:has(#run){margin-top:8px!important}
+  .atlas .stage-body #run{width:100%;justify-content:center}
+  .atlas .stage-body .kit-range input[type=range]{touch-action:pan-y}
+  .atlas .stage-body .stage svg:not(.detail-view):is(#spsvg,#fsvg,#dtsvg,#tsvg){touch-action:pan-y}
+}
+@media(max-width:480px){
+  .atlas .stage-body #spw{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .atlas .mobile-activity{scroll-margin-top:59px}
+  .atlas .stage-body .lab .logwrap{max-width:100%}
+}
+.lab-actions{display:none}
+@media(max-width:960px){
+  .atlas .lab-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px}
+  .atlas .lab-actions:empty{display:none}
+  .atlas .lab-actions button{flex:1;min-height:42px;background:#153562;color:white;border:none;border-radius:9px;font-size:15px;font-weight:600}
+  .atlas .lab-prompt{flex-basis:100%;font-size:14px;color:#19355c;line-height:1.45}
+  .atlas #mfban,.atlas .stage-body:has(#mfsvg)>.insp-sub{display:none}
+  .atlas .hk-wig{animation:none!important}
+  body.atlas.studio-v1 .stage-body .lab>.logwrap{order:3!important}
+  .atlas #bstage{display:flex;flex-direction:column;touch-action:pan-y!important}
+  .atlas #bcap{order:2;margin:8px 0 0!important;font-size:14px}
+  .atlas #bsvg{order:1}
+  .atlas .stage-body:has(#bstage)>.insp-sub{display:none}
+  .atlas .stage-body:has(#bcap) .diagram-tools{order:0}
+  .atlas .stage-body .ws-game-stage:has(#bstage){display:flex;flex-direction:column}
+  .atlas .stage-body #bstage+.row{order:-1;gap:6px!important;margin:6px!important}
+  .atlas .stage-body #bstage+.row>div{width:100%!important}
+}
+@media(max-width:760px){
+  .atlas main.fc{padding:8px 10px;min-height:calc(100dvh - 55px)}
+  .atlas .fc-head{gap:8px;justify-content:space-between}
+  .atlas .fc-head .fc-day{font-size:13px}
+  .atlas .fc-dots{gap:4px}
+  .atlas .fc-dot{height:26px;width:26px}
+  .atlas .fc-tools{width:100%;justify-content:space-between;gap:4px;flex-wrap:wrap}
+  .atlas .fc-tools .fc-time{font-size:15px}
+  .atlas .fc-tools :is(button,select){padding:4px 7px}
+  .atlas .fc-card:not(.fc-intro){padding:12px;min-width:0}
+  .atlas .fc-top{flex-wrap:wrap;font-size:12px;gap:4px 8px}
+  .atlas .fc-top .fc-md{flex-basis:100%;order:4}
+  .atlas .fc-top .fc-n{white-space:nowrap;margin-left:auto}
+  .atlas .fc-q{font-size:clamp(19px,5.1vw,24px);line-height:1.28}
+  .atlas .fc-listen{height:38px;width:38px;flex:none;justify-content:center}
+  .atlas .fc-listen span{display:none}
+  .atlas .fc-img img{max-height:25vh}
+  .atlas .fc-recall :is(.fc-img,.fc-say,.fc-input){flex:auto;min-width:0}
+  .atlas .fc-recall .fc-body,.atlas .fc-say{gap:10px}
+  .atlas .fc-input textarea{min-height:76px;font-size:16px}
+  .atlas .fc-foot{flex-wrap:wrap;gap:6px}
+  .atlas .fc-foot button{min-height:42px}
+  .atlas .fc-foot .fc-k{display:none}
+  .atlas .tc-grid{grid-template-columns:minmax(0,1fr)}
+  .atlas .tc-plan{position:static}
+}

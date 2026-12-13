@@ -22,10 +22,14 @@ window.HookeWidgets = (function(){
     for(let k=0;k<n;k++){ const a=t+k*p; b+=`M${cx+R} ${a} C${cx+R*.4} ${a-3} ${cx-R*.4} ${a+p*.5-3} ${cx-R} ${a+p*.5} `; f+=`M${cx-R} ${a+p*.5} C${cx-R*.4} ${a+p*.5+4} ${cx+R*.4} ${a+p+4} ${cx+R} ${a+p} `; }
     return `<path d="M${cx} ${y0} L${cx} ${t} L${cx+R} ${t}" fill="none" stroke="${INK}" stroke-width="2.5"/><path d="${b}" fill="none" stroke="#9ca3af" stroke-width="2.5" stroke-linecap="round"/><path d="${f}" fill="none" stroke="url(#mfsteel)" stroke-width="3.6" stroke-linecap="round"/><path d="M${cx+R} ${t+h} L${cx} ${t+h} L${cx} ${y1}" fill="none" stroke="${INK}" stroke-width="2.5"/>`; }
   // move a persistent SVG group with the pointer; drop(x,y) returns true to keep it where it is
-  function grab(g,svg,{can,drop,home}){ let off=null;
-    K.svgDrag(g,svg,{start(p){ if(can&&!can()){ off=null; shake(g); return; } const h=home(); off={x:p.x-h.x,y:p.y-h.y}; g.style.transition='none'; },
+  const tapActions=new WeakMap();
+  function grab(g,svg,{can,drop,home,tap}){ let off=null,origin;
+    if(tap) tapActions.set(g,()=>{if(can&&!can())return;const dest=tap();if(dest)drop(dest.x,dest.y);});
+    g.addEventListener('pointercancel',()=>{if(off){off=null;back(g,home());}});
+    K.svgDrag(g,svg,{start(p){ origin=p; if(can&&!can()){ off=null; shake(g); return; } const h=home(); off={x:p.x-h.x,y:p.y-h.y}; g.style.transition='none'; },
       move(x,y){ if(!off) return; g.setAttribute('transform',`translate(${x-off.x} ${y-off.y})`); },
-      end(p){ if(!off) return; const ok=drop(p.x-off.x,p.y-off.y); off=null; if(!ok) back(g,home()); }}); }
+      end(p){ if(!off) return; const dest=tap&&window.matchMedia('(max-width:960px)').matches&&Math.hypot(p.x-origin.x,p.y-origin.y)<12?tap():null;
+        const ok=dest?drop(dest.x,dest.y):drop(p.x-off.x,p.y-off.y); off=null; if(!ok) back(g,home()); }}); }
   function back(g,h){ const m=/translate\(([-\d.]+) ([-\d.]+)\)/.exec(g.getAttribute('transform')||'')||[0,h.x,h.y], x0=+m[1], y0=+m[2], st=performance.now();
     const run=t=>{ const k=Math.min(1,(t-st)/260), q=1-(1-k)**3; g.setAttribute('transform',`translate(${x0+(h.x-x0)*q} ${y0+(h.y-y0)*q})`); if(k<1) requestAnimationFrame(run); }; requestAnimationFrame(run); }
   // damped spring motion of a length value
@@ -54,8 +58,17 @@ window.HookeWidgets = (function(){
     $('#mfruler').innerHTML=r+`<text x="${RX-18}" y="${yOf(25)+24}" text-anchor="middle" font-size="13" fill="${MUTED}">cm</text>`;
     $('#mforig').innerHTML=`<line x1="${RX}" y1="${yOf(L0)}" x2="${CX+40}" y2="${yOf(L0)}" stroke="${OK}" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${CX+22}" y="${yOf(L0)-7}" font-size="13" font-weight="700" fill="${OK}" ${halo}>original length 5 cm</text>`;
     // prompt on the diagram (top right)
-    function ban(html,bad){ $('#mfban').innerHTML=`<foreignObject x="290" y="2" width="384" height="84"><div xmlns="http://www.w3.org/1999/xhtml" style="font:15px/1.4 Inter,'Segoe UI',sans-serif;color:${bad?BAD:INK};border-left:4px solid ${bad?BAD:'var(--accent)'};background:${bad?'#fef2f2':'var(--accent-soft)'};padding:7px 10px">${html}</div></foreignObject>`; }
-    function button(label,fn){ if(!label) return; const f=$('#mfban div'); f.insertAdjacentHTML('beforeend',` <button class="btn small" id="mfgo" style="margin-left:6px">${label}</button>`); $('#mfgo').onclick=fn; }
+    const phone=document.createElement('div');
+    phone.className='lab-actions';svg.after(phone);
+    function ban(html,bad){
+      phone.innerHTML='<div class="lab-prompt">'+html+'</div>';
+      const subject=st==='cal'?items.w:st==='hang'||st==='final'?items[box().id]:st==='fill'?pile:null;
+      if(subject&&!bad){
+        const btn=document.createElement('button');btn.type='button';
+        btn.textContent=st==='cal'?'Hang 1 N':st==='fill'?'Add a 1 N brick':'Hang box '+box().id;
+        btn.onclick=()=>tapActions.get(subject)?.();phone.append(btn);
+      } $('#mfban').innerHTML=`<foreignObject x="290" y="2" width="384" height="84"><div xmlns="http://www.w3.org/1999/xhtml" style="font:15px/1.4 Inter,'Segoe UI',sans-serif;color:${bad?BAD:INK};border-left:4px solid ${bad?BAD:'var(--accent)'};background:${bad?'#fef2f2':'var(--accent-soft)'};padding:7px 10px">${html}</div></foreignObject>`; }
+    function button(label,fn){ if(!label) return; const f=$('#mfban div'); f.insertAdjacentHTML('beforeend',` <button class="btn small" id="mfgo" style="margin-left:6px">${label}</button>`); $('#mfgo').onclick=fn;const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.onclick=fn;phone.append(btn); }
     // things on the shelf
     const HOME={w:{x:495,y:366}}; BOX.forEach((b,i)=>HOME[b.id]={x:i<3?545+i*45:495,y:360});
     const items={};
@@ -111,7 +124,7 @@ window.HookeWidgets = (function(){
       pile.style.display=found.cal&&st!=='scale'&&st!=='final'&&st!=='end'?'':'none'; pile.setAttribute('transform',`translate(${PH.x} ${PH.y})`);
       pile.innerHTML=`<g ${on&&bricks===0?'class="hk-wig"':''}><rect x="-4" y="6" width="${BW}" height="${PER*PX-2}" fill="#4ade80" stroke="${OK}" stroke-width="1.5" opacity=".5"/><rect x="0" y="0" width="${BW}" height="${PER*PX-2}" fill="#4ade80" stroke="${OK}" stroke-width="1.5"/><text x="${BW/2}" y="${PER*PX/2+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">1 N</text></g>
         <text x="${BW+10}" y="10" font-size="13" font-weight="700" fill="${OK}">1 N brick</text><text x="${BW+10}" y="27" font-size="13" fill="${MUTED}">= 2 cm of stretch</text>`; }
-    grab(pile,svg,{home:()=>PH,can:()=>st==='fill',drop(x,y){ const f=box().f;
+    grab(pile,svg,{home:()=>PH,tap:()=>({x:BX,y:yOf(L0)}),can:()=>st==='fill',drop(x,y){ const f=box().f;
       if(Math.abs(x+BW/2-(BX+BW/2))>70||y<yOf(L0)-50||y>yOf(L0+f*PER)+40) return false;
       if(bricks>=f){ ban('The extension is already full.',true); return false; }
       bricks++; pile.setAttribute('transform',`translate(${PH.x} ${PH.y})`); drawRead();
@@ -144,16 +157,16 @@ window.HookeWidgets = (function(){
     function next(){ const b=box(); hung=null; back(items[b.id],HOME[b.id]); items[b.id].style.opacity=.45; setLen(L0); bricks=0; moved=false; reading=0;
       $('#mfcalc').innerHTML=''; if(bi===2){ st='scale'; drawScale(); drawTags(); } else { bi++; st='hang'; } drawBricks(); prompt(); }
     // hanging things on the hook
-    Object.entries(items).forEach(([id,g])=>grab(g,svg,{home:()=>HOME[id],
+    Object.entries(items).forEach(([id,g])=>grab(g,svg,{home:()=>HOME[id],tap:()=>({x:CX,y:yOf(len)+30}),
       can:()=>hung!==id&&!found[id]&&!(id==='w'&&found.cal),
       drop(x,y){ const h={x:CX,y:yOf(len)+30}; if(Math.hypot(x-h.x,y-h.y)>75) return false;
         if(st==='cal'&&id!=='w'){ ban('First hang the <b>1 N</b> weight, so you know how far 1 N stretches it.',true); return false; }
         if((st==='hang'||st==='final')&&id!==box().id){ ban(`Hang <b>box ${box().id}</b> next.`,true); return false; }
         if(!['cal','hang','final'].includes(st)) return false;
         hung=id; g.setAttribute('transform',`translate(${CX} ${yOf(len)+(id==='w'?24:30)})`);
-        if(id==='w'){ st='calshow'; setLen(L0+PER); prompt(); setTimeout(()=>drawCal(true),900);
-          setTimeout(()=>{ if(!el.isConnected) return; $('#mfbricks').innerHTML=brick(0); },700);
-          setTimeout(()=>{ if(!el.isConnected) return; found.cal=1; drawCal(); hung=null; back(g,HOME.w); g.style.opacity=.45; setLen(L0); $('#mfbricks').innerHTML=''; st='hang'; prompt(); },3400); }
+        if(id==='w'){ st='calshow'; setLen(L0+PER); prompt(); setTimeout(()=>{if(svg.isConnected)drawCal(true);},900);
+          setTimeout(()=>{ if(!svg.isConnected) return; $('#mfbricks').innerHTML=brick(0); },700);
+          setTimeout(()=>{ if(!svg.isConnected) return; found.cal=1; drawCal(); hung=null; back(g,HOME.w); g.style.opacity=.45; setLen(L0); $('#mfbricks').innerHTML=''; st='hang'; prompt(); },3400); }
         else if(st==='final'){ setLen(L0+box().f*PER); setTimeout(()=>{ st='end'; items.D.querySelector('text:last-child').textContent='4 N'; prompt(); drawSpring(); },900); }
         else { setLen(L0+box().f*PER); st='read'; prompt(); }
         wig(); return true; }}));
@@ -202,6 +215,14 @@ window.HookeWidgets = (function(){
       $('#ebgraph').innerHTML=s; }
     // chips to drag into the extension cell
     let chips=[];
+    const controls=document.createElement('div');
+    controls.className='lab-actions';svg.after(controls);
+    function weightButton(){
+      controls.replaceChildren();
+      if(n===8)return;
+      const btn=document.createElement('button');btn.type='button';btn.textContent='Add 1 N';
+      btn.onclick=()=>tapActions.get(wg)();controls.append(btn);
+    }
     function makeChips(){ const i=n, right=D[i]-50, alt=i===1?D[2]-50:D[i]-D[i-1];
       const vals=[right,D[i],alt].sort((a,b)=>a-b); $('#ebchips').innerHTML=''; chips=[];
       $('#ebcalc').innerHTML=`<g transform="translate(${TX} 382)"><text x="0" y="0" font-size="13" fill="${MUTED}">extension = measured length − original length</text>
@@ -209,13 +230,15 @@ window.HookeWidgets = (function(){
       vals.forEach((v,k)=>{ const home={x:TX+k*66,y:418}; const g=el$('g',{class:'hk-grab',transform:`translate(${home.x} ${home.y})`});
         g.innerHTML=`<g class="${k===vals.indexOf(right)&&false?'':''}"><rect x="0" y="0" width="56" height="30" rx="3" fill="#fff" stroke="${INK}" stroke-width="1.5" stroke-dasharray="4 2"/><text x="28" y="20" text-anchor="middle" font-size="15" font-weight="700">${v}</text></g>`;
         $('#ebchips').appendChild(g); chips.push(g);
-        grab(g,svg,{home:()=>home,drop(x,yy){ const sl=$('#ebslot'); if(!sl) return false; const sx=+sl.getAttribute('x'), sy=+sl.getAttribute('y');
+        grab(g,svg,{home:()=>home,tap:()=>{const slot=$('#ebslot');return slot&&{x:+slot.getAttribute('x'),y:+slot.getAttribute('y')};},drop(x,yy){ const sl=$('#ebslot'); if(!sl) return false; const sx=+sl.getAttribute('x'), sy=+sl.getAttribute('y');
           if(Math.abs(x+28-(sx+28))>60||Math.abs(yy+15-(sy+12))>34) return false;
           if(v!==right){ msg(v===D[i]?`${v} is the <measured length>. Take away the original 50 mm.`:i===1?`${v} is the extension for the <next row>. Check you are on the ${i} N row.`:`${v} is how much it grew since the <last row>. Measure from the original 50 mm.`); return false; }
           done(); return true; }}); });
+      controls.innerHTML='<div class="lab-prompt">Length '+D[n]+' mm. Choose the extension in mm.</div>';
+      chips.forEach((g,k)=>{const btn=document.createElement('button');btn.type='button';btn.textContent=String(vals[k]);btn.onclick=()=>tapActions.get(g)();controls.append(btn);});
       chips[0]&&chips[0].firstElementChild.classList.add('hk-wig'); }
     function msg(s){ $('#ebmsg').innerHTML=s?`<text x="${TX}" y="472" font-size="14" fill="${BAD}">${s.replace(/<([^>]+)>/g,'<tspan font-weight="700">$1</tspan>')}</text>`:''; }
-    function done(){ ext[n]=D[n]-50; wait=false; msg(''); $('#ebchips').innerHTML=''; $('#ebcalc').innerHTML=''; table(); graph(); drawBand();
+    function done(){ weightButton();ext[n]=D[n]-50; wait=false; msg(''); $('#ebchips').innerHTML=''; $('#ebcalc').innerHTML=''; table(); graph(); drawBand();
       const p=$('#ebgraph').lastElementChild; p&&p.animate([{opacity:0},{opacity:1}],{duration:400});
       if(n===8) check(); else hint(); }
     function hint(){ $('#ebcalc').innerHTML=`<text x="${TX}" y="420" font-size="14" font-weight="700" fill="${BLUE}">← drag the next 1 N weight onto the hanger</text>`; }
@@ -228,11 +251,11 @@ window.HookeWidgets = (function(){
     // the 1 N weight to drag
     const WH={x:150,y:440}, wg=$('#ebw');
     function drawW(){ wg.setAttribute('transform',`translate(${WH.x} ${WH.y})`); wg.innerHTML=n<8?`<g class="${n===0?'hk-wig':''}"><rect x="-22" y="-6" width="44" height="18" rx="2" fill="url(#ebmass)" stroke="${INK}"/><text x="0" y="8" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">1 N</text></g><text x="28" y="8" font-size="12" fill="${MUTED}">×${8-n}</text>`:''; }
-    grab(wg,svg,{home:()=>WH,can:()=>n<8&&!wait,drop(x,yy){ const b=y(len); if(Math.abs(x-CX)>60||yy<b-40||yy>b+130) return false;
+    grab(wg,svg,{home:()=>WH,tap:()=>({x:CX,y:y(len)+16}),can:()=>n<8&&!wait,drop(x,yy){ const b=y(len); if(Math.abs(x-CX)>60||yy<b-40||yy>b+130) return false;
       n++; wait=true; drawW(); setLen(D[n]); table(); makeChips(); return true; }});
     // when the weight can't be used yet, say why
     wg.addEventListener('pointerdown',()=>{ if(wait) msg('First drag the extension for this row into the table.'); });
-    drawBand(); table(); graph(); drawW(); hint();
+    drawBand(); table(); graph(); drawW(); hint();weightButton();
   }
 
   /* ---------------- Results detective ---------------- */

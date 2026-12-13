@@ -25,6 +25,7 @@
   function stage(el,w,hgt,cls=''){
     el.innerHTML=`<svg class="mstage ${cls}" viewBox="0 0 ${w} ${hgt}" role="img"><g class="layer"></g></svg>`;
     const svg=el.querySelector('svg'), layer=svg.querySelector('.layer');
+    window.Engine?.diagramZoom?.(svg);
     return { svg, draw(html){ layer.innerHTML=html; },
       onDrag(fn){ svg.addEventListener('pointerdown',e=>{
         const t=e.target.closest('[data-h]'); if(!t) return; e.preventDefault(); const name=t.dataset.h; svg.classList.add('dragging');

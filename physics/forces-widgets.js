@@ -114,7 +114,7 @@ window.ForcesWidgets = (function(){
         :r<0?`Push (${p} N) is smaller than friction (${f} N): the resultant force is <b>backwards</b>, so the book <b>slows down</b>. While it is still sliding, friction stays at ${f} N.`
         :`Push = friction (${f} N): the <b>resultant force is zero</b>, so the book keeps moving at a <b>steady speed</b>.`; }
     function mark(i){ if(i>=0) done[i]=true; [...$('#pbst').children].forEach((li,k)=>{ li.classList.toggle('done',done[k]); li.classList.toggle('on',!done[k]&&done.slice(0,k).every(Boolean)); });
-      stepBanner($('#pbban'),done,['Push <b>gently</b>: drag the <b>Push force</b> slider in the panel to a small force. Does the book move?','Push <b>harder</b>: keep dragging the slider up until the book <b>moves</b>.','<b>Let go</b>: drag the slider back to 0 N (or press <b>Let go</b>) and watch the book.'],'Now choose another <b>surface</b> in the panel and compare when the book starts to move.',[()=>el.querySelector('.kit-range'),()=>el.querySelector('.kit-range'),()=>$('#pbzero'),()=>$('#pbs')]); }
+      stepBanner($('#pbban'),done,['Push <b>gently</b>: drag the <b>Push force</b> slider to a small force. Does the book move?','Push <b>harder</b>: keep dragging the slider up until the book <b>moves</b>.','<b>Let go</b>: drag the slider back to 0 N (or press <b>Let go</b>) and watch the book.'],'Now choose another <b>surface</b> in the panel and compare when the book starts to move.',[()=>el.querySelector('.kit-range'),()=>el.querySelector('.kit-range'),()=>$('#pbzero'),()=>$('#pbs')]); }
     function log(){ if(logged[S.n]) return; const tb=$('#pblog'); if(!Object.keys(logged).length) tb.innerHTML=''; logged[S.n]=1;
       tb.insertAdjacentHTML('beforeend',`<tr><td>${S.n}</td><td class="mono">${push} N</td></tr>`); }
     const bookStage=$('#pbsvg');
@@ -177,7 +177,7 @@ window.ForcesWidgets = (function(){
         K.arrow(LX,y+20,LX,y+20+WL,W,5,11)+`<text x="${LX-10}" y="${y+16+WL}" text-anchor="end" font-size="15" font-weight="700" fill="${W}" paint-order="stroke" stroke="#eef3e6" stroke-width="4">weight</text>`+
         (A>3?K.arrow(LX,y-20,LX,y-20-A,AIR,5,11)+`<text x="${LX+10}" y="${y-14-A}" font-size="15" font-weight="700" fill="${AIR}" paint-order="stroke" stroke="#eef3e6" stroke-width="4">air resistance</text>`:'');
       // on the diagram: a "drag me" cue beside the leaf while it should be dragged
-      $('#lfhint').innerHTML=asking?(bt=>`<g><rect x="22" y="${bt}" width="146" height="42" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/><text x="95" y="${bt+17}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">Answer the question</text><text x="95" y="${bt+34}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">in the panel to go on →</text></g>`)(y+124>314?y-126:y+82):dragging?`<g class="tgt"><text x="${LX-32}" y="${y+2}" text-anchor="end" font-size="14" font-weight="700" fill="${PUSH}" paint-order="stroke" stroke="#e3f1ff" stroke-width="4">move</text>${K.arrow(LX-46,y+8,LX-46,y+38,PUSH,3,8)}</g>`:'';
+      $('#lfhint').innerHTML=asking?(bt=>`<g><rect x="22" y="${bt}" width="146" height="42" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/><text x="95" y="${bt+17}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">Answer the question</text><text x="95" y="${bt+34}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">to go on</text></g>`)(y+124>314?y-126:y+82):dragging?`<g class="tgt"><text x="${LX-32}" y="${y+2}" text-anchor="end" font-size="14" font-weight="700" fill="${PUSH}" paint-order="stroke" stroke="#e3f1ff" stroke-width="4">move</text>${K.arrow(LX-46,y+8,LX-46,y+38,PUSH,3,8)}</g>`:'';
       $('#lfgraph').innerHTML=graph(); marks();
       $('#lfa').textContent=Math.round(air*100)+'%'; $('#lfres').textContent=eq?'zero (balanced)':'down'; }
     let pulse=null;
@@ -203,7 +203,7 @@ window.ForcesWidgets = (function(){
     const L0=5, PER=2, LIMIT=7, MAXW=9, PX=8, TOP=24; let n=0, perm=0, peak=0; const pts=[[0,0]], unl=[];
     el.innerHTML=`<div class="sim"><div class="ctl">
         <h4 style="margin-top:0">Weights</h4><p class="hint" style="margin:0 0 6px">Drag one onto the spring. Tap the spring’s weights to take one off.</p>
-        <div class="pool" id="spw"></div>
+        <div class="pool" id="spw"></div><button type="button" class="btn small" id="spminus" disabled>Remove 1 N</button>
         <ol class="steps-list" id="spst" hidden><li>Add weights one at a time, up to 7 N.</li><li>Add an 8th and a 9th weight.</li><li>Take all the weights off.</li></ol>
         <div class="row" style="margin-top:8px"><button class="btn ghost small" id="spoff">Take all the weights off</button><button class="btn ghost small" id="spnew">Use a fresh spring</button></div></div>
       <div><div id="spban" ${BAN}></div><div class="stage hook" id="spstage" style="position:relative"><svg viewBox="0 0 500 380" id="spsvg" aria-label="A spring with weights, a ruler and a force–extension graph"><defs><linearGradient id="spsteel" ><stop offset="0" stop-color="#203556"/><stop offset="0.25" stop-color="#7c97b6"/><stop offset="0.5" stop-color="#dfedff"/><stop offset="0.75" stop-color="#738fae"/><stop offset="1" stop-color="#304967"/></linearGradient><linearGradient id="sprail" x2="0" y2="1"><stop offset="0" stop-color="#395370"/><stop offset="0.3333333333333333" stop-color="#dae6f8"/><stop offset="0.6666666666666666" stop-color="#819cbc"/><stop offset="1" stop-color="#263a53"/></linearGradient><linearGradient id="spmass" ><stop offset="0" stop-color="#142543"/><stop offset="0.25" stop-color="#48688e"/><stop offset="0.5" stop-color="#243d60"/><stop offset="0.75" stop-color="#1f3556"/><stop offset="1" stop-color="#10213f"/></linearGradient><linearGradient id="spRulerPaint" ><stop offset="0" stop-color="#e4ae54"/><stop offset="0.3333333333333333" stop-color="#ffda89"/><stop offset="0.6666666666666666" stop-color="#ffedbc"/><stop offset="1" stop-color="#ffe5a2"/></linearGradient></defs>
@@ -225,7 +225,7 @@ window.ForcesWidgets = (function(){
     const chips=[...el.querySelectorAll('#spw .chip')];
     function step(){ const s=n===0&&pts.length>2&&perm?2:n>LIMIT?2:n===LIMIT?1:0; const done=[n>=LIMIT||perm>0,n>LIMIT||perm>0,perm>0&&n===0];
       [...$('#spst').children].forEach((li,i)=>{ li.classList.toggle('done',done[i]); li.classList.toggle('on',!done[i]&&done.slice(0,i).every(Boolean)); });
-      stepBanner($('#spban'),done,['← Drag the <b>1 N weights</b> from the <b>left</b> onto the spring, one at a time, up to <b>7 N</b>. Watch the graph.','✓ 7 N done. ← Now take <b>more weights from the left</b>: add an <b>8th</b> and a <b>9th</b>. Is the graph still a straight line?','Take <b>all the weights off</b> (tap the weights, or press the button). Does the spring go back?'],'The spring went past its <b>elastic limit</b>: it is stretched for good. Press <b>Use a fresh spring</b> to try again.',[()=>$('#spw'),()=>$('#spw'),null]); }
+      stepBanner($('#spban'),done,['Add <b>1 N</b> at a time up to <b>7 N</b>. Watch the graph.','✓ 7 N done. Now add an <b>8th</b> and a <b>9th</b>. Is the graph still a straight line?','Take <b>all the weights off</b> (tap the weights, or press the button). Does the spring go back?'],'The spring went past its <b>elastic limit</b>: it is stretched for good. Press <b>Use a fresh spring</b> to try again.',[()=>$('#spw'),()=>$('#spw'),null]); }
     function draw(){
       const e=cur(), len=L0+e, bot=TOP+len*PX, CX=125, R=13, coils=7, top=TOP+4, h=len*PX-14, pitch=h/coils;
       // a coiled spring drawn as a helix: lighter back half, darker front half of each turn
@@ -257,7 +257,7 @@ window.ForcesWidgets = (function(){
           <circle cx="${cx}" cy="${cy}" r="9" fill="none" stroke="${PUSH}" stroke-width="2.5"/>
           <text x="${n>4?cx-12:cx+14}" y="${n>4?cy-12:cy+(n?-12:22)}" text-anchor="${n>4?'end':'start'}" font-size="13" font-weight="700" fill="${PUSH}" paint-order="stroke" stroke="#fffdf8" stroke-width="4" class="mono">${n} N → ${e.toFixed(0)} cm</text>`; }
       g.innerHTML=gr;
-      $('#spf').textContent=n+' N'; $('#spl').textContent=len.toFixed(0)+' cm'; $('#spe').textContent=e.toFixed(0)+' cm';
+      $('#spminus').disabled=n===0; $('#spf').textContent=n+' N'; $('#spl').textContent=len.toFixed(0)+' cm'; $('#spe').textContent=e.toFixed(0)+' cm';
       $('#spv').innerHTML=n===0?(perm?`<span class="no">The spring did <b>not</b> go back to its original length.</span> It went past its <b>elastic limit</b>.`:'No force, no extension.')
         :n>LIMIT&&n>=peak?`<span class="no">Past the <b>elastic limit</b>.</span> The extension jumps and the point is off the straight line.`
         :perm?`Extension = <b>${e.toFixed(0)} cm</b>. It went past its <b>elastic limit</b>, so it is stretched for good: it will <b>not</b> go back to its original length.`
@@ -277,6 +277,7 @@ window.ForcesWidgets = (function(){
     function take(){ n--; if(perm){ const k=unl.findIndex(p=>p[0]===n); if(k<0) unl.push([n,cur()]); } draw(); }
     chips.forEach(c=>Engine.drag(c,{targets:'#spstage',onDrop:()=>add()}));
     K.cue(()=>chips.find(c=>c.style.display!=='none'),{watch:$('#spstage'),host:el,ring:true,to:$('#spdrop')});
+    $('#spminus').onclick=()=>{if(n) take();};
     $('#spoff').onclick=()=>{ for(let m=n-1;m>=0&&perm;m--){ if(unl.findIndex(p=>p[0]===m)<0) unl.push([m,m*PER+perm]); } n=0; draw(); };
     $('#spnew').onclick=()=>{ perm=0; peak=0; n=0; pts.length=0; pts.push([0,0]); unl.length=0; draw(); };
     draw();
