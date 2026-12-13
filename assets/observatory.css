@@ -9,6 +9,13 @@ body.observatory{background:#fafaf8!important;color:#132341;--ink:#132341;--gold
 .sky{overflow:hidden;background:radial-gradient(ellipse 45% 115% at 72% 57%,#214385,#101f48 72%,#0c1936);color:white}
 .horizon{position:relative;display:flex;align-items:center;min-height:clamp(320px,28vw,402px)}
 #orbit{position:absolute;width:60%;height:auto;right:-5%;top:50%;transform:translateY(-50%);pointer-events:none}
+#orbit canvas{display:block;width:100%}
+#orbit i{position:absolute;aspect-ratio:1;border-radius:50%}
+#orbit-toggle{position:absolute;right:4px;bottom:6px;z-index:1;width:44px;height:44px;border:0;background:transparent;color:#fff;cursor:pointer;padding:6px}
+#orbit-toggle:not([hidden]){display:grid;place-items:center}
+#orbit-toggle:before{content:"";grid-area:1/1;width:30px;height:30px;border-radius:50%;background:#0b1a39aa;border:1px solid #daeaff75}
+#orbit-toggle:after{content:"";grid-area:1/1;width:5px;height:11px;border-inline:3px solid;box-sizing:content-box}
+#orbit-toggle[data-paused]:after{width:0;height:0;border:6px solid transparent;border-right:0;border-left:10px solid;margin-left:3px}
 .intro{position:relative;padding:44px 0}
 .year,.meta strong{font:700 11px/1.5 Inter,"Segoe UI",sans-serif;letter-spacing:.14em;text-transform:uppercase}
 .year{color:var(--gold);display:flex;align-items:center;gap:12px}
@@ -59,7 +66,7 @@ body.observatory{background:#fafaf8!important;color:#132341;--ink:#132341;--gold
 }
 @media(max-width:720px){
   .horizon{flex-direction:column;text-align:center}
-  #orbit{position:static;transform:none;width:min(118%,490px);max-width:none;order:2;margin:-12px 0 -8px}
+  #orbit{position:relative;inset:auto;transform:none;width:min(118%,490px);max-width:none;order:2;margin:-12px 0 -8px}
   .intro{padding:32px 0 0}
   .year{justify-content:center}
   .year:before{display:none}
@@ -90,7 +97,7 @@ body.observatory{background:#fafaf8!important;color:#132341;--ink:#132341;--gold
 #sec-mat .cover img{height:auto;aspect-ratio:1.77}
 @media(max-width:900px){#orbit{width:64%;right:-9%}}
 @media(max-width:720px){
-  #orbit{width:min(110%,490px);margin:4px 0 8px}
+  #orbit{width:min(110%,490px);right:auto;margin:4px 0 8px}
   .cover img{height:auto;max-height:none;aspect-ratio:1.77;object-fit:cover}
 }
 @media(max-width:720px){

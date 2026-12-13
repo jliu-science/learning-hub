@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261212p">
-<link rel="stylesheet" href="assets/observatory.css?v=20261213m">
+<link rel="stylesheet" href="assets/observatory.css?v=20261213orbit">
 </head>
 <body class="observatory">
 <header class="topbar"><div class="wrap">
@@ -27,7 +27,8 @@
 <main>
   <section class="sky">
     <div class="wrap horizon">
-      <canvas id="orbit" width="1440" height="840" aria-hidden="true"></canvas>
+      <div id="orbit" aria-hidden="true"><canvas width="1440" height="840"></canvas></div>
+      <button id="orbit-toggle" type="button" aria-label="Pause animation" hidden></button>
       <div class="intro">
         <div class="year">Year 8 &nbsp; / &nbsp; Revision</div>
         <h1>Science <em>&amp;</em> Maths</h1>
@@ -126,7 +127,7 @@
     </div>
   </section>
 </main>
-<script src="assets/orbit.js"></script>
+<script src="assets/orbit.js?v=20261213orbit"></script>
 <footer>Your progress and pictures are saved in this browser. © 2026 jie · learning hub · All rights reserved</footer>
 
 <script src="assets/icons.js"></script>

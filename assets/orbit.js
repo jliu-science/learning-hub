@@ -1,6 +1,7 @@
-/* Original orbital illustration. Draw once, including the far and near halves of each ring. */
+/* Keep the textured planet static. Only the small moons and starlight move. */
 (()=>{
-  const c=document.querySelector('#orbit').getContext('2d');
+  const scene=document.querySelector('#orbit');
+  const c=scene.querySelector('canvas').getContext('2d');
   c.scale(2,2);
   let seed=728;
   const rand=()=> (seed=seed*16807%2147483647)/2147483647;
@@ -14,7 +15,8 @@
     disk(x,y,rand()**4*1.2+.25,'white');
   }
   c.globalAlpha=1;
-  for(const [x,y,r] of [[130,110,8],[548,282,6],[262,342,5],[488,53,5],[620,148,8],[338,48,3]]){
+  const stars=[[130,110,8],[548,282,6],[262,342,5],[488,53,5],[620,148,8],[338,48,3]];
+  for(const [x,y,r] of stars){
     c.fillStyle='#ffe6af';c.beginPath();c.moveTo(x,y-r);
     for(const k of [1,-1]){
       c.quadraticCurveTo(x,y,x+k*r*.76,y);c.quadraticCurveTo(x,y,x,y+k*r);
@@ -57,9 +59,6 @@
   rings(Math.PI);
   globe(0,0,121,['#edffff','#8ce3fc','#4083ed','#243db6','#0f1541'],true);
   rings(0);
-  globe(-288,63,24,['#fff4c2','#ffb353','#ca5331','#341639']);
-  globe(269,-77,15,['#fffce9','#ffd58b','#c0673a','#4b2250']);
-  disk(288,76,4,'#ffe4b1');disk(-154,-129,3,'#aedcff');
   c.restore();
   const img=c.getImageData(0,0,1440,840),d=img.data;
   for(let i=0;i<d.length;i+=4)if(d[i+3]){
@@ -67,4 +66,47 @@
     d[i]+=n;d[i+1]+=n;d[i+2]+=n;
   }
   c.putImageData(img,0,0);
+
+  const motions=[];
+  function sprite(x,y,r,background){
+    const el=document.createElement('i');
+    Object.assign(el.style,{left:(x-r)/720*100+'%',top:(y-r)/420*100+'%',width:2*r/720*100+'%',background});
+    scene.append(el);
+    return el;
+  }
+  function moon(a,b,r,phase,seconds,paint){
+    const el=sprite(365,207,r,paint);
+    // Translate in sprite widths so the track scales with the illustration.
+    const frames=Array.from({length:181},(_,i)=>{
+      const t=phase+tau*i/180, x=a*Math.cos(t), y=b*Math.sin(t);
+      const dx=x*Math.cos(.34)+y*Math.sin(.34),dy=y*Math.cos(.34)-x*Math.sin(.34);
+      return {transform:`translate(${dx*50/r}%,${dy*50/r}%) scale(${1+.1*Math.sin(t)})`};
+    });
+    el.style.transform=frames[0].transform;
+    motions.push(el.animate(frames,{duration:seconds*1000,iterations:Infinity}));
+  }
+  moon(338,145,23,2.65,58,'radial-gradient(circle at 24% 30%,#fff6ce,#ffbb5c 31%,#ca542e 62%,#431a40 88%)');
+  moon(300,123,15,-.52,41,'radial-gradient(circle at 21% 30%,#fffce9,#ffd58b 29%,#c0673a 60%,#4b2250 88%)');
+  moon(338,145,4,.55,58,'#ffe4b1');
+  moon(300,123,3,4.15,41,'#aedcff');
+  stars.forEach(([x,y,r],i)=>{
+    const glow=sprite(x,y,r*2.3,'radial-gradient(#fff8de 3%,#ffdc8490 18%,transparent 69%)');
+    motions.push(glow.animate([{opacity:.05,transform:'scale(.55)'},{opacity:.9,transform:'scale(1.2)'}],
+      {duration:1700+i*240,delay:-i*730,direction:'alternate',iterations:Infinity,easing:'ease-in-out'}));
+  });
+  const preference=matchMedia('(prefers-reduced-motion: reduce)');
+  const toggle=document.querySelector('#orbit-toggle');
+  let paused=preference.matches,visible=true;
+  function sync(){
+    motions.forEach(m=>paused||!visible||document.hidden?m.pause():m.play());
+    toggle.toggleAttribute('data-paused',paused);
+    toggle.title=paused?'Play animation':'Pause animation';
+    toggle.setAttribute('aria-label',toggle.title);
+  }
+  toggle.hidden=false;
+  toggle.onclick=()=>{paused=!paused;sync()};
+  preference.onchange=()=>{paused=preference.matches;sync()};
+  document.addEventListener('visibilitychange',sync);
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(scene);
+  sync();
 })();
