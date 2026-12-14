@@ -1,727 +1,2608 @@
 <!doctype html>
 <html lang="en-GB">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coast or stop? · Learning Hub</title>
+<title>Motion Lab · Coast or stop?</title>
 <style>
-*{box-sizing:border-box}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
 :root{
-  --bg:#f4f7fb;
-  --ink:#132645;
-  --muted:#566a88;
-  --navy:#0c1936;
-  --gold:#ffc857;
-  --gold-edge:#d99a1e;
-  --teal:#0d9488;
-  --teal-soft:#e8faf7;
-  --coral:#ea6a47;
-  --coral-soft:#fff1eb;
-  --blue:#2563eb;
-  --blue-soft:#edf3ff;
+  --bg:#0B1224;
+  --bg-deep:#070D1B;
+  --surface:#121E38;
+  --surface-hi:#162546;
+  --surface-stage:#0F1A34;
+  --line:rgba(182,208,247,.13);
+  --line-hi:rgba(182,208,247,.26);
+  --text:#F1F5FB;
+  --muted:#9BAEC9;
+  --dim:#6E82A1;
+  --cyan:#52E5D4;
+  --cyan-deep:#15B8A6;
+  --gold:#FFCA68;
+  --gold-deep:#D6972A;
+  --coral:#FF8A65;
+  --coral-deep:#D45F3B;
+  --ok-bg:rgba(82,229,212,.11);
+  --ok-line:rgba(82,229,212,.45);
+  --warn-bg:rgba(255,202,104,.10);
+  --warn-line:rgba(255,202,104,.42);
+  --radius-lg:20px;
+  --radius-md:14px;
+  --radius-sm:10px;
 }
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 
-/* Clean minimal header */
-.topbar{background:#ffffff;border-bottom:1px solid #e3eaf4;position:sticky;top:0;z-index:30}
-.topbar-in{max-width:1580px;margin:auto;padding:10px clamp(16px,3.5vw,52px);display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:inline-flex;align-items:center;gap:9px;font:700 17px/1 Georgia,serif;color:var(--ink);text-decoration:none;white-space:nowrap}
-.brand svg{width:28px;height:28px;flex:0 0 28px}
-.nav-steps{display:flex;align-items:center;gap:6px}
-.n-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;color:var(--muted);text-decoration:none;transition:background .15s,color .15s}
-.n-pill:hover{background:#eef3fa;color:var(--ink)}
-.n-dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:800;background:#e4ebf5;color:var(--ink);transition:background .2s,color .2s}
-.n-pill.done{color:var(--ink)}
-.n-pill.done .n-dot{background:var(--gold);color:var(--navy)}
-.kicker{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#3d5a84;background:#edf3fb;padding:5px 11px;border-radius:999px;white-space:nowrap}
-
-/* Compact panoramic procedural-canvas-art Observatory Hero */
-.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 74% 50%,#1f4280 0%,#0f2045 54%,#071024 100%);color:#f6f9ff}
-#hero-art{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-#hero-art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#hero-art .spark{position:absolute;border-radius:50%;will-change:transform,opacity}
-.hero-in{position:relative;z-index:2;width:100%;max-width:1580px;margin:auto;padding:clamp(20px,2.5vw,30px) clamp(16px,3.5vw,52px);min-height:clamp(165px,14.5vw,200px);display:flex;align-items:center}
-.hero-copy{max-width:560px}
-.hero h1{font:normal clamp(34px,4vw,52px)/1.03 Georgia,serif;margin:0 0 8px;color:#ffffff;letter-spacing:-.02em;text-shadow:0 6px 24px rgba(4,10,26,.45)}
-.hero h1 em{font-style:italic;color:var(--gold)}
-.intro{margin:0;color:#d6e4fb;font-size:clamp(14.5px,1.15vw,16.5px);line-height:1.5}
-.intro b{color:#ffe8b8;font-weight:700}
-#hero-toggle{position:absolute;right:clamp(16px,3vw,32px);bottom:12px;z-index:3;width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(7,16,36,.58);color:#eef4ff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px)}
-#hero-toggle:hover{background:rgba(255,255,255,.16)}
-#hero-toggle::before{content:"❚❚";font-size:9px;letter-spacing:1px}
-#hero-toggle[data-paused]::before{content:"▶";font-size:10px;letter-spacing:0;margin-left:2px}
-
-/* Main play-first canvas */
-main{max-width:1580px;margin:auto;padding:clamp(18px,2vw,26px) clamp(16px,3.5vw,52px) 40px;display:flex;flex-direction:column;gap:clamp(18px,2vw,24px)}
-.step-block{scroll-margin-top:64px}
-.step-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.step-q{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
-.step-badge{display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:#132b57;color:#ffe099;flex-shrink:0}
-h2{font:700 clamp(17.5px,1.55vw,21px)/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);margin:0}
-
-/* Brilliant / Duolingo-inspired tactile keycap choice buttons for Year 8 learners */
-.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-button{cursor:pointer;font-family:inherit;transition:transform .12s,box-shadow .12s,background .15s,border-color .15s,color .15s}
-button:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
-
-.pick{display:flex;align-items:center;gap:14px;padding:15px 18px;border-radius:16px;background:var(--tint,#fff);border:2px solid var(--edge,#d7e1ef);border-bottom-width:4px;color:var(--ink);text-align:left;min-height:68px}
-.pick:hover{transform:translateY(-2px);border-color:var(--ac,#2563eb)}
-.pick:active{transform:translateY(1px);border-bottom-width:2px}
-.pick-ico{width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:#ffffff;display:grid;place-items:center;color:var(--ac,#2563eb);box-shadow:0 4px 10px -4px rgba(19,38,69,.15)}
-.pick-ico svg{width:28px;height:22px}
-.pick-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
-.pick-title{font:700 15.5px/1.25 system-ui,sans-serif;color:var(--ink)}
-.pick-hint{font-size:13px;line-height:1.35;color:var(--muted)}
-
-.pick[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);border-bottom-color:#050b18;color:#ffffff;transform:translateY(1px);border-bottom-width:2px;box-shadow:0 12px 24px -14px rgba(12,25,54,.6)}
-.pick[aria-pressed="true"] .pick-ico{background:var(--gold);color:var(--navy);box-shadow:none}
-.pick[aria-pressed="true"] .pick-title{color:#ffffff}
-.pick[aria-pressed="true"] .pick-hint{color:#c6d6f2}
-
-.sub-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;min-height:36px}
-.status-note{font-size:14px;font-weight:500;color:var(--muted)}
-.cta-next{display:none;align-items:center;gap:8px;background:var(--gold);color:var(--navy);padding:9px 18px;border-radius:999px;border:0;border-bottom:3px solid var(--gold-edge);font-weight:800;font-size:14px;min-height:40px;animation:popin .2s ease-out}
-.cta-next:hover{background:#ffd578;transform:translateY(-1px)}
-.cta-next.show{display:inline-flex}
-.link-btn{background:transparent;border:0;color:var(--muted);padding:6px 4px;font-size:13.5px;font-weight:600;text-decoration:underline;min-height:36px}
-.link-btn:hover{color:var(--ink)}
-
-/* Interactive Dual-Fan Physics Lab Deck */
-.mission-pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.m-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;font-size:13px;font-weight:700;background:#e6eef8;color:#3f5678;transition:all .2s}
-.m-pill.active{background:#fff3d1;color:#7a4b00;box-shadow:inset 0 0 0 2px #f2b949}
-.m-pill.done{background:#dcf7ec;color:#0b5e40}
-
-.deck{border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#0c1836 0%,#142b57 62%,#0d1f42 100%);color:#f4f8ff;box-shadow:0 24px 52px -24px rgba(10,22,50,.55)}
-.deck-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(210px,1.25fr);gap:12px;padding:16px clamp(16px,2.8vw,32px) 10px;align-items:center;border-bottom:1px solid rgba(173,206,255,.12)}
-.metric small{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#9eb8e2;margin-bottom:2px}
-.metric b{display:block;font-size:clamp(16px,2vw,27px);font-variant-numeric:tabular-nums;color:var(--gold);line-height:1.15;white-space:nowrap}
-.graph-box{background:rgba(6,13,30,.5);border:1px solid rgba(173,206,255,.18);border-radius:12px;padding:6px 10px}
-.graph-head{display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9eb8e2;margin-bottom:2px}
-#vt-svg{display:block;width:100%;height:42px}
-
-.stage-wrap{padding:4px 0 0}
-#cart-svg{display:block;width:100%;height:auto;max-height:245px}
-
-/* Tactile Control Console */
-.console{background:rgba(7,15,34,.75);border-top:1px solid rgba(173,206,255,.14);padding:16px clamp(16px,2.8vw,32px) 18px;display:grid;grid-template-columns:1.25fr auto;gap:14px 30px;align-items:center}
-.sliders{display:grid;grid-template-columns:1fr 1fr;gap:12px 26px}
-.sliders label{display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight:700;color:#dce8fc}
-.lbl-top{display:flex;justify-content:space-between;align-items:baseline}
-.lbl-top output{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
-.lbl-l output{color:#ff9b73}
-.lbl-r output{color:#5eead4}
-input[type=range]{width:100%;margin:0;height:30px;touch-action:none;cursor:pointer}
-.lbl-l input[type=range]{accent-color:#ff9b73}
-.lbl-r input[type=range]{accent-color:#5eead4}
-
-.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.actions button{min-height:44px;padding:10px 20px;border-radius:14px;font:800 14.5px/1 system-ui,sans-serif;background:rgba(255,255,255,.11);color:#eef4ff;border:1.5px solid rgba(255,255,255,.22);border-bottom-width:4px}
-.actions button:hover{background:rgba(255,255,255,.19);transform:translateY(-1px)}
-.actions button:active{transform:translateY(1px);border-bottom-width:2px}
-#run{background:var(--gold);color:var(--navy);border-color:var(--gold);border-bottom-color:var(--gold-edge);min-width:118px}
-#run:hover{background:#ffd578}
-#balance{background:#123c4a;border-color:#2dd4bf;border-bottom-color:#0f766e;color:#ccfbf1}
-#balance:hover{background:#164d5e}
-
-/* Clean unified live observation bar right under the deck */
-.live-strip{display:grid;grid-template-columns:1fr 1.4fr;gap:12px 24px;margin-top:12px;padding:12px 18px;border-radius:16px;background:#ffffff;border:1.5px solid #dfe8f4;font-size:14.5px}
-#why{margin:0;color:#0e584e;font-weight:700}
-.obs-box{color:#263c5e}
-.obs-box ul{margin:4px 0 0;padding-left:18px}
-.obs-box li{margin:2px 0}
-
-/* Explain Verdict */
-.fb{display:none;margin-top:12px;padding:15px 18px;border-radius:16px;font-size:15px;line-height:1.5}
-.fb.show{display:block;animation:popin .2s ease-out}
-.fb.ok{background:#e5f9ef;color:#0b5239;border:2px solid #7dd8b2}
-.fb.warn{background:#fff4df;color:#6e3d05;border:2px solid #f2c06b}
-.recap{margin-top:8px;padding-top:8px;border-top:1px solid currentColor;opacity:.92;font-size:14px}
-
-summary{cursor:pointer;font-weight:700;color:var(--ink);font-size:14.5px}
-details{padding:2px 0 6px;color:var(--muted);font-size:14px}
-footer{font-size:12.5px;color:var(--muted);padding-top:12px;border-top:1px solid #dfe7f2}
-
-.pulse-btn{animation:gpulse 1.5s infinite}
-@keyframes popin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-@keyframes gpulse{0%{box-shadow:0 0 0 0 rgba(255,200,87,.75)}70%{box-shadow:0 0 0 12px rgba(255,200,87,0)}100%{box-shadow:0 0 0 0 rgba(255,200,87,0)}}
-@media(prefers-reduced-motion:reduce){.cta-next,.pulse-btn,.fb{animation:none!important}}
-
-@media(max-width:980px){
-  .choices{grid-template-columns:1fr}
-  .deck-top{grid-template-columns:repeat(3,1fr)}
-  .graph-box{grid-column:1/-1}
-  .console{grid-template-columns:1fr}
-  .live-strip{grid-template-columns:1fr}
+html{scroll-behavior:smooth;background:var(--bg);color:var(--text)}
+body{
+  margin:0;
+  min-height:100vh;
+  background:
+    radial-gradient(1100px 540px at 50% -120px,rgba(38,76,148,.28),transparent 72%),
+    radial-gradient(760px 420px at 85% 24%,rgba(82,229,212,.06),transparent 70%),
+    var(--bg);
+  color:var(--text);
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
 }
-@media(max-width:640px){
-  .nav-steps{display:none}
-  .sliders{grid-template-columns:1fr}
-  .actions button{flex:1 1 auto;padding:10px 12px}
-  .hero-in{min-height:155px;padding-top:18px;padding-bottom:20px}
-  #hero-art canvas{opacity:.48}
-  .pick{padding:12px 14px;min-height:60px}
+
+button,input{font-family:inherit}
+button{
+  cursor:pointer;
+  transition:transform .12s ease,background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease;
+}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{
+  outline:2px solid var(--cyan);
+  outline-offset:2px;
+}
+
+/* Slim laboratory header */
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:30;
+  background:rgba(11,18,36,.95);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{
+  max-width:1360px;
+  margin:0 auto;
+  padding:9px clamp(14px,3vw,36px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.brand{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.brand-mark{
+  width:24px;
+  height:24px;
+  flex:0 0 24px;
+  display:grid;
+  place-items:center;
+  border-radius:7px;
+  background:linear-gradient(145deg,#1d335f,#101d3b);
+  border:1px solid rgba(82,229,212,.32);
+}
+.brand-name{
+  font-size:12.5px;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--text);
+  white-space:nowrap;
+}
+.brand-sep{color:var(--dim);font-weight:400}
+.brand-sub{
+  font-size:12.5px;
+  font-weight:500;
+  color:var(--muted);
+  white-space:nowrap;
+}
+
+.stage-nav{
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+.s-link{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 10px;
+  border-radius:8px;
+  color:var(--muted);
+  text-decoration:none;
+  font-size:12.5px;
+  font-weight:600;
+  white-space:nowrap;
+  transition:color .16s ease,background-color .16s ease;
+}
+.s-link:hover{color:var(--text);background:rgba(241,245,251,.06)}
+.s-num{
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  font-size:10.5px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  background:rgba(155,174,201,.14);
+  color:var(--muted);
+  transition:background-color .2s ease,color .2s ease;
+}
+.s-link.active{color:var(--text)}
+.s-link.active .s-num{background:rgba(255,202,104,.22);color:var(--gold)}
+.s-link.done{color:var(--text)}
+.s-link.done .s-num{background:var(--cyan);color:#061221}
+.s-div{color:rgba(155,174,201,.32);font-size:12px;user-select:none}
+
+/* Main container */
+main{
+  max-width:1360px;
+  margin:0 auto;
+  padding:clamp(14px,1.8vw,22px) clamp(14px,3vw,36px) 34px;
+  display:flex;
+  flex-direction:column;
+  gap:clamp(14px,1.8vw,22px);
+}
+
+/* Stage 1: Predict (compact above-the-fold inquiry bar) */
+.predict-section{
+  scroll-margin-top:58px;
+  display:flex;
+  flex-direction:column;
+  gap:11px;
+}
+.predict-head{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+}
+.title-wrap{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:4px 16px;
+}
+h1{
+  margin:0;
+  font-size:clamp(24px,2.4vw,32px);
+  font-weight:700;
+  letter-spacing:-.025em;
+  line-height:1.12;
+  color:var(--text);
+}
+.lead-q{
+  margin:0;
+  font-size:clamp(14px,1.15vw,16px);
+  color:var(--muted);
+  line-height:1.4;
+}
+.lead-q strong{color:var(--text);font-weight:600}
+
+.quiet-btn{
+  background:transparent;
+  border:0;
+  padding:6px 2px;
+  min-height:36px;
+  color:var(--muted);
+  font-size:13px;
+  font-weight:600;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  text-decoration-color:rgba(155,174,201,.4);
+  white-space:nowrap;
+}
+.quiet-btn:hover{color:var(--text);text-decoration-color:var(--text)}
+
+/* Equal-weight neutral option tiles (zero colour spoiler!) */
+.choice-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+.opt-btn{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:54px;
+  padding:11px 14px;
+  border-radius:var(--radius-md);
+  background:var(--surface);
+  border:1px solid var(--line);
+  color:var(--text);
+  text-align:left;
+}
+.opt-btn:hover{
+  background:var(--surface-hi);
+  border-color:var(--line-hi);
+  transform:translateY(-1px);
+}
+.opt-btn:active{transform:translateY(0)}
+.opt-ico{
+  width:34px;
+  height:34px;
+  flex:0 0 34px;
+  border-radius:9px;
+  background:rgba(241,245,251,.05);
+  border:1px solid rgba(241,245,251,.08);
+  display:grid;
+  place-items:center;
+  color:var(--muted);
+  transition:background-color .16s ease,color .16s ease,border-color .16s ease;
+}
+.opt-ico svg{width:22px;height:18px;display:block}
+.opt-label{
+  font-size:14.5px;
+  font-weight:600;
+  line-height:1.25;
+  color:var(--text);
+}
+.opt-btn[aria-pressed="true"]{
+  background:rgba(82,229,212,.11);
+  border-color:rgba(82,229,212,.68);
+  box-shadow:0 0 0 1px rgba(82,229,212,.25),0 10px 24px -16px rgba(82,229,212,.45);
+}
+.opt-btn[aria-pressed="true"] .opt-ico{
+  background:rgba(82,229,212,.18);
+  border-color:rgba(82,229,212,.45);
+  color:var(--cyan);
+}
+
+.predict-foot{
+  display:block;
+  min-height:22px;
+  font-size:13.5px;
+  color:var(--muted);
+  line-height:1.45;
+}
+.predict-foot strong{color:var(--text);font-weight:600}
+
+/* Stage 2: Motion Lab Core Instrument */
+.lab-shell{
+  scroll-margin-top:56px;
+  border-radius:var(--radius-lg);
+  background:linear-gradient(180deg,#13203E 0%,#0E1830 100%);
+  border:1px solid var(--line);
+  box-shadow:
+    0 28px 60px -30px rgba(0,0,0,.78),
+    inset 0 1px 0 rgba(255,255,255,.07);
+  overflow:hidden;
+  display:grid;
+  grid-template-areas:
+    "telemetry"
+    "stage"
+    "controls"
+    "obs";
+}
+
+/* Telemetry + Live Graph Strip */
+.instrument-row{
+  grid-area:telemetry;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(360px,490px);
+  gap:16px;
+  padding:14px 20px;
+  border-bottom:1px solid var(--line);
+  background:rgba(8,14,29,.42);
+  align-items:center;
+}
+.readouts{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px 18px;
+  align-items:start;
+}
+.metric{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  min-width:0;
+}
+.metric-k{
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  color:var(--muted);
+  white-space:nowrap;
+}
+.metric-v{
+  font-size:clamp(18px,2.1vw,26px);
+  font-weight:700;
+  line-height:1.15;
+  letter-spacing:-.015em;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  color:var(--text);
+}
+.metric-v.v-vel{color:var(--gold)}
+.metric-v.v-net-pos{color:var(--cyan)}
+.metric-v.v-net-neg{color:var(--coral)}
+.metric-v.v-net-zero{color:var(--text)}
+.metric-sub{
+  font-size:12px;
+  color:var(--dim);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.graph-panel{
+  background:rgba(7,13,27,.72);
+  border:1px solid var(--line);
+  border-radius:var(--radius-md);
+  padding:8px 12px 6px;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.graph-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.graph-title{
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.graph-state{
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.04em;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+  transition:color .2s ease;
+}
+.graph-state.st-coast{color:var(--cyan)}
+.graph-state.st-accel{color:var(--gold)}
+.graph-state.st-brake{color:var(--coral)}
+#vt-canvas{
+  display:block;
+  width:100%;
+  height:96px;
+}
+
+/* Studio Dual-Fan Cart Viewport */
+.stage-viewport{
+  grid-area:stage;
+  position:relative;
+  background:var(--surface-stage);
+  overflow:hidden;
+}
+#lab-canvas{
+  display:block;
+  width:100%;
+  height:282px;
+}
+
+/* Tactile Instrument Control Console */
+.controls-bar{
+  grid-area:controls;
+  display:grid;
+  grid-template-columns:minmax(0,1.35fr) auto;
+  gap:16px 26px;
+  align-items:center;
+  padding:15px 20px;
+  background:rgba(7,13,27,.64);
+  border-top:1px solid var(--line);
+}
+.sliders-wrap{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px 24px;
+}
+.thrust-ctrl{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  min-width:0;
+}
+.thrust-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+}
+.thrust-name{
+  font-size:13px;
+  font-weight:600;
+  color:var(--text);
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  white-space:nowrap;
+}
+.dir-glyph{
+  font-size:13px;
+  font-weight:700;
+}
+.ctrl-left .dir-glyph,.ctrl-left .thrust-val{color:var(--coral)}
+.ctrl-right .dir-glyph,.ctrl-right .thrust-val{color:var(--cyan)}
+.thrust-val{
+  font-size:16px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+
+.slider-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.step-btn{
+  width:38px;
+  height:38px;
+  flex:0 0 38px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:rgba(241,245,251,.05);
+  color:var(--text);
+  font-size:18px;
+  font-weight:600;
+  line-height:1;
+  display:grid;
+  place-items:center;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.step-btn:hover{background:rgba(241,245,251,.12);border-color:var(--line-hi)}
+.step-btn:active{transform:scale(.94)}
+.step-btn:disabled{opacity:.32;cursor:default;transform:none}
+
+/* Custom precision sliders */
+input[type="range"]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  height:38px;
+  margin:0;
+  background:transparent;
+  cursor:pointer;
+  touch-action:none;
+}
+input[type="range"]::-webkit-slider-runnable-track{
+  height:6px;
+  border-radius:999px;
+  background:rgba(155,174,201,.24);
+}
+input[type="range"]::-moz-range-track{
+  height:6px;
+  border-radius:999px;
+  background:rgba(155,174,201,.24);
+}
+.ctrl-left input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:22px;height:22px;border-radius:50%;
+  background:var(--coral);
+  border:3px solid #0B1224;
+  box-shadow:0 0 0 1.5px rgba(255,138,101,.65),0 4px 10px rgba(0,0,0,.45);
+  margin-top:-8px;
+  transition:transform .12s ease;
+}
+.ctrl-right input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:22px;height:22px;border-radius:50%;
+  background:var(--cyan);
+  border:3px solid #0B1224;
+  box-shadow:0 0 0 1.5px rgba(82,229,212,.65),0 4px 10px rgba(0,0,0,.45);
+  margin-top:-8px;
+  transition:transform .12s ease;
+}
+.ctrl-left input[type="range"]::-moz-range-thumb{
+  width:18px;height:18px;border-radius:50%;
+  background:var(--coral);border:3px solid #0B1224;
+  box-shadow:0 0 0 1.5px rgba(255,138,101,.65);
+}
+.ctrl-right input[type="range"]::-moz-range-thumb{
+  width:18px;height:18px;border-radius:50%;
+  background:var(--cyan);border:3px solid #0B1224;
+  box-shadow:0 0 0 1.5px rgba(82,229,212,.65);
+}
+input[type="range"]:active::-webkit-slider-thumb{transform:scale(1.14)}
+
+.actions-wrap{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.act-btn{
+  min-height:46px;
+  padding:0 20px;
+  border-radius:12px;
+  font-size:14.5px;
+  font-weight:700;
+  letter-spacing:-.01em;
+  border:1px solid transparent;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
+}
+.act-btn:active{transform:scale(.97)}
+#run{
+  min-width:116px;
+  background:var(--cyan);
+  color:#061322;
+  box-shadow:0 8px 20px -10px rgba(82,229,212,.68);
+}
+#run:hover{background:#6ef0e1}
+#balance{
+  background:var(--gold);
+  color:#171205;
+  box-shadow:0 8px 20px -10px rgba(255,202,104,.55);
+}
+#balance:hover{background:#ffd685}
+#reset{
+  background:rgba(241,245,251,.05);
+  border-color:var(--line);
+  color:var(--muted);
+  font-weight:600;
+  padding:0 15px;
+}
+#reset:hover{background:rgba(241,245,251,.10);color:var(--text);border-color:var(--line-hi)}
+
+.cue-ring{animation:cuePulse 1.8s ease-out infinite}
+@keyframes cuePulse{
+  0%{box-shadow:0 0 0 0 rgba(82,229,212,.55)}
+  70%{box-shadow:0 0 0 10px rgba(82,229,212,0)}
+  100%{box-shadow:0 0 0 0 rgba(82,229,212,0)}
+}
+.cue-gold{animation:cueGold 1.8s ease-out infinite}
+@keyframes cueGold{
+  0%{box-shadow:0 0 0 0 rgba(255,202,104,.58)}
+  70%{box-shadow:0 0 0 10px rgba(255,202,104,0)}
+  100%{box-shadow:0 0 0 0 rgba(255,202,104,0)}
+}
+
+/* Live Physics Status + Honest Observation Log */
+.obs-strip{
+  grid-area:obs;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);
+  gap:10px 24px;
+  padding:12px 20px;
+  background:rgba(11,18,36,.72);
+  border-top:1px solid var(--line);
+  font-size:13.5px;
+  align-items:start;
+}
+#why{
+  margin:0;
+  color:var(--text);
+  font-weight:500;
+  line-height:1.45;
+}
+.obs-log{
+  color:var(--muted);
+  line-height:1.45;
+  font-variant-numeric:tabular-nums;
+}
+.obs-log strong{color:var(--text);font-weight:600}
+.obs-log ul{
+  margin:4px 0 0;
+  padding-left:16px;
+}
+.obs-log li{margin:2px 0}
+
+/* Stage 3: Explain */
+.explain-section{
+  scroll-margin-top:58px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  padding-top:4px;
+}
+
+/* Live Evidence Readout Panel (honest live data only) */
+.evidence-panel{
+  border-radius:var(--radius-md);
+  background:var(--surface);
+  border:1px solid var(--line);
+  padding:14px 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px 28px;
+  flex-wrap:wrap;
+  transition:border-color .25s ease,background-color .25s ease;
+}
+.evidence-panel.has-moving{
+  background:linear-gradient(90deg,rgba(82,229,212,.11) 0%,rgba(18,30,56,.96) 55%);
+  border-color:rgba(82,229,212,.38);
+}
+.evidence-panel.has-rest{
+  background:linear-gradient(90deg,rgba(255,202,104,.09) 0%,rgba(18,30,56,.96) 55%);
+  border-color:rgba(255,202,104,.32);
+}
+.evidence-panel.is-recorded{
+  background:rgba(18,30,56,.88);
+  border-color:rgba(155,174,201,.28);
+}
+.ev-lead{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.ev-kicker{
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--cyan);
+}
+.evidence-panel.has-rest .ev-kicker{color:var(--gold)}
+.evidence-panel.is-recorded .ev-kicker{color:var(--muted)}
+.evidence-panel.empty .ev-kicker{color:var(--dim)}
+.ev-title{
+  font-size:19px;
+  font-weight:700;
+  letter-spacing:-.015em;
+  color:var(--text);
+}
+.ev-note{
+  font-size:13.5px;
+  color:var(--muted);
+}
+.ev-metrics{
+  display:flex;
+  align-items:center;
+  gap:24px;
+  flex-wrap:wrap;
+}
+.ev-item{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.ev-item small{
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.ev-item b{
+  font-size:18px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  color:var(--text);
+}
+.ev-item b.ev-accent{color:var(--gold)}
+
+.explain-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+h2{
+  margin:0;
+  font-size:clamp(19px,1.7vw,24px);
+  font-weight:700;
+  letter-spacing:-.02em;
+  color:var(--text);
+}
+
+.feedback-box{
+  display:none;
+  padding:16px 18px;
+  border-radius:var(--radius-md);
+  font-size:14.5px;
+  line-height:1.55;
+  border:1px solid transparent;
+}
+.feedback-box.show{display:block;animation:fadeUp .2s ease-out}
+.feedback-box.ok{background:var(--ok-bg);border-color:var(--ok-line);color:#DFFBF7}
+.feedback-box.warn{background:var(--warn-bg);border-color:var(--warn-line);color:#FFF0D1}
+.feedback-box strong{color:#FFFFFF}
+.feedback-recap{
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px solid rgba(241,245,251,.14);
+  font-size:13.5px;
+  color:var(--text);
+  opacity:.92;
+  font-variant-numeric:tabular-nums;
+}
+
+/* Collapsible secondary explorations */
+.more-exp{
+  border-top:1px solid var(--line);
+  padding-top:12px;
+  color:var(--muted);
+  font-size:13.5px;
+}
+.more-exp summary{
+  cursor:pointer;
+  color:var(--text);
+  font-weight:600;
+  font-size:14px;
+  padding:4px 0;
+  list-style:none;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+}
+.more-exp summary::-webkit-details-marker{display:none}
+.more-exp summary::before{
+  content:"▸";
+  color:var(--cyan);
+  font-size:13px;
+  transition:transform .16s ease;
+}
+.more-exp[open] summary::before{transform:rotate(90deg)}
+.more-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin-top:10px;
+}
+.more-item{
+  padding:11px 13px;
+  border-radius:var(--radius-sm);
+  background:rgba(18,30,56,.62);
+  border:1px solid var(--line);
+  line-height:1.45;
+}
+.more-item b{display:block;color:var(--text);margin-bottom:3px;font-size:13.5px}
+
+footer{
+  padding-top:12px;
+  border-top:1px solid var(--line);
+  font-size:12px;
+  color:var(--dim);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px 16px;
+  flex-wrap:wrap;
+}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .cue-ring,.cue-gold,.feedback-box{animation:none!important}
+  button{transition:none!important}
+}
+
+/* Laptop 1366x768 fine-tuning: ensure full above-the-fold fit */
+@media(max-height:800px) and (min-width:960px){
+  main{padding-top:10px;gap:12px}
+  .predict-section{gap:7px}
+  .opt-btn{min-height:46px;padding:8px 12px}
+  .instrument-row{padding:9px 18px}
+  #vt-canvas{height:82px}
+  #lab-canvas{height:232px}
+  .controls-bar{padding:10px 18px}
+}
+
+/* Tablet breakpoint */
+@media(max-width:1020px){
+  .instrument-row{grid-template-columns:1fr;gap:10px}
+  #vt-canvas{height:92px}
+  .controls-bar{grid-template-columns:1fr;gap:12px}
+  .actions-wrap{justify-content:stretch}
+  .act-btn{flex:1 1 0}
+  .obs-strip{grid-template-columns:1fr}
+  .more-grid{grid-template-columns:1fr}
+}
+
+/* Mobile-First Compact Instrument Layout (390x844 & 320x568) */
+@media(max-width:720px){
+  .topbar-in{padding:7px 12px}
+  .brand-sep,.brand-sub{display:none}
+  .s-link{padding:4px 6px;font-size:11.5px;gap:4px}
+  .s-txt{display:none}
+
+  main{padding:10px 10px 26px;gap:12px}
+  .predict-section{gap:7px}
+  .predict-head{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:baseline}
+  .title-wrap{display:contents}
+  h1{font-size:21px;grid-column:1;grid-row:1}
+  .quiet-btn{grid-column:2;grid-row:1;min-height:30px;padding:2px 0;font-size:12.5px}
+  .lead-q{grid-column:1/-1;grid-row:2;font-size:13px;line-height:1.35}
+
+  .choice-grid{grid-template-columns:1fr;gap:7px}
+  .opt-btn{min-height:44px;padding:8px 11px;gap:10px;border-radius:11px}
+  .opt-ico{width:28px;height:28px;flex:0 0 28px;border-radius:7px}
+  .opt-ico svg{width:18px;height:15px}
+  .opt-label{font-size:13.5px}
+  .predict-foot{font-size:12.5px}
+
+  /* Reorder mobile lab shell so Telemetry + Cart + Primary Actions + Sliders + Graph sit tightly together! */
+  .lab-shell{
+    scroll-margin-top:44px;
+    border-radius:16px;
+    grid-template-areas:
+      "telemetry"
+      "stage"
+      "controls"
+      "obs";
+  }
+  .instrument-row{
+    padding:9px 11px 8px;
+    gap:8px;
+    display:flex;
+    flex-direction:column;
+  }
+  .readouts{
+    width:100%;
+    grid-template-columns:1.1fr 1.1fr .75fr;
+    gap:6px;
+  }
+  .metric-k{font-size:9.5px;letter-spacing:.07em}
+  .metric-v{font-size:15.5px}
+  .metric-sub{display:none}
+  .graph-panel{
+    width:100%;
+    padding:6px 9px 4px;
+    border-radius:10px;
+  }
+  .graph-title,.graph-state{font-size:10px}
+  #vt-canvas{height:76px}
+
+  #lab-canvas{height:176px}
+
+  .controls-bar{
+    padding:10px 11px 11px;
+    gap:10px;
+    display:flex;
+    flex-direction:column;
+  }
+  /* Actions directly under cart for thumb reach, sliders right underneath */
+  .actions-wrap{
+    order:-1;
+    width:100%;
+    display:grid;
+    grid-template-columns:1fr 1.25fr auto;
+    gap:7px;
+  }
+  .act-btn{
+    min-height:44px;
+    padding:0 10px;
+    font-size:13.5px;
+    border-radius:11px;
+  }
+  #run{min-width:0}
+  #reset{padding:0 12px}
+
+  .sliders-wrap{
+    width:100%;
+    grid-template-columns:1fr;
+    gap:8px;
+  }
+  .thrust-ctrl{gap:2px}
+  .thrust-name{font-size:12.5px}
+  .thrust-val{font-size:14.5px}
+  .step-btn{width:44px;height:44px;flex:0 0 44px;font-size:19px}
+  input[type="range"]{height:44px}
+
+  .obs-strip{
+    padding:10px 12px;
+    gap:6px;
+    font-size:12.5px;
+  }
+
+  .evidence-panel{padding:12px 13px;gap:10px}
+  .ev-title{font-size:17px}
+  .ev-metrics{gap:12px 18px}
+  .ev-item b{font-size:15.5px}
+  .feedback-box{padding:13px 14px;font-size:13.5px}
+}
+
+/* Small phone 320x568 ultra-compact precision */
+@media(max-width:360px){
+  .topbar-in{padding:6px 10px}
+  main{padding:8px 8px 20px;gap:9px}
+  h1{font-size:19.5px}
+  .lab-shell{scroll-margin-top:40px}
+  .instrument-row{padding:6px 9px 5px;gap:5px}
+  .metric-v{font-size:14px}
+  .graph-panel{padding:4px 8px 3px}
+  #vt-canvas{height:58px}
+  #lab-canvas{height:142px}
+  .controls-bar{padding:7px 9px 8px;gap:6px}
+  .sliders-wrap{gap:4px}
+  .actions-wrap{gap:5px}
+  .act-btn{font-size:12.5px;padding:0 7px}
+  #reset{padding:0 9px}
+  .step-btn{width:40px;height:44px;flex:0 0 40px}
+}
+
+/* Phone Landscape: Nintendo-Switch-style side-by-side cockpit */
+@media(max-height:500px) and (orientation:landscape) and (max-width:960px){
+  .topbar-in{padding:5px 14px}
+  main{padding:8px 14px 20px;gap:10px}
+  .choice-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .lab-shell{
+    grid-template-columns:1.3fr 1fr;
+    grid-template-areas:
+      "stage telemetry"
+      "stage controls"
+      "obs obs";
+  }
+  .instrument-row{border-bottom:1px solid var(--line);border-left:1px solid var(--line);padding:8px 12px}
+  .controls-bar{border-top:0;border-left:1px solid var(--line);padding:8px 12px}
+  #lab-canvas{height:100%;min-height:220px}
+  #vt-canvas{height:64px}
 }
 </style>
+</head>
+<body>
 
 <header class="topbar">
-<div class="topbar-in">
-<span class="brand"><svg width="28" height="28" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="12"/><ellipse cx="20" cy="20" rx="20" ry="6" transform="rotate(-32 20 20)"/><circle cx="32" cy="7" r="4" fill="#ef9b35" stroke="none"/></svg>Learning Hub</span>
-<nav class="nav-steps" aria-label="Jump to step">
-<a class="n-pill" id="r1" href="#step-predict"><span class="n-dot">1</span>Predict</a>
-<a class="n-pill" id="r2" href="#investigate"><span class="n-dot">2</span>Test it</a>
-<a class="n-pill" id="r3" href="#step-explain"><span class="n-dot">3</span>Explain</a>
-</nav>
-<span class="kicker">KS3 Physics</span>
-</div>
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M2 8h12" stroke="#52E5D4" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M10.5 4.5L14 8l-3.5 3.5" stroke="#52E5D4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="5.2" cy="8" r="2.1" fill="#FFCA68"/>
+        </svg>
+      </span>
+      <span class="brand-name">Motion Lab</span>
+      <span class="brand-sep" aria-hidden="true">/</span>
+      <span class="brand-sub">KS3 Physics</span>
+    </div>
+    <nav class="stage-nav" aria-label="Experiment stages">
+      <a class="s-link active" id="nav-1" href="#stage-predict"><span class="s-num">1</span><span class="s-txt">Predict</span></a>
+      <span class="s-div" aria-hidden="true">·</span>
+      <a class="s-link" id="nav-2" href="#stage-investigate"><span class="s-num">2</span><span class="s-txt">Investigate</span></a>
+      <span class="s-div" aria-hidden="true">·</span>
+      <a class="s-link" id="nav-3" href="#stage-explain"><span class="s-num">3</span><span class="s-txt">Explain</span></a>
+    </nav>
+  </div>
 </header>
 
-<section class="hero">
-<div id="hero-art" aria-hidden="true"><canvas></canvas></div>
-<button id="hero-toggle" type="button" aria-label="Pause animation" hidden></button>
-<div class="hero-in">
-<div class="hero-copy">
-<h1>Coast <em>or</em> stop?</h1>
-<p class="intro">A 4 kg cart is already rolling right. Suddenly both fans push equally hard — <b>0 N resultant force</b>. Does it stop, or glide on?</p>
-</div>
-</div>
-</section>
-
 <main>
-<section class="step-block" id="step-predict" aria-labelledby="predict-h">
-<div class="step-head">
-<div class="step-q"><span class="step-badge">1 · Predict</span><h2 id="predict-h">The cart is moving right, then both thrusts become equal and opposite. What happens next?</h2></div>
-</div>
-<div class="choices" role="group" aria-label="Predict what happens to the moving cart">
-<button type="button" class="pick" style="--tint:var(--coral-soft);--edge:#f5cbbd;--ac:var(--coral)" data-pred="stop" aria-pressed="false">
-<span class="pick-ico" aria-hidden="true"><svg viewBox="0 0 28 22" fill="none"><path d="M2 19H26" stroke="currentColor" stroke-opacity=".28" stroke-width="1.8" stroke-linecap="round"/><path d="M3 5Q12 6 19 18H25" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="19" cy="18" r="2.6" fill="currentColor"/></svg></span>
-<span class="pick-txt"><span class="pick-title">It slows down and stops</span><span class="pick-hint">No forward resultant left</span></span>
-</button>
-<button type="button" class="pick" style="--tint:var(--teal-soft);--edge:#b8ebe2;--ac:var(--teal)" data-pred="coast" aria-pressed="false">
-<span class="pick-ico" aria-hidden="true"><svg viewBox="0 0 28 22" fill="none"><path d="M2 19H26" stroke="currentColor" stroke-opacity=".28" stroke-width="1.8" stroke-linecap="round"/><path d="M3 10H24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M19 6l5 4-5 4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-<span class="pick-txt"><span class="pick-title">It keeps moving at the same velocity</span><span class="pick-hint">Speed stays locked steady</span></span>
-</button>
-<button type="button" class="pick" style="--tint:var(--blue-soft);--edge:#c6d9fa;--ac:var(--blue)" data-pred="speed" aria-pressed="false">
-<span class="pick-ico" aria-hidden="true"><svg viewBox="0 0 28 22" fill="none"><path d="M2 19H26" stroke="currentColor" stroke-opacity=".28" stroke-width="1.8" stroke-linecap="round"/><path d="M3 16Q13 14 24 4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M18 4h6v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-<span class="pick-txt"><span class="pick-title">It keeps speeding up</span><span class="pick-hint">Both fans are still pushing</span></span>
-</button>
-</div>
-<div class="sub-row">
-<span id="pred-status" class="status-note" role="status">Tap a guess above — then test it on the real-time track below!</span>
-<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-<button type="button" class="cta-next" id="go-step2">Test your guess on the track &darr;</button>
-<button type="button" class="link-btn" id="skip-pred">Skip to track &darr;</button>
-</div>
-</div>
-</section>
+  <!-- STAGE 1: PREDICT -->
+  <section class="predict-section" id="stage-predict" aria-labelledby="predict-title">
+    <div class="predict-head">
+      <div class="title-wrap">
+        <h1 id="predict-title">Coast or stop?</h1>
+        <p class="lead-q">The cart is already moving to the right. <strong>What happens when both forces become equal?</strong></p>
+      </div>
+      <button type="button" class="quiet-btn" id="skip-pred">Skip to lab</button>
+    </div>
 
-<article class="step-block" id="investigate" aria-labelledby="inv-h">
-<div class="step-head">
-<div class="step-q"><span class="step-badge">2 · Test it</span><h2 id="inv-h">Launch the cart, then balance the forces while it moves</h2></div>
-<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-<div class="mission-pills" aria-label="Guided experiment steps">
-<span class="m-pill active" id="m-run">1. Press Run</span>
-<span class="m-pill" id="m-bal">2. Balance while moving</span>
-</div>
-<button type="button" class="cta-next" id="go-step3">See why it happened &darr;</button>
-</div>
-</div>
+    <div class="choice-grid" role="group" aria-label="Predict what happens to the moving cart">
+      <button type="button" class="opt-btn" data-pred="stop" aria-pressed="false">
+        <span class="opt-ico" aria-hidden="true">
+          <svg viewBox="0 0 22 18" fill="none">
+            <path d="M2 15h18" stroke="currentColor" stroke-opacity=".3" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M3 4.5C8.5 5 12 9 15 15h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="15" cy="15" r="2" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="opt-label">Slow down and stop</span>
+      </button>
 
-<div class="deck">
-<div class="deck-top">
-<div class="metric"><small>Resultant force</small><b id="net"></b></div>
-<div class="metric"><small>Velocity</small><b id="vel"></b></div>
-<div class="metric"><small>Time</small><b id="time"></b></div>
-<div class="graph-box" aria-label="Live velocity against time graph">
-<div class="graph-head"><span>Velocity–time graph</span><span id="vt-tag">READY</span></div>
-<svg id="vt-svg" viewBox="0 0 240 42" preserveAspectRatio="none">
-<line x1="0" y1="21" x2="240" y2="21" stroke="rgba(180,210,255,.25)" stroke-dasharray="3 3" stroke-width="1"/>
-<polyline id="vt-line" fill="none" stroke="#ffc857" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="0,21"/>
-<circle id="vt-dot" cx="0" cy="21" r="3.4" fill="#5eead4"/>
-</svg>
-</div>
-</div>
+      <button type="button" class="opt-btn" data-pred="coast" aria-pressed="false">
+        <span class="opt-ico" aria-hidden="true">
+          <svg viewBox="0 0 22 18" fill="none">
+            <path d="M2 15h18" stroke="currentColor" stroke-opacity=".3" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M3 8.5h15.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M15 5.2l3.8 3.3-3.8 3.3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="opt-label">Keep moving at the same velocity</span>
+      </button>
 
-<div class="stage-wrap">
-<svg id="cart-svg" viewBox="0 0 840 220" role="img" aria-label="Two opposing horizontal thrusts on a 4 kg cart. Spinning fans, airflow wakes, rotating wheels and a moving ruler track show motion in real time.">
-<defs>
-<pattern id="track" width="100" height="50" patternUnits="userSpaceOnUse">
-  <path d="M0 0v22 M20 0v9 M40 0v9 M60 0v9 M80 0v9" stroke="#8ec5ff" stroke-opacity=".78" stroke-width="2.6"/>
-</pattern>
-<linearGradient id="deck-bar" x2="0" y2="1"><stop stop-color="#f2fbff"/><stop offset=".55" stop-color="#96c3ef"/><stop offset="1" stop-color="#5384ba"/></linearGradient>
-<radialGradient id="housing" cx="35%" cy="30%"><stop stop-color="#2c4f82"/><stop offset="1" stop-color="#0d1d3b"/></radialGradient>
-<linearGradient id="wake-l" x1="1" y1="0" x2="0" y2="0"><stop stop-color="#ff9b73" stop-opacity=".55"/><stop offset="1" stop-color="#ff9b73" stop-opacity="0"/></linearGradient>
-<linearGradient id="wake-r" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#5eead4" stop-opacity=".55"/><stop offset="1" stop-color="#5eead4" stop-opacity="0"/></linearGradient>
-<g id="blades"><path d="M0 0Q-19-25 0-25T0 0Q25-19 25 0T0 0Q19 25 0 25T0 0Q-25 19-25 0T0 0" fill="#a8e2fa"/><circle r="5.5" fill="#fff"/></g>
-<g id="wheel-spokes"><circle r="17" fill="#0d1b38" stroke="#b6d6f0" stroke-width="4"/><line x1="-12" y1="0" x2="12" y2="0" stroke="#7fb2de" stroke-width="2"/><line x1="0" y1="-12" x2="0" y2="12" stroke="#7fb2de" stroke-width="2"/><circle r="4" fill="#ffe099"/></g>
-</defs>
-<line x1="0" y1="164" x2="840" y2="164" stroke="#9fd0ff" stroke-width="3.5"/>
-<rect y="165" width="840" height="50" fill="url(#track)"/>
-<ellipse cx="420" cy="162" rx="126" ry="7.5" fill="#050b18" opacity=".55"/>
-<rect id="wakel" x="498" y="64" width="40" height="32" rx="16" fill="url(#wake-l)"/>
-<rect id="waker" x="302" y="64" width="40" height="32" rx="16" fill="url(#wake-r)"/>
-<g id="w1" transform="translate(362 142)"><use href="#wheel-spokes"/></g>
-<g id="w2" transform="translate(478 142)"><use href="#wheel-spokes"/></g>
-<rect x="312" y="108" width="216" height="27" fill="url(#deck-bar)" rx="13"/>
-<rect x="322" y="112" width="196" height="4" rx="2" fill="#ffffff" opacity=".45"/>
-<g transform="translate(356 80)"><circle r="33" fill="url(#housing)" stroke="#9ec3e6" stroke-width="3.8"/><g id="fan-l"><use href="#blades"/></g></g>
-<g transform="translate(484 80)"><circle r="33" fill="url(#housing)" stroke="#9ec3e6" stroke-width="3.8"/><g id="fan-r"><use href="#blades"/></g></g>
-<text x="420" y="88" fill="#ffffff" font-size="22" font-weight="700" text-anchor="middle">4 kg</text>
-<path id="left" transform="translate(304 80) scale(-1 1)" fill="#ff9b73"/>
-<path id="right" transform="translate(536 80)" fill="#5eead4"/>
-<g font-size="24" font-weight="700" text-anchor="middle"><text id="lt" x="235" y="45" fill="#ff9b73"/><text id="rt" x="605" y="45" fill="#5eead4"/></g>
-</svg>
-</div>
+      <button type="button" class="opt-btn" data-pred="speed" aria-pressed="false">
+        <span class="opt-ico" aria-hidden="true">
+          <svg viewBox="0 0 22 18" fill="none">
+            <path d="M2 15h18" stroke="currentColor" stroke-opacity=".3" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M3 13C8.5 12.2 13.5 8.5 18.5 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M14.2 3.5h4.3v4.3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="opt-label">Speed up</span>
+      </button>
+    </div>
 
-<div class="console">
-<div class="sliders">
-<label class="lbl-l"><span class="lbl-top"><span>Left thrust</span><output id="lo"></output></span><input id="l" type="range" min="0" max="8" value="2"></label>
-<label class="lbl-r"><span class="lbl-top"><span>Right thrust</span><output id="ro"></output></span><input id="r" type="range" min="0" max="8" value="6"></label>
-</div>
-<div class="actions">
-<button type="button" id="run">Run</button>
-<button type="button" id="balance">Balance forces</button>
-<button type="button" id="reset">Reset</button>
-</div>
-</div>
-</div>
+    <div class="predict-foot" id="pred-status" role="status">Choose a prediction above, or explore the apparatus directly below.</div>
+  </section>
 
-<div class="live-strip">
-<p id="why" role="status"></p>
-<div class="obs-box" id="obs" aria-live="polite"></div>
-</div>
-</article>
+  <!-- STAGE 2: INVESTIGATE -->
+  <section class="lab-shell" id="stage-investigate" aria-label="Dual-fan 4 kg cart interactive experiment">
+    <div class="instrument-row">
+      <div class="readouts">
+        <div class="metric">
+          <span class="metric-k">Resultant force</span>
+          <span class="metric-v v-net-pos" id="net">4 N →</span>
+          <span class="metric-sub" id="acc-sub">a = +1.00 m/s²</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Velocity</span>
+          <span class="metric-v v-vel" id="vel">0.00 m/s</span>
+          <span class="metric-sub" id="dist-sub">0.0 m along track</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Time</span>
+          <span class="metric-v" id="time">0.0 s</span>
+          <span class="metric-sub">12.0 s run</span>
+        </div>
+      </div>
 
-<section class="step-block" id="step-explain" aria-labelledby="explain-h">
-<div class="step-head">
-<div class="step-q"><span class="step-badge">3 · Explain</span><h2 id="explain-h">So what does 0 N resultant force actually do?</h2></div>
-<button type="button" class="link-btn" id="retry-loop">Try again &amp; reset</button>
-</div>
-<div class="choices" role="group" aria-label="Choose an explanation">
-<button type="button" class="pick" style="--tint:var(--coral-soft);--edge:#f5cbbd;--ac:var(--coral)" data-exp="force-motion" aria-pressed="false">
-<span class="pick-ico" aria-hidden="true"><svg viewBox="0 0 28 22" fill="none"><path d="M3 11h10" stroke="currentColor" stroke-width="2.4" stroke-dasharray="3 3" stroke-linecap="round"/><circle cx="20" cy="11" r="6" stroke="currentColor" stroke-width="2.2"/><path d="M17.5 8.5l5 5M22.5 8.5l-5 5" stroke="currentColor" stroke-width="2"/></svg></span>
-<span class="pick-txt"><span class="pick-title">Needs a forward force to keep moving</span><span class="pick-hint">0 N makes a moving cart stop</span></span>
-</button>
-<button type="button" class="pick" style="--tint:var(--teal-soft);--edge:#b8ebe2;--ac:var(--teal)" data-exp="zero-change" aria-pressed="false">
-<span class="pick-ico" aria-hidden="true"><svg viewBox="0 0 28 22" fill="none"><path d="M3 11h22" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="13" cy="11" r="3.5" fill="currentColor"/><path d="M20 7l5 4-5 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-<span class="pick-txt"><span class="pick-title">0 N means no change in velocity</span><span class="pick-hint">Moving keeps coasting; still stays still</span></span>
-</button>
-<button type="button" class="pick" style="--tint:var(--blue-soft);--edge:#c6d9fa;--ac:var(--blue)" data-exp="thrusts-add" aria-pressed="false">
-<span class="pick-ico" aria-hidden="true"><svg viewBox="0 0 28 22" fill="none"><path d="M3 11h7M18 11h7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M14 6v10M9 11h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
-<span class="pick-txt"><span class="pick-title">Both thrusts add together</span><span class="pick-hint">Two pushing fans speed the cart up</span></span>
-</button>
-</div>
-<div id="explain-fb" class="fb" role="status"></div>
-</section>
+      <div class="graph-panel" aria-label="Real-time velocity against time graph">
+        <div class="graph-bar">
+          <span class="graph-title">Velocity–time graph</span>
+          <span class="graph-state" id="vt-state">Ready</span>
+        </div>
+        <canvas id="vt-canvas" role="img" aria-label="Live velocity in metres per second plotted against time in seconds"></canvas>
+      </div>
+    </div>
 
-<details><summary>Extra challenge: balance from rest vs braking</summary><p>Press <b>Reset</b>, then click <b>Balance forces</b> before pressing <b>Run</b> to see balance at rest. Next press <b>Reset</b>, run for two seconds, then balance while moving — watch the velocity–time line go flat! Finally, drag <b>Left thrust</b> higher than <b>Right thrust</b> to slow the cart down.</p></details>
-<footer>Independent simulation · The camera follows a 4 kg cart on a level track. Marks are 1 m apart. Weight and support balance. Horizontal resistance is ignored. The timer pauses after 12 s.<br>© 2026 J. Liu · All rights reserved.</footer>
+    <div class="stage-viewport">
+      <canvas id="lab-canvas" role="img" aria-label="Interactive 4 kg dual-fan laboratory cart on a calibrated low-friction rail with live proportional force arrows, spinning rotors and rolling wheels"></canvas>
+    </div>
+
+    <div class="controls-bar">
+      <div class="sliders-wrap">
+        <div class="thrust-ctrl ctrl-left">
+          <div class="thrust-head">
+            <label class="thrust-name" for="l"><span class="dir-glyph" aria-hidden="true">←</span> Left thrust</label>
+            <output class="thrust-val" id="lo" for="l">2 N</output>
+          </div>
+          <div class="slider-row">
+            <button type="button" class="step-btn" id="l-dec" aria-label="Decrease left thrust by 1 newton">−</button>
+            <input id="l" type="range" min="0" max="8" step="1" value="2" aria-label="Left thrust in newtons">
+            <button type="button" class="step-btn" id="l-inc" aria-label="Increase left thrust by 1 newton">+</button>
+          </div>
+        </div>
+
+        <div class="thrust-ctrl ctrl-right">
+          <div class="thrust-head">
+            <label class="thrust-name" for="r">Right thrust <span class="dir-glyph" aria-hidden="true">→</span></label>
+            <output class="thrust-val" id="ro" for="r">6 N</output>
+          </div>
+          <div class="slider-row">
+            <button type="button" class="step-btn" id="r-dec" aria-label="Decrease right thrust by 1 newton">−</button>
+            <input id="r" type="range" min="0" max="8" step="1" value="6" aria-label="Right thrust in newtons">
+            <button type="button" class="step-btn" id="r-inc" aria-label="Increase right thrust by 1 newton">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions-wrap">
+        <button type="button" class="act-btn" id="run">Run</button>
+        <button type="button" class="act-btn" id="balance">Balance forces</button>
+        <button type="button" class="act-btn" id="reset">Reset</button>
+      </div>
+    </div>
+
+    <div class="obs-strip">
+      <p id="why" role="status"></p>
+      <div class="obs-log" id="obs" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- STAGE 3: EXPLAIN -->
+  <section class="explain-section" id="stage-explain" aria-labelledby="explain-title">
+    <div class="evidence-panel empty" id="evidence-panel" aria-live="polite">
+      <div class="ev-lead">
+        <span class="ev-kicker" id="ev-kicker">Live evidence</span>
+        <div class="ev-title" id="ev-title">Test balancing while the cart is moving</div>
+        <div class="ev-note" id="ev-note">Press Run, wait for speed to build, then press Balance forces to capture real measurements.</div>
+      </div>
+      <div class="ev-metrics" id="ev-metrics" hidden>
+        <div class="ev-item"><small>Resultant force</small><b id="ev-net">0 N</b></div>
+        <div class="ev-item"><small>Velocity before</small><b class="ev-accent" id="ev-before">0.00 m/s</b></div>
+        <div class="ev-item"><small id="ev-after-lbl">Velocity after</small><b class="ev-accent" id="ev-after">0.00 m/s</b></div>
+      </div>
+    </div>
+
+    <div class="explain-head">
+      <h2 id="explain-title">What does a 0 N resultant force do to velocity?</h2>
+      <button type="button" class="quiet-btn" id="retry-all">Try again</button>
+    </div>
+
+    <div class="choice-grid" role="group" aria-label="Choose the scientific explanation">
+      <button type="button" class="opt-btn" data-exp="force-motion" aria-pressed="false">
+        <span class="opt-ico" aria-hidden="true">
+          <svg viewBox="0 0 22 18" fill="none">
+            <path d="M2 9h8" stroke="currentColor" stroke-width="1.9" stroke-dasharray="2.5 2.5" stroke-linecap="round"/>
+            <circle cx="15.5" cy="9" r="4.5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M13.6 7.1l3.8 3.8M17.4 7.1l-3.8 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="opt-label" id="exp-lbl-force">It makes any moving cart slow down and stop</span>
+      </button>
+
+      <button type="button" class="opt-btn" data-exp="zero-change" aria-pressed="false">
+        <span class="opt-ico" aria-hidden="true">
+          <svg viewBox="0 0 22 18" fill="none">
+            <path d="M2.5 9h17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="10" cy="9" r="2.7" fill="currentColor"/>
+            <path d="M16 5.8l3.5 3.2-3.5 3.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="opt-label" id="exp-lbl-zero">0 N resultant force means no change in velocity</span>
+      </button>
+
+      <button type="button" class="opt-btn" data-exp="thrusts-add" aria-pressed="false">
+        <span class="opt-ico" aria-hidden="true">
+          <svg viewBox="0 0 22 18" fill="none">
+            <path d="M3 9h5M14 9h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M11 5v8M7 9h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="opt-label" id="exp-lbl-add">Equal thrusts add together to speed the cart up</span>
+      </button>
+    </div>
+
+    <div id="explain-fb" class="feedback-box" role="status"></div>
+  </section>
+
+  <details class="more-exp">
+    <summary>Further investigations to try</summary>
+    <div class="more-grid">
+      <div class="more-item"><b>Balance from rest</b>Press Reset, then Balance forces before pressing Run. With 0 N resultant from rest, velocity stays 0.00 m/s.</div>
+      <div class="more-item"><b>Slow down and reverse</b>While moving right, set Left thrust higher than Right thrust. Watch velocity drop through 0 m/s and reverse direction.</div>
+      <div class="more-item"><b>Zero-thrust coasting</b>While moving, drag both thrusts to 0 N. Both fans spin down and stop, yet the cart keeps coasting at constant velocity.</div>
+    </div>
+  </details>
+
+  <footer>
+    <span>Idealised 4 kg cart on a level frictionless rail · 1 m scale divisions · Weight and support balance · 12 s timer</span>
+    <span>© 2026 Jie</span>
+  </footer>
 </main>
 
 <script>
-/* 1. Procedural Canvas 2D Observatory Hero Panorama (procedural-canvas-art) */
-(()=>{
-  const stage=document.getElementById('hero-art'), toggle=document.getElementById('hero-toggle');
-  if(!stage) return;
-  const cv=stage.querySelector('canvas'), c=cv.getContext('2d');
-  const tau=Math.PI*2;
+(() => {
+  'use strict';
 
-  function paintHero(){
-    const W=Math.max(320,stage.clientWidth), H=Math.max(150,stage.clientHeight);
-    const dpr=Math.min(window.devicePixelRatio||1,2);
-    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
-    c.setTransform(dpr,0,0,dpr,0,0);
-    c.clearRect(0,0,W,H);
+  const $ = id => document.getElementById(id);
+  const L = $('l'), R = $('r');
+  const labCanvas = $('lab-canvas'), labCtx = labCanvas.getContext('2d');
+  const vtCanvas = $('vt-canvas'), vtCtx = vtCanvas.getContext('2d');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-    let seed=728;
-    const rand=()=>(seed=seed*16807%2147483647)/2147483647;
+  const MASS = 4;
+  const MAX_TIME = 12;
+  const PRED_TEXT = {
+    stop: 'Slow down and stop',
+    coast: 'Keep moving at the same velocity',
+    speed: 'Speed up'
+  };
 
-    const cx=W>820?W*0.74:W*0.78, cy=H*0.52;
-    const sc=Math.min(.84,Math.max(.46,Math.min(W/1420,H/225)));
+  /* Physics & experiment state (preserved 4 kg, 0-8 N, 12 s exact kinematics) */
+  let v = 0, x = 0, t = 0;
+  let running = false, rafId = null, lastTs = 0;
+  let prediction = null, skippedPred = false, chosenExp = null;
 
-    const neb1=c.createRadialGradient(cx,cy,10,cx,cy,320*sc);
-    neb1.addColorStop(0,'rgba(78,155,255,.32)');
-    neb1.addColorStop(.45,'rgba(30,72,152,.18)');
-    neb1.addColorStop(1,'rgba(7,16,36,0)');
-    c.fillStyle=neb1; c.fillRect(0,0,W,H);
+  /* Fan & airflow animation state strictly driven by each fan's real thrust */
+  let fanPhaseL = 0.42, fanPhaseR = 0.42; // L = left-thrust pod (right nacelle), R = right-thrust pod (left nacelle)
+  let omegaL = 0, omegaR = 0;
+  let airShiftL = 0, airShiftR = 0;
+  let balFlash = 0; // brief subtle equilibrium glint when forces become balanced
 
-    const neb2=c.createRadialGradient(cx+110*sc,cy-40*sc,0,cx+110*sc,cy-40*sc,220*sc);
-    neb2.addColorStop(0,'rgba(255,209,123,.18)');
-    neb2.addColorStop(1,'rgba(255,209,123,0)');
-    c.fillStyle=neb2; c.fillRect(0,0,W,H);
+  /* Real-time velocity-time data (piecewise exact, never artificially smoothed) */
+  let vtPts = [[0, 0]];
+  let balMarks = []; // timestamps where resultant became 0 N during a run
 
-    const starsN=Math.round(W*0.24);
-    for(let i=0;i<starsN;i++){
-      const x=rand()*W, y=rand()*H;
-      c.globalAlpha=rand()*.78;
-      c.fillStyle=i%11===0?'#ffe6af':i%7===0?'#bae6fd':'#ffffff';
-      c.beginPath(); c.arc(x,y,rand()**4*1.4+.22,0,tau); c.fill();
-    }
-    c.globalAlpha=1;
-
-    const tilt=-0.24;
-    c.save(); c.translate(cx,cy); c.rotate(tilt);
-
-    for(const [dy,op,lw] of [[-104,.09,.8],[-62,.15,.9],[-28,.18,.9],[0,.42,1.5],[28,.18,.9],[62,.15,.9],[104,.09,.8]]){
-      const g=c.createLinearGradient(-440*sc,dy*sc,440*sc,dy*sc);
-      g.addColorStop(0,'rgba(147,197,253,0)');
-      g.addColorStop(.22,`rgba(147,197,253,${op})`);
-      g.addColorStop(.5,`rgba(255,230,175,${op*1.15})`);
-      g.addColorStop(.78,`rgba(147,197,253,${op})`);
-      g.addColorStop(1,'rgba(147,197,253,0)');
-      c.strokeStyle=g; c.lineWidth=lw;
-      c.beginPath(); c.moveTo(-440*sc,dy*sc); c.lineTo(440*sc,dy*sc); c.stroke();
-    }
-
-    c.strokeStyle='rgba(255,224,153,.32)'; c.lineWidth=1;
-    for(let x=-300;x<=300;x+=15){
-      const major=x%75===0;
-      c.beginPath(); c.moveTo(x*sc,(major?70:76)*sc); c.lineTo(x*sc,84*sc); c.stroke();
-    }
-
-    const ell=(rx,ry,a1,a2,col,lw,dash=[])=>{
-      c.save(); c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash);
-      c.beginPath(); c.ellipse(0,0,rx*sc,ry*sc,0,a1,a2); c.stroke(); c.restore();
+  /* Honest live & recorded observations (zero fabricated values) */
+  let obs = makeEmptyObs();
+  function makeEmptyObs() {
+    return {
+      rest: null,
+      moving: null,
+      reverse: null,
+      latestBalKind: null, // 'rest' | 'moving' | null
+      balStartV: null,
+      balStartT: null,
+      balState: null,
+      balThrust: null,
+      revStartV: null,
+      revStartT: null
     };
-    ell(265,98,0,tau,'rgba(154,200,255,.22)',1);
-    ell(222,78,0,tau,'rgba(255,224,153,.28)',1,[3,6]);
+  }
 
-    const drawRings=a=>{
-      const band=(r,w,col)=>ell(r,r*.24,a,a+Math.PI,col,w*sc);
-      band(162,1.1,'#fff2cf'); band(148,3.6,'#e8a452'); band(141,5.2,'#ffe4a6');
-      band(131,9.5,'#c97b3b'); band(121,4.5,'#ffe19c'); band(108,5.5,'rgba(239,173,111,.35)');
-      band(96,1,'rgba(176,196,234,.75)');
-    };
-    drawRings(Math.PI);
+  const netForce = () => R.valueAsNumber - L.valueAsNumber;
+  const fmtVel = val => Math.abs(val).toFixed(2) + ' m/s' + (val >= 0.005 ? ' →' : val <= -0.005 ? ' ←' : '');
+  const fmtForce = f => Math.abs(f) + ' N' + (f > 0 ? ' →' : f < 0 ? ' ←' : '');
+  const fmtSigned = val => (val > 0.005 ? '+' : val < -0.005 ? '−' : '') + Math.abs(val).toFixed(2);
 
-    function beam(dir,c0,c1,c2){
-      const pg=c.createLinearGradient(dir*76*sc,0,dir*275*sc,0);
-      pg.addColorStop(0,c0); pg.addColorStop(.55,c1); pg.addColorStop(1,'rgba(0,0,0,0)');
-      c.fillStyle=pg; c.beginPath();
-      c.moveTo(dir*76*sc,-15*sc); c.lineTo(dir*275*sc,-3*sc); c.lineTo(dir*275*sc,3*sc); c.lineTo(dir*76*sc,15*sc);
-      c.closePath(); c.fill();
-      const sg=c.createLinearGradient(dir*82*sc,0,dir*235*sc,0);
-      sg.addColorStop(0,'rgba(255,255,255,.15)'); sg.addColorStop(.35,c2); sg.addColorStop(1,'#ffffff');
-      c.fillStyle=sg; c.beginPath();
-      c.moveTo(dir*82*sc,-3.2*sc); c.lineTo(dir*214*sc,-3.2*sc); c.lineTo(dir*214*sc,-10.5*sc);
-      c.lineTo(dir*238*sc,0); c.lineTo(dir*214*sc,10.5*sc); c.lineTo(dir*214*sc,3.2*sc); c.lineTo(dir*82*sc,3.2*sc);
-      c.closePath(); c.fill();
+  /* Canvas DPI sizing */
+  let labW = 800, labH = 250, vtW = 420, vtH = 96;
+  function sizeCanvas(cv, ctx) {
+    const rect = cv.getBoundingClientRect();
+    const w = Math.max(200, Math.round(rect.width));
+    const h = Math.max(60, Math.round(rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if (cv.width !== pw || cv.height !== ph) {
+      cv.width = pw;
+      cv.height = ph;
     }
-    beam(-1,'rgba(255,155,115,.22)','rgba(255,155,115,.08)','#ff9b73');
-    beam(1,'rgba(94,234,212,.22)','rgba(94,234,212,.08)','#5eead4');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return [w, h];
+  }
 
-    const R=74*sc;
+  function resizeAll() {
+    [labW, labH] = sizeCanvas(labCanvas, labCtx);
+    [vtW, vtH] = sizeCanvas(vtCanvas, vtCtx);
+    renderStage();
+    renderGraph();
+  }
+
+  /* =========================================================================
+     1. BESPOKE INDUSTRIAL 4 KG DUAL-FAN CART + PRECISION OPTICAL RAIL (CANVAS)
+     ========================================================================= */
+  function roundRectPath(c, rx, ry, rw, rh, rad) {
+    const r = Math.min(rad, rw / 2, rh / 2);
+    c.beginPath();
+    c.moveTo(rx + r, ry);
+    c.arcTo(rx + rw, ry, rx + rw, ry + rh, r);
+    c.arcTo(rx + rw, ry + rh, rx, ry + rh, r);
+    c.arcTo(rx, ry + rh, rx, ry, r);
+    c.arcTo(rx, ry, rx + rw, ry, r);
+    c.closePath();
+  }
+
+  function drawExhaust(c, nozzleX, nozzleY, dir, strength, phase, tintRgb, s) {
+    if (strength <= 0.02) return;
+    const maxLen = (26 + strength * 84) * s;
+    const alphaBase = Math.min(0.75, 0.14 + strength * 0.56);
+
     c.save();
-    const gl=c.createRadialGradient(-R*.48,-R*.54,R*.05,-R*.38,-R*.44,R*1.82);
-    gl.addColorStop(0,'#f2ffff'); gl.addColorStop(.22,'#8ce3fc'); gl.addColorStop(.54,'#3876e3'); gl.addColorStop(.82,'#1b308e'); gl.addColorStop(1,'#0a1236');
-    c.fillStyle=gl; c.beginPath(); c.arc(0,0,R,0,tau); c.fill();
-    c.clip();
-    for(let i=-72;i<72;i++){
-      const t=i/72, rx=R*Math.sqrt(Math.max(0,1-t*t));
-      c.beginPath(); c.ellipse(0,t*R,rx,.22*rx,0,0,Math.PI);
-      c.lineWidth=(rand()*2.1+.4)*sc;
-      c.strokeStyle=i%11<2?'#0c1d6e':'#c2f6ff';
-      c.globalAlpha=rand()*.24; c.stroke();
+    // Subtle translucent exit cone
+    const cone = c.createLinearGradient(nozzleX, nozzleY, nozzleX + dir * maxLen, nozzleY);
+    cone.addColorStop(0, `rgba(${tintRgb},${(alphaBase * 0.42).toFixed(3)})`);
+    cone.addColorStop(0.55, `rgba(205,230,255,${(alphaBase * 0.16).toFixed(3)})`);
+    cone.addColorStop(1, 'rgba(205,230,255,0)');
+    c.fillStyle = cone;
+    c.beginPath();
+    c.moveTo(nozzleX, nozzleY - 12 * s);
+    c.lineTo(nozzleX + dir * maxLen, nozzleY - (19 + strength * 7) * s);
+    c.lineTo(nozzleX + dir * maxLen, nozzleY + (19 + strength * 7) * s);
+    c.lineTo(nozzleX, nozzleY + 12 * s);
+    c.closePath();
+    c.fill();
+
+    // Crisp aerodynamic laminar streamlines moving strictly in exhaust direction
+    const count = reduceMotion.matches ? 3 : 5;
+    c.lineCap = 'round';
+    for (let i = 0; i < count; i++) {
+      const frac = ((phase + i / count) % 1);
+      const lane = ((i % 3) - 1) * 7.2 * s;
+      const spread = lane * (1 + frac * 0.72);
+      const x0 = nozzleX + dir * (frac * maxLen * 0.72);
+      const seg = (12 + strength * 22) * s * (1 - frac * 0.35);
+      const op = Math.sin(frac * Math.PI) * alphaBase * 0.92;
+      c.strokeStyle = `rgba(220,242,255,${op.toFixed(3)})`;
+      c.lineWidth = (1.1 + strength * 0.55) * s;
+      c.beginPath();
+      c.moveTo(x0, nozzleY + spread);
+      c.lineTo(x0 + dir * seg, nozzleY + spread * 1.12);
+      c.stroke();
     }
-    c.globalAlpha=1;
-    const sh=c.createRadialGradient(-R*.32,-R*.34,R*.42,-R*.32,-R*.34,R*1.48);
-    sh.addColorStop(0,'rgba(16,28,68,0)'); sh.addColorStop(.78,'rgba(6,12,38,.66)'); sh.addColorStop(1,'rgba(110,168,255,.55)');
-    c.fillStyle=sh; c.beginPath(); c.arc(0,0,R,0,tau); c.fill();
+    c.restore();
+  }
+
+  function drawNacelle(c, px, py, exhaustDir, thrustN, omega, phase, accentHex, accentRgb, s) {
+    // exhaustDir = -1 means left/rear pod pushing cart RIGHT (air exits left)
+    // exhaustDir = +1 means right/front pod pushing cart LEFT (air exits right)
+    const active = thrustN > 0;
+    const norm = Math.min(1, omega / (8 * 4.4));
+
+    c.save();
+    c.translate(px, py);
+
+    // Machined mounting strut pylon connecting pod cleanly to chassis
+    c.fillStyle = '#243554';
+    c.strokeStyle = 'rgba(182,212,255,.22)';
+    c.lineWidth = 1 * s;
+    c.beginPath();
+    c.moveTo(-10 * s, 14 * s);
+    c.lineTo(10 * s, 14 * s);
+    c.lineTo(15 * s, 28 * s);
+    c.lineTo(-15 * s, 28 * s);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    // Fastener bolt heads on pylon
+    c.fillStyle = '#8AA7CF';
+    c.beginPath();
+    c.arc(-7 * s, 23 * s, 1.8 * s, 0, Math.PI * 2);
+    c.arc(7 * s, 23 * s, 1.8 * s, 0, Math.PI * 2);
+    c.fill();
+
+    // Flip X locally so intake is always at +x and exhaust nozzle is always at -x
+    c.scale(-exhaustDir, 1);
+
+    // 1. Rear tapered anodized exhaust cone (-30 to -18)
+    const nozGrad = c.createLinearGradient(0, -17 * s, 0, 17 * s);
+    nozGrad.addColorStop(0, '#5B749B');
+    nozGrad.addColorStop(0.28, '#2C4167');
+    nozGrad.addColorStop(0.68, '#162440');
+    nozGrad.addColorStop(1, '#31476E');
+    c.fillStyle = nozGrad;
+    c.beginPath();
+    c.moveTo(-17 * s, -18 * s);
+    c.lineTo(-29 * s, -13.5 * s);
+    c.lineTo(-29 * s, 13.5 * s);
+    c.lineTo(-17 * s, 18 * s);
+    c.closePath();
+    c.fill();
+
+    // Dark recessed exhaust nozzle mouth ellipse
+    c.fillStyle = '#060C1A';
+    c.beginPath();
+    c.ellipse(-29 * s, 0, 3.2 * s, 13.2 * s, 0, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = active ? `rgba(${accentRgb},.52)` : 'rgba(155,174,201,.28)';
+    c.lineWidth = 1.2 * s;
+    c.stroke();
+
+    // 2. Central translucent polycarbonate fan chamber (-17 to +16)
+    const chamberGrad = c.createLinearGradient(0, -19 * s, 0, 19 * s);
+    chamberGrad.addColorStop(0, '#101C36');
+    chamberGrad.addColorStop(0.5, '#091124');
+    chamberGrad.addColorStop(1, '#142342');
+    c.fillStyle = chamberGrad;
+    c.fillRect(-17 * s, -18 * s, 33 * s, 36 * s);
+
+    // Inner central motor shaft & stator hub
+    const hubGrad = c.createLinearGradient(0, -5 * s, 0, 5 * s);
+    hubGrad.addColorStop(0, '#9EB8DC');
+    hubGrad.addColorStop(0.5, '#465F87');
+    hubGrad.addColorStop(1, '#1B2B4B');
+    c.fillStyle = hubGrad;
+    roundRectPath(c, -15 * s, -4.5 * s, 28 * s, 9 * s, 4 * s);
+    c.fill();
+
+    // Sculpted axial turbine blades rotating inside transparent shroud
+    c.save();
+    c.beginPath();
+    c.rect(-16 * s, -17 * s, 31 * s, 34 * s);
+    c.clip();
+
+    const bladeCount = 7;
+    const bxCenter = -2 * s;
+    for (let i = 0; i < bladeCount; i++) {
+      const a = phase + (i * Math.PI * 2) / bladeCount;
+      const sinA = Math.sin(a);
+      const cosA = Math.cos(a);
+      const tipY = sinA * 15.8 * s;
+      const twist = cosA * 3.2 * s;
+      const bladeW = (2.8 + Math.abs(cosA) * 2.1) * s;
+      const alpha = cosA >= 0 ? 0.94 : 0.36;
+
+      c.fillStyle = cosA >= 0
+        ? `rgba(218,236,255,${alpha.toFixed(2)})`
+        : `rgba(92,122,168,${alpha.toFixed(2)})`;
+      c.beginPath();
+      c.moveTo(bxCenter - bladeW * 0.5, 0);
+      c.quadraticCurveTo(bxCenter - bladeW * 0.7 + twist * 0.6, tipY * 0.55, bxCenter - bladeW * 0.15 + twist, tipY);
+      c.lineTo(bxCenter + bladeW * 0.55 + twist * 0.7, tipY);
+      c.quadraticCurveTo(bxCenter + bladeW * 0.65 + twist * 0.25, tipY * 0.5, bxCenter + bladeW * 0.4, 0);
+      c.closePath();
+      c.fill();
+    }
+
+    // Subtle rotational motion-blur ring only at high spin speeds
+    if (norm > 0.25 && !reduceMotion.matches) {
+      c.fillStyle = `rgba(${accentRgb},${(norm * 0.14).toFixed(3)})`;
+      c.fillRect(bxCenter - 5 * s, -16 * s, 10 * s, 32 * s);
+    }
     c.restore();
 
-    drawRings(0);
+    // Semi-transparent polycarbonate guard glass & protective mesh ribs
+    const glassGrad = c.createLinearGradient(0, -18 * s, 0, 18 * s);
+    glassGrad.addColorStop(0, 'rgba(210,235,255,.28)');
+    glassGrad.addColorStop(0.22, 'rgba(255,255,255,.18)');
+    glassGrad.addColorStop(0.45, 'rgba(170,210,255,.04)');
+    glassGrad.addColorStop(0.84, 'rgba(120,170,235,.06)');
+    glassGrad.addColorStop(1, 'rgba(180,220,255,.20)');
+    c.fillStyle = glassGrad;
+    c.fillRect(-17 * s, -18 * s, 33 * s, 36 * s);
 
-    const node=(x,y,r,c1,c2)=>{
-      const g=c.createRadialGradient(x-r*.3,y-r*.3,0,x,y,r*1.2);
-      g.addColorStop(0,'#fff8df'); g.addColorStop(.45,c1); g.addColorStop(1,c2);
-      c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,tau); c.fill();
-    };
-    node(-232*sc,48*sc,10.5*sc,'#ffb46e','#8c331e');
-    node(218*sc,-44*sc,7.5*sc,'#7cf5e2','#135252');
+    // Curved specular studio light streak across polycarbonate guard
+    c.fillStyle = 'rgba(255,255,255,.22)';
+    roundRectPath(c, -15 * s, -14.5 * s, 29 * s, 3.6 * s, 2 * s);
+    c.fill();
 
-    const sparkles=[[-285,-72,6.5],[278,66,5.5],[-150,94,4.5],[175,-92,5]];
-    for(const [sx,sy,sr] of sparkles){
-      const x=sx*sc, y=sy*sc, r=sr*sc;
-      c.fillStyle='#ffe6af'; c.beginPath(); c.moveTo(x,y-r);
-      for(const k of [1,-1]){ c.quadraticCurveTo(x,y,x+k*r*.72,y); c.quadraticCurveTo(x,y,x,y+k*r); }
+    // Thin safety guard vertical cage struts
+    c.strokeStyle = 'rgba(195,222,255,.24)';
+    c.lineWidth = 1 * s;
+    for (const gx of [-10, 0, 10]) {
+      c.beginPath();
+      c.moveTo(gx * s, -18 * s);
+      c.lineTo(gx * s, 18 * s);
+      c.stroke();
+    }
+
+    // Top & bottom brushed alloy shroud rails clamping the polycarbonate barrel
+    const railGrad = c.createLinearGradient(0, -20 * s, 0, -15 * s);
+    railGrad.addColorStop(0, '#A9C2E3');
+    railGrad.addColorStop(1, '#3B527A');
+    c.fillStyle = railGrad;
+    roundRectPath(c, -18 * s, -19.5 * s, 35 * s, 3.2 * s, 1.5 * s);
+    c.fill();
+    c.fillStyle = '#2B3F66';
+    roundRectPath(c, -18 * s, 16.3 * s, 35 * s, 3.2 * s, 1.5 * s);
+    c.fill();
+
+    // 3. Flared intake cowling lip (+16 to +25)
+    const inGrad = c.createLinearGradient(0, -20 * s, 0, 20 * s);
+    inGrad.addColorStop(0, '#9FB9DF');
+    inGrad.addColorStop(0.3, '#4B648D');
+    inGrad.addColorStop(0.75, '#1D2F52');
+    inGrad.addColorStop(1, '#415982');
+    c.fillStyle = inGrad;
+    c.beginPath();
+    c.moveTo(16 * s, -19.5 * s);
+    c.lineTo(24.5 * s, -17.5 * s);
+    c.lineTo(24.5 * s, 17.5 * s);
+    c.lineTo(16 * s, 19.5 * s);
+    c.closePath();
+    c.fill();
+
+    // Intake rim specular line
+    c.strokeStyle = 'rgba(235,245,255,.35)';
+    c.lineWidth = 1.1 * s;
+    c.beginPath();
+    c.moveTo(24 * s, -16.5 * s);
+    c.lineTo(24 * s, 16.5 * s);
+    c.stroke();
+
+    // 4. Precision 4-segment LED thrust meter strip embedded on outer cowling ring
+    const litSegs = Math.ceil(thrustN / 2);
+    for (let k = 0; k < 4; k++) {
+      const ly = (-10.5 + k * 5.8) * s;
+      const lit = k < litSegs;
+      c.fillStyle = lit ? accentHex : 'rgba(155,174,201,.16)';
+      if (lit) {
+        c.shadowColor = accentHex;
+        c.shadowBlur = 6 * s;
+      }
+      roundRectPath(c, 18.2 * s, ly, 3.8 * s, 3.8 * s, 1.2 * s);
+      c.fill();
+      c.shadowBlur = 0;
+    }
+
+    c.restore();
+  }
+
+  function drawWheel(c, wx, wy, r, angle, s) {
+    c.save();
+    c.translate(wx, wy);
+
+    // Vulcanised rubber tyre
+    const tyre = c.createRadialGradient(-r * 0.25, -r * 0.3, r * 0.2, 0, 0, r);
+    tyre.addColorStop(0, '#2C3A56');
+    tyre.addColorStop(0.68, '#172237');
+    tyre.addColorStop(0.92, '#0D1526');
+    tyre.addColorStop(1, '#263552');
+    c.fillStyle = tyre;
+    c.beginPath();
+    c.arc(0, 0, r, 0, Math.PI * 2);
+    c.fill();
+
+    // Inner recessed alloy rim
+    const rimR = r * 0.68;
+    c.fillStyle = '#0D172B';
+    c.beginPath();
+    c.arc(0, 0, rimR, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = '#97B4DC';
+    c.lineWidth = 2.1 * s;
+    c.stroke();
+
+    // Rotating 5-spoke precision machined wheel hub
+    c.save();
+    c.rotate(angle);
+    for (let i = 0; i < 5; i++) {
+      const a = (i * Math.PI * 2) / 5;
+      c.strokeStyle = i === 0 ? '#E5F0FF' : '#7D9AC4';
+      c.lineWidth = (i === 0 ? 2.4 : 1.9) * s;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(Math.cos(a) * r * 0.2, Math.sin(a) * r * 0.2);
+      c.lineTo(Math.cos(a) * (rimR - 1.5 * s), Math.sin(a) * (rimR - 1.5 * s));
+      c.stroke();
+    }
+    // Subtle reference notch on rim so rotation direction is unmistakable
+    c.fillStyle = '#FFCA68';
+    c.beginPath();
+    c.arc(rimR - 3.2 * s, 0, 1.8 * s, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+
+    // Anodised brass axle bearing cap
+    const cap = c.createRadialGradient(-1.2 * s, -1.2 * s, 0.5 * s, 0, 0, r * 0.26);
+    cap.addColorStop(0, '#FFE4A6');
+    cap.addColorStop(0.55, '#D49A3E');
+    cap.addColorStop(1, '#6E4A16');
+    c.fillStyle = cap;
+    c.beginPath();
+    c.arc(0, 0, r * 0.25, 0, Math.PI * 2);
+    c.fill();
+
+    c.restore();
+  }
+
+  function drawForceArrow(c, startX, y, dir, thrustN, pxPerN, hex, s) {
+    if (thrustN <= 0) return;
+    const len = thrustN * pxPerN;
+    const endX = startX + dir * len;
+    const headLen = Math.min(14 * s, len * 0.48);
+    const headHalf = 7.5 * s;
+    const shaftHalf = 2.8 * s;
+    const neckX = endX - dir * headLen;
+
+    c.save();
+    // Crisp high-visibility geometric vector arrow
+    c.fillStyle = hex;
+    c.shadowColor = hex;
+    c.shadowBlur = 10 * s;
+    c.beginPath();
+    c.moveTo(startX, y - shaftHalf);
+    c.lineTo(neckX, y - shaftHalf);
+    c.lineTo(neckX, y - headHalf);
+    c.lineTo(endX, y);
+    c.lineTo(neckX, y + headHalf);
+    c.lineTo(neckX, y + shaftHalf);
+    c.lineTo(startX, y + shaftHalf);
+    c.closePath();
+    c.fill();
+    c.shadowBlur = 0;
+
+    // Clean Newton magnitude label centred over the vector shaft
+    const labelX = startX + dir * Math.max(24 * s, len * 0.5);
+    const fontSize = Math.max(11.5, Math.round(14 * s));
+    c.font = `700 ${fontSize}px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif`;
+    c.fillStyle = hex;
+    c.textAlign = 'center';
+    c.textBaseline = 'bottom';
+    c.fillText(thrustN + ' N', labelX, y - 9.5 * s);
+    c.restore();
+  }
+
+  function renderStage() {
+    const c = labCtx, W = labW, H = labH;
+    c.clearRect(0, 0, W, H);
+
+    const cx = W * 0.5;
+    const trackY = Math.round(H * 0.79);
+
+    // Enlarged (~19% larger on desktop, adaptive on mobile) with zero overlap on 320px .. 1440px
+    const sRaw = W >= 860
+      ? Math.min(1.30, Math.max(0.98, H / 214))
+      : Math.min(1.02, Math.max(0.58, Math.min(W / 385, H / 184)));
+    const topClear = W < 400 ? 31 : 34;
+    const s = Math.min(sRaw, (trackY - topClear) / 146);
+
+    const f = netForce();
+    const lN = L.valueAsNumber, rN = R.valueAsNumber;
+    const pxPerMetre = 92 * s;
+
+    // 1. Atmospheric studio laboratory backdrop
+    const bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0D1831');
+    bg.addColorStop(0.72, '#101D3B');
+    bg.addColorStop(0.78, '#081022');
+    bg.addColorStop(1, '#060B18');
+    c.fillStyle = bg;
+    c.fillRect(0, 0, W, H);
+
+    // Overhead studio softbox pool above cart
+    const pool = c.createRadialGradient(cx, trackY - 75 * s, 10 * s, cx, trackY - 60 * s, Math.max(W * 0.42, 220 * s));
+    pool.addColorStop(0, 'rgba(78,136,225,.19)');
+    pool.addColorStop(0.55, 'rgba(30,62,124,.07)');
+    pool.addColorStop(1, 'rgba(11,18,36,0)');
+    c.fillStyle = pool;
+    c.fillRect(0, 0, W, trackY);
+
+    // Subtle architectural bay columns (parallax 0.16x strictly tied to real displacement x)
+    const bayStep = 140 * s;
+    const bayShift = ((-x * pxPerMetre * 0.16) % bayStep + bayStep) % bayStep;
+    c.strokeStyle = 'rgba(155,174,201,.055)';
+    c.lineWidth = 1;
+    for (let bx = bayShift - bayStep; bx < W + bayStep; bx += bayStep) {
+      c.beginPath();
+      c.moveTo(bx, 0);
+      c.lineTo(bx, trackY);
+      c.stroke();
+    }
+    // Faint horizontal laboratory horizon line
+    c.strokeStyle = 'rgba(155,174,201,.06)';
+    c.beginPath();
+    c.moveTo(0, trackY - 56 * s);
+    c.lineTo(W, trackY - 56 * s);
+    c.stroke();
+
+    // 2. Precision extruded aluminium optical rail & calibrated metric scale
+    const railH = Math.max(9, Math.round(11 * s));
+    const railGrad = c.createLinearGradient(0, trackY, 0, trackY + railH);
+    railGrad.addColorStop(0, '#A5C0E6');
+    railGrad.addColorStop(0.22, '#5C77A3');
+    railGrad.addColorStop(0.58, '#283B60');
+    railGrad.addColorStop(1, '#121E38');
+    c.fillStyle = railGrad;
+    c.fillRect(0, trackY, W, railH);
+
+    // Crisp satin top edge reflection on rail
+    c.fillStyle = 'rgba(230,243,255,.55)';
+    c.fillRect(0, trackY, W, 1.2);
+
+    // Soft mirrored reflection of cart & glowing pods onto the optical rail surface
+    const refGrad = c.createRadialGradient(cx, trackY + 2, 10 * s, cx, trackY + 3, 128 * s);
+    refGrad.addColorStop(0, 'rgba(150,195,255,.16)');
+    refGrad.addColorStop(1, 'rgba(150,195,255,0)');
+    c.fillStyle = refGrad;
+    c.fillRect(cx - 135 * s, trackY, 270 * s, railH);
+
+    // Engraved metric ruler beneath rail (strictly synchronised to x; stationary when v=0)
+    const scaleTop = trackY + railH + 2;
+    const minM = Math.floor(x - cx / pxPerMetre - 1);
+    const maxM = Math.ceil(x + (W - cx) / pxPerMetre + 1);
+    const tickFont = Math.max(10, Math.round(11 * s));
+    c.font = `600 ${tickFont}px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif`;
+    c.textAlign = 'center';
+    c.textBaseline = 'top';
+
+    for (let m = minM; m <= maxM; m++) {
+      const mx = cx + (m - x) * pxPerMetre;
+      if (mx >= 0 && mx <= W) {
+        // Major 1 m division
+        c.strokeStyle = 'rgba(202,222,250,.62)';
+        c.lineWidth = 1.4;
+        c.beginPath();
+        c.moveTo(mx, scaleTop);
+        c.lineTo(mx, scaleTop + 11 * s);
+        c.stroke();
+
+        if (mx >= 18 && mx <= W - 18) {
+          c.fillStyle = 'rgba(155,174,201,.78)';
+          c.fillText(m + ' m', mx, scaleTop + 13 * s);
+        }
+      }
+      // Minor 0.2 m subdivisions
+      c.strokeStyle = 'rgba(155,174,201,.26)';
+      c.lineWidth = 1;
+      for (let sub = 1; sub < 5; sub++) {
+        const sx = mx + (sub * 0.2) * pxPerMetre;
+        if (sx < -4 || sx > W + 4) continue;
+        c.beginPath();
+        c.moveTo(sx, scaleTop);
+        c.lineTo(sx, scaleTop + 5.5 * s);
+        c.stroke();
+      }
+    }
+
+    // 3. Soft grounded contact shadows on the optical rail
+    const wheelR = 19 * s;
+    const wheelY = trackY - wheelR;
+    const wheelOff = 64 * s;
+    const chassisBottom = trackY - 22 * s;
+    const chassisTop = trackY - 52 * s;
+    const podY = chassisTop - 25 * s;
+    const podOff = 66 * s;
+
+    c.save();
+    const ambSh = c.createRadialGradient(cx, trackY, 10 * s, cx, trackY, 130 * s);
+    ambSh.addColorStop(0, 'rgba(2,5,14,.68)');
+    ambSh.addColorStop(0.7, 'rgba(2,5,14,.32)');
+    ambSh.addColorStop(1, 'rgba(2,5,14,0)');
+    c.fillStyle = ambSh;
+    c.beginPath();
+    c.ellipse(cx, trackY + 0.5, 130 * s, 5.5 * s, 0, 0, Math.PI * 2);
+    c.fill();
+    for (const wx of [cx - wheelOff, cx + wheelOff]) {
+      c.fillStyle = 'rgba(2,5,14,.84)';
+      c.beginPath();
+      c.ellipse(wx, trackY + 0.5, 22 * s, 3.2 * s, 0, 0, Math.PI * 2);
       c.fill();
     }
     c.restore();
 
-    const img=c.getImageData(0,0,cv.width,cv.height), d=img.data;
-    for(let i=0;i<d.length;i+=4){
-      const n=(rand()-.5)*10;
-      d[i]=Math.max(0,Math.min(255,d[i]+n));
-      d[i+1]=Math.max(0,Math.min(255,d[i+1]+n));
-      d[i+2]=Math.max(0,Math.min(255,d[i+2]+n));
+    // 4. Physically accurate Newton's 3rd law exhaust airflow (strictly from outward nozzles)
+    // Left pod (exhaustDir = -1) generates Right thrust (R) by ejecting air LEFT (-1)
+    // Right pod (exhaustDir = +1) generates Left thrust (L) by ejecting air RIGHT (+1)
+    const strR = omegaR / (8 * 4.4);
+    const strL = omegaL / (8 * 4.4);
+    drawExhaust(c, cx - podOff - 29 * s, podY, -1, strR, airShiftR, '82,229,212', s);
+    drawExhaust(c, cx + podOff + 29 * s, podY, +1, strL, airShiftL, '255,138,101', s);
+
+    // 5. Twin ducted turbofan nacelles
+    drawNacelle(c, cx - podOff, podY, -1, rN, omegaR, fanPhaseR, '#52E5D4', '82,229,212', s);
+    drawNacelle(c, cx + podOff, podY, +1, lN, omegaL, fanPhaseL, '#FF8A65', '255,138,101', s);
+
+    // 6. Machined wheel-arch suspension brackets (behind wheels)
+    c.fillStyle = '#182745';
+    c.strokeStyle = 'rgba(182,212,255,.2)';
+    c.lineWidth = 1 * s;
+    for (const wx of [cx - wheelOff, cx + wheelOff]) {
+      roundRectPath(c, wx - 17 * s, chassisBottom - 4 * s, 34 * s, 21 * s, 6 * s);
+      c.fill();
+      c.stroke();
     }
-    c.putImageData(img,0,0);
+
+    // 7. Rolling precision wheels (exact rolling kinematics: theta = x / R_wheel)
+    const wheelAngle = (x * pxPerMetre) / wheelR;
+    drawWheel(c, cx - wheelOff, wheelY, wheelR, wheelAngle, s);
+    drawWheel(c, cx + wheelOff, wheelY, wheelR, wheelAngle, s);
+
+    // 8. Industrial monocoque chassis body (sculpted aerospace chamfer profile)
+    const cw = 224 * s, ch = chassisBottom - chassisTop;
+    c.save();
+    // Main lower composite hull
+    c.beginPath();
+    c.moveTo(cx - cw * 0.47, chassisTop);
+    c.lineTo(cx + cw * 0.47, chassisTop);
+    c.lineTo(cx + cw * 0.50, chassisTop + ch * 0.34);
+    c.lineTo(cx + cw * 0.46, chassisBottom);
+    c.lineTo(cx - cw * 0.46, chassisBottom);
+    c.lineTo(cx - cw * 0.50, chassisTop + ch * 0.34);
+    c.closePath();
+
+    const hullGrad = c.createLinearGradient(0, chassisTop, 0, chassisBottom);
+    hullGrad.addColorStop(0, '#96B2DA');
+    hullGrad.addColorStop(0.24, '#56729E');
+    hullGrad.addColorStop(0.45, '#25395E');
+    hullGrad.addColorStop(0.82, '#152340');
+    hullGrad.addColorStop(1, '#0F1A32');
+    c.fillStyle = hullGrad;
+    c.fill();
+    c.strokeStyle = 'rgba(215,234,255,.28)';
+    c.lineWidth = 1.1 * s;
+    c.stroke();
+
+    // Brushed top satin deck lip highlight
+    c.strokeStyle = 'rgba(240,248,255,.62)';
+    c.lineWidth = 1.3 * s;
+    c.beginPath();
+    c.moveTo(cx - cw * 0.45, chassisTop + 1 * s);
+    c.lineTo(cx + cw * 0.45, chassisTop + 1 * s);
+    c.stroke();
+
+    // Nose & tail vulcanised dark bumper caps
+    c.fillStyle = '#0D162B';
+    roundRectPath(c, cx - cw * 0.505, chassisTop + ch * 0.22, 7 * s, ch * 0.5, 3 * s);
+    c.fill();
+    roundRectPath(c, cx + cw * 0.505 - 7 * s, chassisTop + ch * 0.22, 7 * s, ch * 0.5, 3 * s);
+    c.fill();
+
+    // Recessed obsidian electronics bay with laser-etched 4 kg plate
+    const plateW = 74 * s, plateH = ch * 0.72;
+    const plateX = cx - plateW / 2, plateY = chassisTop + (ch - plateH) * 0.54;
+    const bayGrad = c.createLinearGradient(0, plateY, 0, plateY + plateH);
+    bayGrad.addColorStop(0, '#0D1830');
+    bayGrad.addColorStop(1, '#16274A');
+    c.fillStyle = bayGrad;
+    roundRectPath(c, plateX, plateY, plateW, plateH, 6 * s);
+    c.fill();
+    c.strokeStyle = f === 0 ? 'rgba(82,229,212,.52)' : 'rgba(182,212,255,.24)';
+    c.lineWidth = 1 * s;
+    c.stroke();
+
+    // Laser-etched 4 kg mass emblem
+    const massFont = Math.max(11, Math.round(14.5 * s));
+    c.font = `700 ${massFont}px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif`;
+    c.fillStyle = '#F1F5FB';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText('4 kg', cx, plateY + plateH * 0.51);
+
+    // Miniature status telemetry diode on chassis shoulders
+    const diodeColor = f === 0 ? '#52E5D4' : (v * f < -0.01 ? '#FF8A65' : '#FFCA68');
+    c.fillStyle = diodeColor;
+    c.shadowColor = diodeColor;
+    c.shadowBlur = (f === 0 && balFlash > 0 ? 14 : 6) * s;
+    c.beginPath();
+    c.arc(plateX + 8.5 * s, plateY + plateH * 0.5, 2.2 * s, 0, Math.PI * 2);
+    c.arc(plateX + plateW - 8.5 * s, plateY + plateH * 0.5, 2.2 * s, 0, Math.PI * 2);
+    c.fill();
+    c.shadowBlur = 0;
+
+    // Subtle chassis micro-fasteners
+    c.fillStyle = 'rgba(200,222,250,.45)';
+    for (const fx of [cx - cw * 0.34, cx + cw * 0.34]) {
+      c.beginPath();
+      c.arc(fx, chassisTop + ch * 0.45, 1.6 * s, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.restore();
+
+    // 9. Precision Free-Body Force Vector Datum (unobstructed directly above cart)
+    const vecY = Math.round(podY - 38 * s);
+    const gapFromNode = 9 * s;
+    const halfSpan = Math.max(96, W * 0.46 - gapFromNode - 10);
+    const pxPerN = Math.min(35 * s, halfSpan / 8);
+
+    // Subtle dashed centre-of-mass vertical guide
+    c.save();
+    c.strokeStyle = 'rgba(182,212,255,.20)';
+    c.setLineDash([2.5, 3.5]);
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(cx, vecY + 7 * s);
+    c.lineTo(cx, chassisTop - 3 * s);
+    c.stroke();
+    c.restore();
+
+    // Strictly proportional left & right force vectors (identical length when L === R; full 8 N always visible)
+    drawForceArrow(c, cx - gapFromNode, vecY, -1, lN, pxPerN, '#FF8A65', s);
+    drawForceArrow(c, cx + gapFromNode, vecY, +1, rN, pxPerN, '#52E5D4', s);
+
+    // Centre-of-mass node
+    c.save();
+    if (f === 0) {
+      const haloR = (8.5 + balFlash * 8) * s;
+      c.strokeStyle = `rgba(82,229,212,${(0.45 + balFlash * 0.45).toFixed(2)})`;
+      c.lineWidth = 1.6 * s;
+      c.beginPath();
+      c.arc(cx, vecY, haloR, 0, Math.PI * 2);
+      c.stroke();
+    }
+    c.fillStyle = f === 0 ? '#52E5D4' : '#DCE9FC';
+    c.beginPath();
+    c.arc(cx, vecY, 4.2 * s, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = '#0B1224';
+    c.lineWidth = 1.5 * s;
+    c.stroke();
+    c.restore();
+
+    // 10. Quiet crisp equilibrium / motion state tag anchored cleanly in top canvas margin
+    let tagText = '';
+    let tagColor = '#9BAEC9';
+    let tagBg = 'rgba(11,18,36,.62)';
+    let tagBorder = 'rgba(182,208,247,.16)';
+
+    if (f === 0) {
+      if (Math.abs(v) < 0.005) {
+        tagText = lN === 0 ? '0 N · NO THRUST · AT REST' : '0 N · BALANCED AT REST';
+      } else {
+        tagText = lN === 0
+          ? 'NO THRUST · STILL MOVING AT ' + fmtVel(v)
+          : '0 N · BALANCED · COASTING AT ' + fmtVel(v);
+      }
+      tagColor = '#52E5D4';
+      tagBg = 'rgba(13,44,54,.78)';
+      tagBorder = 'rgba(82,229,212,.48)';
+    } else if (!running && t === 0) {
+      tagText = fmtForce(f) + ' RESULTANT · READY TO RUN';
+      tagColor = '#FFCA68';
+      tagBg = 'rgba(18,30,56,.78)';
+      tagBorder = 'rgba(255,202,104,.32)';
+    } else if (v * f < -0.01) {
+      tagText = fmtForce(f) + ' · OPPOSING MOTION (SLOWING DOWN)';
+      tagColor = '#FF8A65';
+      tagBg = 'rgba(54,23,23,.72)';
+      tagBorder = 'rgba(255,138,101,.44)';
+    } else {
+      tagText = fmtForce(f) + ' · ACCELERATING (' + fmtSigned(f / MASS) + ' m/s²)';
+      tagColor = '#FFCA68';
+      tagBg = 'rgba(42,35,16,.70)';
+      tagBorder = 'rgba(255,202,104,.38)';
+    }
+
+    c.save();
+    const tagFont = W < 400 ? 9.2 : 11;
+    c.font = `700 ${tagFont}px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif`;
+    const tw = c.measureText(tagText).width;
+    const pw = tw + (W < 400 ? 16 : 24);
+    const ph = W < 400 ? 18 : 23;
+    const pyTag = W < 400 ? 4 : 10;
+    roundRectPath(c, cx - pw / 2, pyTag, pw, ph, ph / 2);
+    c.fillStyle = tagBg;
+    c.fill();
+    c.strokeStyle = tagBorder;
+    c.lineWidth = 1;
+    c.stroke();
+    c.fillStyle = tagColor;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(tagText, cx, pyTag + ph / 2 + 0.5);
+    c.restore();
   }
-  paintHero();
-  let rT; window.addEventListener('resize',()=>{ clearTimeout(rT); rT=setTimeout(paintHero,140); });
 
-  const motions=[];
-  const glints=[
-    {left:54,top:28,s:5,dur:8800,del:-1200,col:'#77e6d0'},
-    {left:48,top:44,s:6,dur:8800,del:-4600,col:'#ffe6af'},
-    {left:52,top:58,s:4,dur:8800,del:-6900,col:'#bae6fd'},
-    {left:56,top:72,s:5,dur:8800,del:-2800,col:'#ffb493'}
-  ];
-  glints.forEach(g=>{
-    const el=document.createElement('i'); el.className='spark';
-    Object.assign(el.style,{left:g.left+'%',top:g.top+'%',width:g.s+'px',height:g.s+'px',background:g.col,boxShadow:'0 0 12px '+g.col});
-    stage.append(el);
-    motions.push(el.animate([
-      {transform:'translate(0px,0px)',opacity:0},
-      {transform:'translate(95px,-23px)',opacity:.9,offset:.18},
-      {transform:'translate(390px,-94px)',opacity:.9,offset:.82},
-      {transform:'translate(480px,-116px)',opacity:0}
-    ],{duration:g.dur,delay:g.del,iterations:Infinity,easing:'linear'}));
-  });
-  [[62,24,18],[84,68,16],[70,78,14]].forEach(([x,y,s],i)=>{
-    const el=document.createElement('i'); el.className='spark';
-    Object.assign(el.style,{left:x+'%',top:y+'%',width:s+'px',height:s+'px',background:'radial-gradient(#fff8de 6%,#ffdc8488 26%,transparent 70%)'});
-    stage.append(el);
-    motions.push(el.animate([{opacity:.12,transform:'scale(.6)'},{opacity:.92,transform:'scale(1.25)'}],
-      {duration:1900+i*320,delay:-i*640,direction:'alternate',iterations:Infinity,easing:'ease-in-out'}));
-  });
+  /* =========================================================================
+     2. PUBLICATION-GRADE REAL-TIME VELOCITY-TIME GRAPH (EXACT UNSMOOTHED DATA)
+     ========================================================================= */
+  function renderGraph() {
+    const c = vtCtx, W = vtW, H = vtH;
+    c.clearRect(0, 0, W, H);
 
-  const pref=matchMedia('(prefers-reduced-motion: reduce)');
-  let paused=pref.matches, visible=true;
-  function syncHero(){
-    motions.forEach(m=>paused||!visible||document.hidden?m.pause():m.play());
-    if(toggle){
-      toggle.toggleAttribute('data-paused',paused);
-      toggle.title=paused?'Play background animation':'Pause background animation';
-      toggle.setAttribute('aria-label',toggle.title);
+    const compact = H < 80;
+    const padL = compact ? 36 : 44;
+    const padR = 14;
+    const padT = compact ? 13 : 16;
+    const padB = compact ? 15 : 19;
+    const plotW = Math.max(60, W - padL - padR);
+    const plotH = Math.max(24, H - padT - padB);
+    const zeroY = padT + plotH * 0.5;
+
+    // Dynamic symmetric Y range and adaptive X range (starts clear at 3 s, expands smoothly to 12 s)
+    let maxAbsV = 0;
+    for (let i = 0; i < vtPts.length; i++) {
+      const av = Math.abs(vtPts[i][1]);
+      if (av > maxAbsV) maxAbsV = av;
+    }
+    const maxV = Math.max(2.0, Math.ceil(maxAbsV * 1.25 * 2) / 2);
+    const maxT = Math.max(3, Math.min(MAX_TIME, Math.ceil(Math.max(t, 0.01) * 1.18)));
+
+    const xOf = tt => padL + (tt / maxT) * plotW;
+    const yOf = vv => zeroY - (vv / maxV) * (plotH * 0.46);
+
+    // Subtle horizontal gridlines (+maxV, 0, -maxV)
+    c.strokeStyle = 'rgba(155,174,201,.11)';
+    c.lineWidth = 1;
+    for (const gy of [yOf(maxV), yOf(-maxV)]) {
+      c.beginPath();
+      c.moveTo(padL, gy);
+      c.lineTo(W - padR, gy);
+      c.stroke();
+    }
+
+    // Crisp zero-velocity reference axis
+    c.save();
+    c.strokeStyle = 'rgba(155,174,201,.36)';
+    c.setLineDash([3, 3]);
+    c.beginPath();
+    c.moveTo(padL, zeroY);
+    c.lineTo(W - padR, zeroY);
+    c.stroke();
+    c.restore();
+
+    // Axes lines
+    c.strokeStyle = 'rgba(155,174,201,.28)';
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(padL, padT);
+    c.lineTo(padL, H - padB);
+    c.lineTo(W - padR, H - padB);
+    c.stroke();
+
+    // Axis titles & numeric tick labels
+    const axFont = compact ? 9 : 10;
+    c.font = `600 ${axFont}px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif`;
+    c.fillStyle = '#9BAEC9';
+
+    // Y-axis title at top-left
+    c.textAlign = 'left';
+    c.textBaseline = 'top';
+    c.fillText('Velocity (m/s)', padL + 4, 1);
+
+    // Y numeric ticks (+maxV, 0, -maxV)
+    c.textAlign = 'right';
+    c.textBaseline = 'middle';
+    c.fillStyle = 'rgba(155,174,201,.78)';
+    c.fillText('+' + maxV.toFixed(1), padL - 5, yOf(maxV));
+    c.fillStyle = '#DCE8FA';
+    c.fillText('0', padL - 5, zeroY);
+    c.fillStyle = 'rgba(155,174,201,.78)';
+    c.fillText('−' + maxV.toFixed(1), padL - 5, yOf(-maxV));
+
+    // X-axis ticks & Time (s) label
+    c.textBaseline = 'bottom';
+    c.textAlign = 'left';
+    c.fillStyle = 'rgba(155,174,201,.7)';
+    c.fillText('0', padL, H - 1);
+    c.textAlign = 'center';
+    c.fillText((maxT / 2).toFixed(1), padL + plotW * 0.5, H - 1);
+    c.textAlign = 'right';
+    c.fillStyle = '#9BAEC9';
+    c.fillText(maxT + ' s · Time (s)', W - padR, H - 1);
+
+    // Balance event vertical markers (0 N timestamp highlight)
+    for (let i = 0; i < balMarks.length; i++) {
+      const bm = balMarks[i];
+      const bx = xOf(bm.t);
+      if (bx < padL || bx > W - padR) continue;
+      c.save();
+      c.strokeStyle = 'rgba(82,229,212,.72)';
+      c.setLineDash([2.5, 2.5]);
+      c.lineWidth = 1.25;
+      c.beginPath();
+      c.moveTo(bx, padT + 2);
+      c.lineTo(bx, H - padB);
+      c.stroke();
+      c.restore();
+
+      // Tiny crisp "0 N" tag on latest balance marker
+      if (i === balMarks.length - 1) {
+        c.fillStyle = '#52E5D4';
+        c.font = `700 ${compact ? 8.5 : 9.5}px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif`;
+        c.textAlign = bx > W - padR - 36 ? 'right' : 'left';
+        c.textBaseline = 'top';
+        c.fillText('0 N', bx + (bx > W - padR - 36 ? -4 : 4), padT + 2);
+      }
+    }
+
+    // Subtle shaded area under exact piecewise curve
+    if (vtPts.length > 1) {
+      c.save();
+      c.beginPath();
+      c.moveTo(xOf(vtPts[0][0]), zeroY);
+      for (let i = 0; i < vtPts.length; i++) {
+        c.lineTo(xOf(vtPts[i][0]), yOf(vtPts[i][1]));
+      }
+      c.lineTo(xOf(vtPts[vtPts.length - 1][0]), zeroY);
+      c.closePath();
+      const fillG = c.createLinearGradient(0, padT, 0, H - padB);
+      fillG.addColorStop(0, 'rgba(255,202,104,.16)');
+      fillG.addColorStop(0.5, 'rgba(255,202,104,.02)');
+      fillG.addColorStop(1, 'rgba(255,138,101,.16)');
+      c.fillStyle = fillG;
+      c.fill();
+      c.restore();
+
+      // Exact piecewise-linear data line (NO artificial curve smoothing!)
+      c.save();
+      c.strokeStyle = '#FFCA68';
+      c.lineWidth = 2.2;
+      c.lineJoin = 'round';
+      c.lineCap = 'round';
+      c.beginPath();
+      for (let i = 0; i < vtPts.length; i++) {
+        const px = xOf(vtPts[i][0]), py = yOf(vtPts[i][1]);
+        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+      }
+      c.stroke();
+      c.restore();
+    }
+
+    // Balance point dots on the curve
+    for (const bm of balMarks) {
+      c.fillStyle = '#52E5D4';
+      c.beginPath();
+      c.arc(xOf(bm.t), yOf(bm.v), 2.8, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    // Live head marker dot
+    const lastPt = vtPts[vtPts.length - 1];
+    const lx = xOf(lastPt[0]), ly = yOf(lastPt[1]);
+    const f = netForce();
+    const dotCol = f === 0 ? '#52E5D4' : (v * f < -0.01 ? '#FF8A65' : '#FFCA68');
+    c.save();
+    c.fillStyle = dotCol;
+    c.shadowColor = dotCol;
+    c.shadowBlur = 7;
+    c.beginPath();
+    c.arc(lx, ly, 3.6, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+
+    // Update crisp graph state indicator
+    const st = $('vt-state');
+    if (f === 0 && Math.abs(v) >= 0.01) {
+      st.textContent = 'Flat · Coasting';
+      st.className = 'graph-state st-coast';
+    } else if (f === 0 && t > 0) {
+      st.textContent = 'Flat · At rest';
+      st.className = 'graph-state st-coast';
+    } else if (running && v * f < -0.01) {
+      st.textContent = 'Slowing down';
+      st.className = 'graph-state st-brake';
+    } else if (running) {
+      st.textContent = 'Accelerating';
+      st.className = 'graph-state st-accel';
+    } else if (t >= MAX_TIME) {
+      st.textContent = 'Complete (12 s)';
+      st.className = 'graph-state';
+    } else if (t > 0) {
+      st.textContent = 'Paused';
+      st.className = 'graph-state';
+    } else {
+      st.textContent = 'Ready';
+      st.className = 'graph-state';
     }
   }
-  if(toggle){ toggle.hidden=false; toggle.onclick=()=>{ paused=!paused; syncHero(); }; }
-  pref.addEventListener?.('change',()=>{ paused=pref.matches; syncHero(); });
-  document.addEventListener('visibilitychange',syncHero);
-  new IntersectionObserver(([e])=>{ visible=e.isIntersecting; syncHero(); }).observe(stage);
-  syncHero();
-})();
 
-/* 2. Real-time 4 kg Dual-Fan Cart Physics Engine */
-const $=id=>document.getElementById(id), L=$('l'), R=$('r');
-const PRED_LABELS={stop:'It slows down and stops',coast:'It keeps moving at the same velocity',speed:'It keeps speeding up'};
-let v=0,x=0,t=0,last=0,running=false,frame=null,fanAngleL=0,fanAngleR=0;
-let prediction=null, skippedPred=false, chosenExp=null;
-let vtPts=[[0,0]];
-let obs={rest:null, moving:null, reverse:null, balStartV:null, balStartT:null, balState:null, revStartV:null};
+  /* =========================================================================
+     3. UI SYNCHRONISATION, OBSERVATIONS & EXPLAIN EVIDENCE
+     ========================================================================= */
+  function syncNavAndCues() {
+    const hasObs = !!(obs.moving || obs.rest);
+    const n1 = $('nav-1'), n2 = $('nav-2'), n3 = $('nav-3');
+    n1.className = 's-link' + (prediction ? ' done' : ' active');
+    n2.className = 's-link' + (hasObs ? ' done' : prediction ? ' active' : '');
+    n3.className = 's-link' + (chosenExp === 'zero-change' ? ' done' : hasObs ? ' active' : '');
 
-const force=()=>R.valueAsNumber-L.valueAsNumber;
-const fmtV=val=>Math.abs(val).toFixed(2)+' m/s'+(val>=.005?' →':val<=-.005?' ←':'');
-const fmtF=f=>Math.abs(f)+' N'+(f>0?' →':f<0?' ←':'');
-
-function drawGraph(){
-  const maxV=Math.max(4,...vtPts.map(([,vv])=>Math.abs(vv)));
-  const pts=vtPts.map(([tt,vv])=>{
-    const px=(tt/12)*236+2;
-    const py=21-(vv/maxV)*16;
-    return px.toFixed(1)+','+py.toFixed(1);
-  });
-  $('vt-line').setAttribute('points',pts.join(' '));
-  const lastP=pts[pts.length-1].split(',');
-  $('vt-dot').setAttribute('cx',lastP[0]);
-  $('vt-dot').setAttribute('cy',lastP[1]);
-  $('vt-tag').textContent=!force()&&Math.abs(v)>=.05?'FLAT · COASTING':running?'LIVE':'READY';
-}
-
-function syncRibbon(){
-  $('r1').classList.toggle('done',!!prediction);
-  $('r2').classList.toggle('done',!!(obs.moving||obs.rest));
-  $('r3').classList.toggle('done',chosenExp==='zero-change');
-  const movingNow=running&&Math.abs(v)>=.08;
-  $('m-run').className='m-pill '+(obs.moving||movingNow?'done':prediction?'active':'');
-  $('m-run').textContent=obs.moving||movingNow?'✓ 1. Cart moving':'1. Press Run';
-  $('m-bal').className='m-pill '+(obs.moving?'done':movingNow?'active':'');
-  $('m-bal').textContent=obs.moving?'✓ 2. Coasting ('+fmtV(obs.moving.after)+')':'2. Balance while moving';
-  $('run').classList.toggle('pulse-btn',!!prediction&&!running&&!t&&!obs.moving);
-  $('balance').classList.toggle('pulse-btn',movingNow&&force()!==0&&!obs.moving);
-  $('go-step2').classList.toggle('show',!!prediction);
-  $('skip-pred').style.display=prediction?'none':'';
-  $('go-step3').classList.toggle('show',!!obs.moving);
-}
-
-function clearObs(){
-  obs={rest:null, moving:null, reverse:null, balStartV:null, balStartT:null, balState:null, revStartV:null};
-  vtPts=[[0,0]];
-  drawGraph();
-  syncRibbon();
-}
-
-function renderObs(){
-  const f=force();
-  const state=!t&&!running?'Not started yet — press Run to take live readings.'
-    :running?'Live run in progress.'
-    :t>=12?'Run finished at 12.0 s — press Run again or Reset.'
-    :'Paused at '+t.toFixed(1)+' s — press Resume to continue observing.';
-  const items=[];
-  if(obs.rest) items.push('<b>Balanced at rest:</b> 0 N resultant; velocity stayed '+fmtV(obs.rest.after)+' (from '+fmtV(obs.rest.before)+').');
-  if(obs.moving) items.push('<b>Balanced in motion:</b> 0 N resultant; velocity before balance '+fmtV(obs.moving.before)+' &rarr; after '+obs.moving.dt.toFixed(1)+' s: '+fmtV(obs.moving.after)+'.');
-  if(obs.reverse) items.push('<b>Opposing resultant ('+fmtF(obs.reverse.f)+'):</b> velocity changed from '+fmtV(obs.reverse.before)+' to '+fmtV(obs.reverse.after)+'.');
-  if(!items.length){
-    const hint=!f&&!running?'Forces are balanced (0 N), but the timer is paused — press Run to observe.'
-      :'No balanced-force observation recorded yet. Press Run, then Balance forces while moving.';
-    $('obs').innerHTML='<b>Recorded observations</b> ('+state+')<br><span>'+hint+'</span>';
-  }else{
-    $('obs').innerHTML='<b>Recorded observations</b> ('+state+')<ul>'+items.map(s=>'<li>'+s+'</li>').join('')+'</ul>';
+    // Restrained single visual cue guiding next natural interaction (no forced scroll)
+    $('run').classList.toggle('cue-ring', !!prediction && !running && t === 0 && !obs.moving);
+    const movingUnbalanced = running && Math.abs(v) >= 0.12 && netForce() !== 0 && !obs.moving;
+    $('balance').classList.toggle('cue-gold', movingUnbalanced);
+    $('skip-pred').hidden = !!prediction;
   }
-  syncRibbon();
-}
 
-function renderExplain(){
-  const box=$('explain-fb');
-  if(!chosenExp){ box.className='fb'; box.innerHTML=''; syncRibbon(); return; }
-  const isOk=chosenExp==='zero-change';
-  const msg=chosenExp==='zero-change'
-    ?'<b>Spot on!</b> A resultant force of 0 N causes <b>zero change in velocity</b>. If the cart is already moving, it coasts at that same velocity (watch the flat line on the velocity–time graph); staying still at 0.00 m/s is just one special case of unchanged velocity.'
-    :chosenExp==='force-motion'
-    ?'<b>Common misconception.</b> A force is needed to <i>change</i> velocity, not to keep an object moving when resistance is ignored. With 0 N resultant, a moving cart keeps its velocity; you need a resultant force <i>opposite</i> to motion to slow it down.'
-    :'<b>Check the directions.</b> The two thrusts act in <i>opposite</i> directions, so equal thrusts cancel to 0 N resultant. With 0 N resultant, velocity stays constant rather than increasing (staying still at 0.00 m/s is just one case).';
-  const predText=prediction?'Your prediction: <b>'+PRED_LABELS[prediction]+'</b>.'
-    :skippedPred?'Prediction: skipped.':'Prediction: not selected.';
-  const obsText=obs.moving
-    ?'Your live measurement while moving: balanced at <b>'+fmtV(obs.moving.before)+'</b> with 0 N resultant, and after '+obs.moving.dt.toFixed(1)+' s it was still <b>'+fmtV(obs.moving.after)+'</b>.'
-    :obs.rest
-    ?'You observed balance at rest (velocity stayed 0.00 m/s), but have not yet tested balancing <i>while moving</i> — press Reset, Run, then Balance forces.'
-    :'No moving-balance observation recorded yet — press Run, then Balance forces while the cart is moving to see it for yourself.';
-  box.className='fb show '+(isOk?'ok':'warn');
-  box.innerHTML=msg+'<div class="recap">'+predText+' '+obsText+'</div>';
-  syncRibbon();
-}
+  function renderTelemetry() {
+    const f = netForce(), a = f / MASS, lN = L.valueAsNumber, rN = R.valueAsNumber;
+    const netEl = $('net');
+    netEl.textContent = fmtForce(f);
+    netEl.className = 'metric-v ' + (f > 0 ? 'v-net-pos' : f < 0 ? 'v-net-neg' : 'v-net-zero');
 
-function draw(){
-  const f=force();
-  $('net').textContent=fmtF(f);
-  $('vel').textContent=fmtV(v);
-  $('time').textContent=t.toFixed(1)+' s';
-  $('track').setAttribute('patternTransform','translate('+(-100*x%100)+' 165)');
-  const wDeg=(x*180/Math.PI*2.2)%360;
-  $('w1').setAttribute('transform','translate(362 142) rotate('+wDeg.toFixed(1)+')');
-  $('w2').setAttribute('transform','translate(478 142) rotate('+wDeg.toFixed(1)+')');
-  $('fan-l').setAttribute('transform','rotate('+(fanAngleL%360).toFixed(1)+')');
-  $('fan-r').setAttribute('transform','rotate('+(fanAngleR%360).toFixed(1)+')');
-  const lN=L.valueAsNumber, rN=R.valueAsNumber;
-  $('wakel').setAttribute('width',lN*14);
-  $('waker').setAttribute('x',322-rN*14);
-  $('waker').setAttribute('width',rN*14);
-  const msg=!f?(Math.abs(v)<1e-8?'Balanced at rest (0 N resultant). The cart stays still.':'Balanced in motion (0 N resultant). Velocity stays constant at '+fmtV(v)+'.'):
-    'The resultant points '+(f>0?'right':'left')+' ('+fmtF(f)+'). '+(v*f<0?'It opposes motion, so the cart slows down.':'Velocity changes by '+Math.abs(f/4)+' m/s each second in that direction.');
-  if($('why').textContent!==msg)$('why').textContent=msg;
-  drawGraph();
-  renderObs();
-  if(chosenExp) renderExplain();
-}
+    $('acc-sub').textContent = 'a = ' + fmtSigned(a) + ' m/s²';
+    $('vel').textContent = fmtVel(v);
+    $('dist-sub').textContent = (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1) + ' m on rail';
+    $('time').textContent = t.toFixed(1) + ' s';
 
-function change(){
-  for(const [side,input] of [['left',L],['right',R]]){
-    const n=input.valueAsNumber, w=n*27;
-    $(side[0]+'o').textContent=$(side[0]+'t').textContent=n+' N';
-    $(side).setAttribute('d',n?'M0 -6H'+(w-18)+'V-16L'+w+' 0l-18 16V6H0Z':'');
+    $('lo').textContent = lN + ' N';
+    $('ro').textContent = rN + ' N';
+    $('l-dec').disabled = lN <= 0;
+    $('l-inc').disabled = lN >= 8;
+    $('r-dec').disabled = rN <= 0;
+    $('r-inc').disabled = rN >= 8;
+
+    // 1. Status bar role: concise LIVE motion state only (no duplicated explanation prose)
+    let whyMsg;
+    if (!t && !running) {
+      whyMsg = f === 0
+        ? (lN === 0 ? 'Ready · 0 N / 0 N (no thrust).' : `Ready · Balanced at ${lN} N each (0 N resultant).`)
+        : `Ready · Resultant ${fmtForce(f)} (${fmtSigned(a)} m/s²).`;
+    } else if (t >= MAX_TIME) {
+      whyMsg = `Run complete at 12.0 s · Final velocity ${fmtVel(v)}.`;
+    } else if (!running) {
+      whyMsg = `Paused at ${t.toFixed(1)} s · Live ${fmtForce(f)}, ${fmtVel(v)}.`;
+    } else if (f === 0) {
+      whyMsg = Math.abs(v) < 0.005
+        ? (lN === 0 ? 'No thrust · Staying at rest (0.00 m/s).' : 'Balanced at rest · Staying at 0.00 m/s.')
+        : (lN === 0 ? `No thrust. Still moving at ${fmtVel(v)}.` : `Coasting steadily at ${fmtVel(v)}.`);
+    } else if (v * f < -0.01) {
+      whyMsg = `Slowing down · ${fmtForce(f)} opposes motion.`;
+    } else {
+      whyMsg = `Accelerating ${f > 0 ? 'right' : 'left'} (${fmtSigned(a)} m/s²).`;
+    }
+    if ($('why').textContent !== whyMsg) $('why').textContent = whyMsg;
   }
-  const f=force();
-  if(f===0){
-    obs.balStartV=v; obs.balStartT=t; obs.balState=Math.abs(v)<.005?'rest':'moving'; obs.revStartV=null;
-  }else{
-    obs.balStartV=null; obs.balStartT=null; obs.balState=null;
-    obs.revStartV=(v*f<0)?v:null;
+
+  function renderObservations() {
+    // 2. Observations role: concise chronological log of recorded events (distinct from live status)
+    const rows = [];
+    if (obs.rest) {
+      const th = obs.rest.thrust === 0 ? '0 N / 0 N' : `${obs.rest.thrust} N each`;
+      rows.push(`<b>${obs.rest.recordedAt.toFixed(1)} s · Rest balance (0 N, ${th}):</b> stayed 0.00 m/s (${obs.rest.dt.toFixed(1)} s)`);
+    }
+    if (obs.moving) {
+      const th = obs.moving.thrust === 0 ? 'no thrust' : `${obs.moving.thrust} N each`;
+      rows.push(`<b>${obs.moving.recordedAt.toFixed(1)} s · Motion balance (0 N, ${th}):</b> held ${fmtVel(obs.moving.after)} (${obs.moving.dt.toFixed(1)} s)`);
+    }
+    if (obs.reverse) {
+      const revTag = obs.reverse.reversed ? ' · reversed' : '';
+      rows.push(`<b>${obs.reverse.recordedAt.toFixed(1)} s · Opposing ${fmtForce(obs.reverse.f)}:</b> ${fmtVel(obs.reverse.before)} to ${fmtVel(obs.reverse.after)}${revTag}`);
+    }
+
+    if (!rows.length) {
+      $('obs').innerHTML = '<strong>Recorded observations</strong> · None yet.';
+    } else {
+      $('obs').innerHTML = `<strong>Recorded observations</strong><ul>${rows.map(r => `<li>${r}</li>`).join('')}</ul>`;
+    }
+
+    renderEvidenceAndPrompt();
+    syncNavAndCues();
   }
-  draw();
-}
 
-function stop(){
-  running=false; cancelAnimationFrame(frame);
-  $('run').textContent=t>=12?'Run again':t?'Resume':'Run';
-  draw();
-}
+  function renderEvidenceAndPrompt() {
+    // 3. Evidence role: structured key numbers for the active Explain question,
+    //    strictly distinguishing LIVE balanced state from HISTORICAL recorded observations.
+    const panel = $('evidence-panel');
+    const metrics = $('ev-metrics');
+    const f = netForce(), lN = L.valueAsNumber;
+    const kind = obs.latestBalKind; // 'moving' | 'rest' | null
 
-function tick(now){
-  const dt=Math.max(0,Math.min((now-last)/1000,12-t)), f=force(), a=f/4;
-  last=now; x+=v*dt+a*dt*dt/2; v+=a*dt; t+=dt;
-  fanAngleL+=L.valueAsNumber*dt*130;
-  fanAngleR-=R.valueAsNumber*dt*130;
-  if(t-vtPts[vtPts.length-1][0]>=0.08 || t>=12) vtPts.push([t,v]);
-  if(f===0){
-    if(obs.balStartT===null){ obs.balStartV=v; obs.balStartT=t; obs.balState=Math.abs(v)<.005?'rest':'moving'; }
-    const dur=t-obs.balStartT;
-    if(obs.balState==='rest' && dur>=0.25) obs.rest={before:obs.balStartV, after:v, dt:dur};
-    if(obs.balState==='moving' && dur>=0.35) obs.moving={before:obs.balStartV, after:v, dt:dur};
-  }else if(v*f<0 || (obs.revStartV!==null && Math.abs(v)<Math.abs(obs.revStartV))){
-    if(obs.revStartV===null) obs.revStartV=v;
-    if(Math.abs(v-obs.revStartV)>=0.15) obs.reverse={before:obs.revStartV, after:v, f};
+    // Sync Stage 3 question & choices to match actual recorded balance state
+    if (kind === 'rest') {
+      $('explain-title').textContent = 'Why did the cart stay still?';
+      $('exp-lbl-force').textContent = '0 N resultant force always keeps objects stationary';
+      $('exp-lbl-zero').textContent = '0 N resultant force means no change in velocity';
+      $('exp-lbl-add').textContent = 'Both equal thrusts add together instead of cancelling';
+    } else if (kind === 'moving') {
+      $('explain-title').textContent = "Why didn't the cart stop?";
+      $('exp-lbl-force').textContent = 'A moving cart needs a forward force to keep moving';
+      $('exp-lbl-zero').textContent = '0 N resultant force means no change in velocity';
+      $('exp-lbl-add').textContent = 'Both equal thrusts add together to keep it going';
+    } else {
+      $('explain-title').textContent = 'What does a 0 N resultant force do to velocity?';
+      $('exp-lbl-force').textContent = 'It makes any moving cart slow down and stop';
+      $('exp-lbl-zero').textContent = '0 N resultant force means no change in velocity';
+      $('exp-lbl-add').textContent = 'Equal thrusts add together to speed the cart up';
+    }
+
+    if (kind === 'moving' && obs.moving) {
+      const ev = obs.moving;
+      const isLiveNow = f === 0 && ev.thrust === lN && Math.abs(v) >= 0.005 && Math.abs(v - ev.after) < 0.02;
+      const noThrust = ev.thrust === 0;
+      const otherNote = obs.rest ? ` Also recorded: balanced at rest (0.00 m/s at ${obs.rest.recordedAt.toFixed(1)} s).` : '';
+
+      if (isLiveNow) {
+        panel.className = 'evidence-panel has-moving';
+        $('ev-kicker').textContent = noThrust ? 'Live · No thrust (0 N) · Balanced motion' : 'Live · Balanced motion';
+        $('ev-title').textContent = noThrust ? 'No thrust. Still moving.' : 'Still moving!';
+        $('ev-note').textContent = (noThrust
+          ? 'Both fans are at 0 N while the cart glides at constant velocity.'
+          : 'Equal opposing thrusts give 0 N resultant while moving.') + otherNote;
+        $('ev-net').textContent = '0 N';
+        $('ev-net').previousElementSibling.textContent = 'Resultant force';
+      } else {
+        panel.className = 'evidence-panel is-recorded';
+        $('ev-kicker').textContent = `Recorded at ${ev.recordedAt.toFixed(1)} s · Balanced motion`;
+        $('ev-title').textContent = noThrust ? 'Recorded: no thrust, stayed moving' : `Recorded: held ${fmtVel(ev.after)}`;
+        $('ev-note').textContent = `Live state is now ${fmtForce(f)}, ${fmtVel(v)}.` + otherNote;
+        $('ev-net').textContent = '0 N';
+        $('ev-net').previousElementSibling.textContent = `Resultant at ${ev.balAt.toFixed(1)} s`;
+      }
+      $('ev-before').textContent = fmtVel(ev.before);
+      $('ev-after-lbl').textContent = `After ${ev.dt.toFixed(1)} s`;
+      $('ev-after').textContent = fmtVel(ev.after);
+      metrics.hidden = false;
+    } else if (kind === 'rest' && obs.rest) {
+      const ev = obs.rest;
+      const isLiveNow = f === 0 && ev.thrust === lN && Math.abs(v) < 0.005;
+      const otherNote = obs.moving ? ` Also recorded: balanced in motion (${fmtVel(obs.moving.after)} at ${obs.moving.recordedAt.toFixed(1)} s).` : '';
+
+      if (isLiveNow) {
+        panel.className = 'evidence-panel has-rest';
+        $('ev-kicker').textContent = lN === 0 ? 'Live · No thrust (0 N) · At rest' : 'Live · Balanced at rest';
+        $('ev-title').textContent = 'Stayed still at 0.00 m/s';
+        $('ev-note').textContent = 'Zero resultant force from rest leaves velocity unchanged.' + otherNote;
+        $('ev-net').textContent = '0 N';
+        $('ev-net').previousElementSibling.textContent = 'Resultant force';
+      } else {
+        panel.className = 'evidence-panel is-recorded';
+        $('ev-kicker').textContent = `Recorded at ${ev.recordedAt.toFixed(1)} s · Balanced at rest`;
+        $('ev-title').textContent = 'Recorded: stayed still at 0.00 m/s';
+        $('ev-note').textContent = `Live state is now ${fmtForce(f)}, ${fmtVel(v)}.` + otherNote;
+        $('ev-net').textContent = '0 N';
+        $('ev-net').previousElementSibling.textContent = `Resultant at ${ev.balAt.toFixed(1)} s`;
+      }
+      $('ev-before').textContent = fmtVel(ev.before);
+      $('ev-after-lbl').textContent = `After ${ev.dt.toFixed(1)} s`;
+      $('ev-after').textContent = fmtVel(ev.after);
+      metrics.hidden = false;
+    } else {
+      panel.className = 'evidence-panel empty';
+      $('ev-kicker').textContent = 'Recorded evidence';
+      $('ev-title').textContent = 'Run an experiment to capture evidence';
+      $('ev-note').textContent = 'Balance the forces at rest or while moving — your measured data will appear here.';
+      metrics.hidden = true;
+    }
   }
-  draw();
-  if(t>=12) stop(); else frame=requestAnimationFrame(tick);
-}
 
-$('run').onclick=()=>{
-  if(running) return stop();
-  if(t>=12){ t=x=v=0; clearObs(); }
-  last=performance.now(); running=true; $('run').textContent='Pause';
-  const f=force();
-  if(f===0 && obs.balStartT===null){ obs.balStartV=v; obs.balStartT=t; obs.balState=Math.abs(v)<.005?'rest':'moving'; }
-  frame=requestAnimationFrame(tick);
-};
+  function renderExplain() {
+    const box = $('explain-fb');
+    if (!chosenExp) {
+      box.className = 'feedback-box';
+      box.innerHTML = '';
+      syncNavAndCues();
+      return;
+    }
+    const isOk = chosenExp === 'zero-change';
+    const kind = obs.latestBalKind;
+    let body = '';
 
-$('reset').onclick=()=>{
-  t=x=v=0; clearObs(); chosenExp=null;
-  document.querySelectorAll('[data-exp]').forEach(b=>b.setAttribute('aria-pressed','false'));
-  renderExplain();
-  running=false; cancelAnimationFrame(frame); $('run').textContent='Run';
-  L.value=2; R.value=6; change();
-};
+    if (kind === 'rest') {
+      body = chosenExp === 'zero-change'
+        ? '<strong>Exactly right.</strong> A resultant force of <strong>0 N</strong> causes <strong>zero change in velocity</strong>. Because the cart started at 0.00 m/s, it stayed at 0.00 m/s — and if it were already moving, 0 N resultant force would keep it moving at that same velocity.'
+        : chosenExp === 'force-motion'
+          ? '<strong>Not quite — zero resultant force is not the same as zero velocity.</strong> Here the cart stayed still because it began at 0.00 m/s and 0 N resultant caused no change. Try accelerating first and then pressing Balance forces to see what 0 N does to a moving cart.'
+          : '<strong>Check the directions of the two thrusts.</strong> Equal thrusts act in <em>opposite</em> directions, so they cancel to a 0 N resultant force rather than adding together. With 0 N resultant from rest, velocity stays 0.00 m/s.';
+    } else {
+      body = chosenExp === 'zero-change'
+        ? '<strong>Exactly right.</strong> A resultant force of <strong>0 N</strong> causes <strong>zero change in velocity</strong>. Zero resultant force is not the same as zero velocity: if the cart is already moving, it keeps coasting at that same velocity (flat line after the 0 N marker on the graph); staying still at 0.00 m/s is simply the case where velocity was already zero.'
+        : chosenExp === 'force-motion'
+          ? '<strong>Very common idea — look closely at the velocity–time graph.</strong> A resultant force is needed to <em>change</em> velocity, not to keep an object moving when resistance is ignored. With 0 N resultant force, a moving cart keeps its velocity; slowing it down requires a resultant force pointing <em>against</em> its motion.'
+          : '<strong>Check the directions of the two thrusts.</strong> Because the left and right thrusts pull in <em>opposite</em> directions, equal thrusts cancel to a resultant force of 0 N rather than adding together. With 0 N resultant force, velocity stays constant instead of increasing.';
+    }
 
-$('balance').onclick=()=>{ R.value=L.value; change(); };
-L.oninput=R.oninput=change;
+    const predLine = prediction
+      ? `Your prediction: <strong>${PRED_TEXT[prediction]}</strong>.`
+      : skippedPred
+        ? 'Your prediction: skipped.'
+        : 'Your prediction: not selected.';
 
-document.querySelectorAll('[data-pred]').forEach(btn=>{
-  btn.onclick=()=>{
-    prediction=btn.dataset.pred; skippedPred=false;
-    document.querySelectorAll('[data-pred]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
-    $('pred-status').innerHTML='Prediction logged: <b>'+PRED_LABELS[prediction]+'</b> — now test it on the track!';
-    syncRibbon();
-    if(chosenExp) renderExplain();
+    const parts = [];
+    if (obs.moving) {
+      const tag = obs.moving.thrust === 0 ? 'with 0 N / 0 N (no thrust)' : 'with 0 N resultant force';
+      parts.push(`Balanced in motion (recorded at ${obs.moving.recordedAt.toFixed(1)} s, ${tag}): held <strong>${fmtVel(obs.moving.after)}</strong> for ${obs.moving.dt.toFixed(1)} s.`);
+    }
+    if (obs.rest) {
+      parts.push(`Balanced at rest (recorded at ${obs.rest.recordedAt.toFixed(1)} s, 0 N resultant): stayed <strong>0.00 m/s</strong> for ${obs.rest.dt.toFixed(1)} s.`);
+    }
+    const dataLine = parts.length
+      ? parts.join(' ')
+      : 'No balanced-force observation recorded yet — test balancing at rest or while moving above to verify with real measurements.';
+
+    box.className = 'feedback-box show ' + (isOk ? 'ok' : 'warn');
+    box.innerHTML = `${body}<div class="feedback-recap">${predLine} ${dataLine}</div>`;
+    syncNavAndCues();
+  }
+
+  function updateAllViews() {
+    renderTelemetry();
+    renderStage();
+    renderGraph();
+    renderObservations();
+    if (chosenExp) renderExplain();
+  }
+
+  /* =========================================================================
+     4. REAL-TIME SIMULATION LOOP & INTERACTION HANDLERS
+     ========================================================================= */
+  function recordExactPoint() {
+    const last = vtPts[vtPts.length - 1];
+    if (!last || Math.abs(t - last[0]) > 1e-4 || Math.abs(v - last[1]) > 1e-4) {
+      vtPts.push([t, v]);
+    }
+  }
+
+  function clearObservations() {
+    obs = makeEmptyObs();
+    vtPts = [[0, 0]];
+    balMarks = [];
+    balFlash = 0;
+  }
+
+  function handleThrustChange() {
+    const f = netForce();
+    // Keep graph vertices razor-sharp when force changes during a run
+    if (t > 0) recordExactPoint();
+
+    // When paused, immediately reflect zero-thrust fans as fully stopped (no phantom spin)
+    if (!running) {
+      if (L.valueAsNumber === 0) omegaL = 0;
+      if (R.valueAsNumber === 0) omegaR = 0;
+    }
+
+    if (f === 0) {
+      obs.balStartV = v;
+      obs.balStartT = t;
+      obs.balState = Math.abs(v) < 0.005 ? 'rest' : 'moving';
+      obs.balThrust = L.valueAsNumber;
+      obs.revStartV = null;
+      obs.revStartT = null;
+      if (t > 0) {
+        balMarks.push({ t, v });
+        balFlash = 1;
+      }
+    } else {
+      obs.balStartV = null;
+      obs.balStartT = null;
+      obs.balState = null;
+      obs.balThrust = null;
+      obs.revStartV = (v * f < -0.005) ? v : null;
+      obs.revStartT = (v * f < -0.005) ? t : null;
+    }
+    updateAllViews();
+  }
+
+  function stopRun() {
+    running = false;
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    $('run').textContent = t >= MAX_TIME ? 'Run again' : t > 0 ? 'Resume' : 'Run';
+    updateAllViews();
+  }
+
+  function tick(now) {
+    if (!running) return;
+    const rawDt = Math.max(0, Math.min((now - lastTs) / 1000, 0.05));
+    const dt = Math.min(rawDt, MAX_TIME - t);
+    lastTs = now;
+
+    const f = netForce();
+    const a = f / MASS;
+    const prevV = v;
+
+    x += v * dt + 0.5 * a * dt * dt;
+    v += a * dt;
+    t += dt;
+
+    // Realistic mechanical fan angular speed & aerodynamic spin-down when thrust drops to 0 N
+    const targetL = L.valueAsNumber * 4.4;
+    const targetR = R.valueAsNumber * 4.4;
+    const damp = Math.min(1, dt * 8.5);
+    omegaL += (targetL - omegaL) * damp;
+    omegaR += (targetR - omegaR) * damp;
+    if (targetL === 0 && omegaL < 0.08) omegaL = 0;
+    if (targetR === 0 && omegaR < 0.08) omegaR = 0;
+
+    fanPhaseL = (fanPhaseL + omegaL * dt * 2.2) % (Math.PI * 2);
+    fanPhaseR = (fanPhaseR + omegaR * dt * 2.2) % (Math.PI * 2);
+    if (omegaL > 0.05) airShiftL = (airShiftL + dt * (0.65 + omegaL * 0.08)) % 1;
+    if (omegaR > 0.05) airShiftR = (airShiftR + dt * (0.65 + omegaR * 0.08)) % 1;
+    if (balFlash > 0) balFlash = Math.max(0, balFlash - dt * 1.9);
+
+    // Record exact graph sample at crisp interval or end
+    if (t - vtPts[vtPts.length - 1][0] >= 0.06 || t >= MAX_TIME) {
+      vtPts.push([t, v]);
+    }
+
+    // Track honest live & recorded observations with exact timestamps
+    if (f === 0) {
+      if (obs.balStartT === null) {
+        obs.balStartV = v;
+        obs.balStartT = t;
+        obs.balState = Math.abs(v) < 0.005 ? 'rest' : 'moving';
+        obs.balThrust = L.valueAsNumber;
+      }
+      const dur = t - obs.balStartT;
+      if (obs.balState === 'rest' && dur >= 0.25) {
+        obs.rest = { before: obs.balStartV, after: v, dt: dur, balAt: obs.balStartT, recordedAt: t, thrust: obs.balThrust };
+        obs.latestBalKind = 'rest';
+      }
+      if (obs.balState === 'moving' && dur >= 0.35) {
+        obs.moving = { before: obs.balStartV, after: v, dt: dur, balAt: obs.balStartT, recordedAt: t, thrust: obs.balThrust };
+        obs.latestBalKind = 'moving';
+      }
+    } else if (
+      prevV * f < -0.005 ||
+      v * f < -0.005 ||
+      (obs.revStartV !== null && (Math.abs(v) < Math.abs(obs.revStartV) || obs.revStartV * v < -0.005))
+    ) {
+      if (obs.revStartV === null) {
+        obs.revStartV = prevV;
+        obs.revStartT = t;
+      }
+      if (Math.abs(v - obs.revStartV) >= 0.15) {
+        obs.reverse = {
+          before: obs.revStartV,
+          after: v,
+          f,
+          recordedAt: t,
+          reversed: obs.revStartV * v < -0.005
+        };
+      }
+    }
+
+    updateAllViews();
+    if (t >= MAX_TIME) {
+      stopRun();
+    } else {
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  $('run').onclick = () => {
+    if (running) return stopRun();
+    if (t >= MAX_TIME) {
+      t = x = v = 0;
+      omegaL = omegaR = 0;
+      clearObservations();
+    }
+    lastTs = performance.now();
+    running = true;
+    $('run').textContent = 'Pause';
+    const f = netForce();
+    if (f === 0 && obs.balStartT === null) {
+      obs.balStartV = v;
+      obs.balStartT = t;
+      obs.balState = Math.abs(v) < 0.005 ? 'rest' : 'moving';
+      obs.balThrust = L.valueAsNumber;
+    }
+    updateAllViews();
+    rafId = requestAnimationFrame(tick);
   };
-});
 
-$('go-step2').onclick=()=>{
-  $('investigate').scrollIntoView({behavior:'smooth',block:'start'});
-  $('run').focus({preventScroll:true});
-};
+  $('balance').onclick = () => {
+    // If already balanced (0/0, 2/2, 4/4, 8/8, etc.), preserve exact thrusts untouched!
+    if (L.valueAsNumber === R.valueAsNumber) {
+      balFlash = 0.7;
+      updateAllViews();
+      return;
+    }
+    const avg = Math.round((L.valueAsNumber + R.valueAsNumber) / 2);
+    const target = avg > 0 ? avg : 4;
+    L.value = target;
+    R.value = target;
+    handleThrustChange();
+  };
 
-$('skip-pred').onclick=()=>{
-  skippedPred=true;
-  if(!prediction) $('pred-status').textContent='Skipped — jump straight into the track below.';
-  $('investigate').scrollIntoView({behavior:'smooth',block:'start'});
-  $('run').focus({preventScroll:true});
-};
-
-$('go-step3').onclick=()=>{
-  $('step-explain').scrollIntoView({behavior:'smooth',block:'start'});
-  const firstExp=document.querySelector('[data-exp]');
-  if(firstExp) firstExp.focus({preventScroll:true});
-};
-
-document.querySelectorAll('[data-exp]').forEach(btn=>{
-  btn.onclick=()=>{
-    chosenExp=btn.dataset.exp;
-    document.querySelectorAll('[data-exp]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+  $('reset').onclick = () => {
+    running = false;
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    t = x = v = 0;
+    omegaL = omegaR = 0;
+    fanPhaseL = fanPhaseR = 0.42;
+    clearObservations();
+    chosenExp = null;
+    document.querySelectorAll('[data-exp]').forEach(b => b.setAttribute('aria-pressed', 'false'));
     renderExplain();
+    $('run').textContent = 'Run';
+    L.value = 2;
+    R.value = 6;
+    handleThrustChange();
   };
-});
 
-$('retry-loop').onclick=()=>{
-  prediction=null; skippedPred=false; chosenExp=null;
-  document.querySelectorAll('[data-pred],[data-exp]').forEach(b=>b.setAttribute('aria-pressed','false'));
-  $('pred-status').textContent='Tap a guess above — then test it on the real-time track below!';
-  $('reset').click();
-  window.scrollTo({top:0,behavior:'smooth'});
-};
+  function stepSlider(input, delta) {
+    const next = Math.max(0, Math.min(8, input.valueAsNumber + delta));
+    if (next !== input.valueAsNumber) {
+      input.value = next;
+      handleThrustChange();
+    }
+  }
+  $('l-dec').onclick = () => stepSlider(L, -1);
+  $('l-inc').onclick = () => stepSlider(L, +1);
+  $('r-dec').onclick = () => stepSlider(R, -1);
+  $('r-inc').onclick = () => stepSlider(R, +1);
+  L.oninput = R.oninput = handleThrustChange;
 
-document.addEventListener('visibilitychange',()=>{ if(document.hidden && running) stop(); });
-change();
+  // Stage 1 Predict handlers (neutral confirmation, no spoiler, no forced scroll)
+  document.querySelectorAll('[data-pred]').forEach(btn => {
+    btn.onclick = () => {
+      prediction = btn.dataset.pred;
+      skippedPred = false;
+      document.querySelectorAll('[data-pred]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      $('pred-status').innerHTML = `Prediction logged: <strong>${PRED_TEXT[prediction]}</strong> — press Run below, then Balance forces while moving.`;
+      syncNavAndCues();
+      if (chosenExp) renderExplain();
+    };
+  });
+
+  $('skip-pred').onclick = () => {
+    skippedPred = true;
+    if (!prediction) {
+      $('pred-status').textContent = 'Prediction skipped — test the apparatus directly below.';
+    }
+    $('stage-investigate').scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'nearest' });
+    $('run').focus({ preventScroll: true });
+  };
+
+  // Stage 3 Explain handlers
+  document.querySelectorAll('[data-exp]').forEach(btn => {
+    btn.onclick = () => {
+      chosenExp = btn.dataset.exp;
+      document.querySelectorAll('[data-exp]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      renderExplain();
+    };
+  });
+
+  $('retry-all').onclick = () => {
+    prediction = null;
+    skippedPred = false;
+    chosenExp = null;
+    document.querySelectorAll('[data-pred],[data-exp]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    $('pred-status').textContent = 'Choose a prediction above, or explore the apparatus directly below.';
+    $('reset').click();
+    window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && running) stopRun();
+  });
+
+  let rzTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(rzTimer);
+    rzTimer = setTimeout(resizeAll, 60);
+  });
+
+  handleThrustChange();
+  resizeAll();
+})();
 </script>
+</body>
 </html>
