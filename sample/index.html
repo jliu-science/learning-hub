@@ -5,86 +5,156 @@
 <title>Coast or stop? · Learning Hub</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#faf9f5;color:#122442;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
-.topbar{background:#faf9f5;border-bottom:1px solid #e7e3d8}
-.topbar-in{max-width:1360px;margin:auto;padding:12px clamp(16px,3.5vw,44px);display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:inline-flex;align-items:center;gap:10px;font:600 17px/1 Georgia,serif;color:#102242;text-decoration:none;white-space:nowrap}
+:root{
+  --paper:#f8f6f0;
+  --ink:#11223f;
+  --muted:#51627d;
+  --line:#e3dfd3;
+  --navy:#0e1b38;
+  --navy-mid:#18305e;
+  --gold:#ffd17b;
+  --gold-deep:#b87b16;
+  --teal:#0f766e;
+  --coral:#d96b43;
+}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+
+/* Top bar — identical grammar to Learning Hub */
+.topbar{background:var(--paper);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1040px;margin:auto;padding:12px clamp(16px,4vw,36px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:inline-flex;align-items:center;gap:10px;font:600 17px/1 Georgia,serif;color:var(--ink);text-decoration:none;white-space:nowrap}
 .brand svg{width:30px;height:30px;flex:0 0 30px}
-.kicker{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#556782}
-.hero{background:radial-gradient(ellipse at 78% 20%,#1e3d73,#0d1936 74%);color:#f6f8fc;padding:clamp(26px,4vw,42px) clamp(16px,3.5vw,44px)}
-.hero-in{width:100%;max-width:1360px;margin:auto}
-.hero h1{font:normal clamp(34px,4.8vw,52px)/1.05 Georgia,serif;margin:0 0 10px;color:#fff;letter-spacing:-.01em}
-.hero h1 em{font-style:italic;color:#ffd17b}
-.intro{max-width:68ch;margin:0;color:#cfdcf2;font-size:16px}
-.intro b{color:#ffe4a8;font-weight:600}
-main{max-width:1360px;margin:auto;padding:clamp(22px,3.2vw,38px) clamp(16px,3.5vw,44px) 40px}
+.kicker{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* Deep observatory hero with procedural-canvas-art motion background */
+.hero{display:block;position:relative;overflow:hidden;background:radial-gradient(ellipse at 72% 38%,#1d3d74 0%,#0f1d3f 56%,#091229 100%);color:#f6f8fc}
+.hero-in{position:relative;width:100%;max-width:1040px;margin:auto;padding:clamp(28px,4.6vw,52px) clamp(16px,4vw,36px);min-height:220px;display:flex;align-items:center}
+#hero-art{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#hero-art canvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+#hero-art .mote{position:absolute;border-radius:50%;will-change:transform,opacity}
+.hero-copy{position:relative;z-index:2;max-width:520px}
+.hero h1{font:normal clamp(36px,5.2vw,56px)/1.03 Georgia,serif;margin:0 0 12px;color:#fff;letter-spacing:-.015em}
+.hero h1 em{font-style:italic;color:var(--gold)}
+.intro{margin:0;color:#d0ddf4;font-size:16px;line-height:1.55}
+.intro b{color:#ffe6b3;font-weight:600}
+#hero-toggle{position:absolute;right:clamp(14px,3vw,28px);bottom:14px;z-index:3;width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(9,18,41,.52);color:#eef4ff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px)}
+#hero-toggle:hover{background:rgba(255,255,255,.16)}
+#hero-toggle::before{content:"❚❚";font-size:10px;letter-spacing:1px}
+#hero-toggle[data-paused]::before{content:"▶";font-size:11px;letter-spacing:0;margin-left:2px}
+
+/* Linear 3-step journey ribbon */
+.ribbon{border-bottom:1px solid var(--line);background:#f3f0e7}
+.ribbon-in{max-width:1040px;margin:auto;padding:11px clamp(16px,4vw,36px);display:flex;align-items:center;gap:10px 26px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--muted)}
+.r-item{display:inline-flex;align-items:center;gap:8px;transition:color .2s}
+.r-num{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:#e5e0d2;color:var(--ink);transition:background .2s,color .2s}
+.r-item.done{color:var(--ink)}
+.r-item.done .r-num{background:var(--gold);color:var(--navy)}
+.r-sep{color:#bfb8a6;font-weight:400}
+
+/* Open editorial vertical flow — zero zigzag, zero boxed cards */
+main{max-width:1040px;margin:auto;padding:clamp(26px,4vw,44px) clamp(16px,4vw,36px) 52px}
 section,nav,label{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h2{font:600 18px/1.35 Georgia,serif;color:#102242;margin:0 0 12px}
+.flow-step{padding:0 0 clamp(26px,4vw,38px);margin-bottom:clamp(26px,4vw,38px);border-bottom:1px solid var(--line);display:block}
+.flow-step:last-of-type{margin-bottom:18px}
+.step-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.step-k{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-deep);margin-bottom:5px}
+h2{font:normal clamp(21px,2.6vw,26px)/1.25 Georgia,serif;color:var(--ink);margin:0}
 p{margin:8px 0 14px}
-.step{padding:0 0 22px;margin-bottom:22px;border-bottom:1px solid #e6e2d8}
-.explain-step{padding-top:4px}
-.step-k{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#b07a19;margin-bottom:6px}
-.workspace{display:block}
-#investigate{background:transparent;border:0;box-shadow:none}
-figure{margin:0;background:radial-gradient(ellipse at 55% 105%,#264f86,#0f1d3e 88%);color:white;padding:18px 0 0;border-radius:18px;overflow:hidden;box-shadow:0 16px 36px -18px rgba(13,25,54,.35)}
-svg{display:block;width:100%;height:auto}
-figure section{padding:0 5%;font-variant-numeric:tabular-nums}
-figure b{display:block;font-size:clamp(16px,2.4vw,24px);color:#ffe099}
-figure small{font-size:12.5px;font-weight:600;letter-spacing:.03em;color:#d7e4fa}
-.controls{padding:18px 2px 6px}
-label{flex:1 1 210px;gap:0;font-weight:600;color:#1a2f52;font-size:15px}
-input{width:100%;margin:2px 0 0;height:36px;accent-color:#1c4c84;touch-action:none}
-button{cursor:pointer;min-height:44px;padding:9px 16px;font:600 15px system-ui,sans-serif;border-radius:10px;background:#fff;color:#142847;border:1px solid #d9d5c9;text-align:left;transition:background .15s,border-color .15s,color .15s}
-button:hover{border-color:#9eb2cc;background:#f4f7fb}
+
+/* Predict & Explain choices: clean 3-column horizontal strip on desktop */
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 10px}
+button{cursor:pointer;min-height:46px;padding:11px 16px;font:600 14.5px/1.35 system-ui,sans-serif;border-radius:11px;background:#fff;color:var(--ink);border:1px solid #dcd7ca;text-align:left;transition:background .15s,border-color .15s,color .15s,transform .12s}
+button:hover{border-color:#9bb0cc;background:#f4f7fb}
 button:focus-visible{outline:3px solid #1d5c8c;outline-offset:2px}
-nav button:first-child{background:#ffd17b;border-color:#efba57;color:#102242}
-nav button:first-child:hover{background:#f7c567;border-color:#e5ad43}
-nav{justify-content:start;gap:8px;margin:10px 0 14px}
-.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:8px 0 10px}
-.choices button[aria-pressed="true"]{background:#122b52;color:#fff;border-color:#122b52}
-.link-btn{background:transparent;border-color:transparent;color:#3d5370;padding:6px 4px;font-size:14px;text-decoration:underline;min-height:44px}
-.link-btn:hover{background:transparent;border-color:transparent;color:#102242}
-#why,.obs-box,.fb{padding:10px 0 10px 14px;margin:12px 0 0;font-size:15px;border-left:3px solid #cbd6e6}
-#why{border-left-color:#1f7a6e;color:#124a42;margin-top:4px;font-weight:500}
-.obs-box{border-left-color:#1c4c84;color:#1e3556}
+.choices button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:0 8px 20px -12px rgba(14,27,56,.6)}
+.meta-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:28px}
+.status-note{font-size:14px;color:var(--muted)}
+.link-btn{background:transparent;border-color:transparent;color:var(--muted);padding:6px 4px;font-size:14px;text-decoration:underline;min-height:40px}
+.link-btn:hover{background:transparent;border-color:transparent;color:var(--ink)}
+
+/* Centerpiece Investigate Stage */
+#investigate{display:block;background:transparent;border:0;box-shadow:none}
+figure{margin:14px 0 0;background:radial-gradient(ellipse at 55% 108%,#254d84,#0f1d3e 86%);color:white;padding:20px 0 0;border-radius:20px;overflow:hidden;box-shadow:0 22px 44px -22px rgba(12,24,52,.45)}
+figure svg{display:block;width:100%;height:auto;max-height:265px}
+figure section{padding:0 clamp(16px,4%,32px);font-variant-numeric:tabular-nums}
+figure b{display:block;font-size:clamp(17px,2.4vw,26px);color:#ffe099;letter-spacing:-.01em}
+figure small{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#bdd1f2}
+
+.controls{padding:20px 0 0}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;margin-bottom:14px}
+label{display:flex;flex-direction:column;align-items:stretch;gap:6px;font-weight:600;font-size:14.5px;color:var(--ink)}
+.lbl-top{display:flex;justify-content:space-between;align-items:baseline}
+.lbl-top output{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px}
+.lbl-l output{color:var(--coral)}
+.lbl-r output{color:var(--teal)}
+input[type=range]{width:100%;margin:0;height:34px;accent-color:#1a477c;touch-action:none}
+
+nav{justify-content:start;gap:10px;margin:4px 0 18px}
+nav button{text-align:center;padding:10px 20px}
+nav button:first-child{background:var(--gold);border-color:#ebb54f;color:var(--navy);min-width:112px}
+nav button:first-child:hover{background:#f7c462;border-color:#dfa638}
+
+.readout-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:14px 28px;align-items:start}
+#why,.obs-box{padding:4px 0 4px 15px;margin:0;font-size:14.5px;line-height:1.5;border-left:3px solid #cbd6e6}
+#why{border-left-color:var(--teal);color:#104740;font-weight:500}
+.obs-box{border-left-color:var(--navy-mid);color:#1f3557}
 .obs-box ul{margin:6px 0 0;padding-left:18px}
 .obs-box li{margin:4px 0}
-.fb{display:none}
+
+/* Explain feedback */
+.fb{display:none;margin-top:14px;padding:14px 18px;border-radius:0 12px 12px 0;border-left:3px solid transparent;font-size:15px}
 .fb.show{display:block}
-.fb.ok{border-left-color:#16805a;color:#0e4f39;background:#edf8f2;padding:12px 15px;border-radius:0 10px 10px 0}
-.fb.warn{border-left-color:#c98216;color:#683d08;background:#fdf6e7;padding:12px 15px;border-radius:0 10px 10px 0}
-.recap{margin-top:8px;padding-top:8px;border-top:1px solid currentColor;opacity:.9;font-size:14px}
-summary{cursor:pointer;font-weight:600;color:#1a3154}
-details{padding:4px 0 10px;color:#394c66;font-size:15px}
-footer{font-size:12.5px;color:#5a697d;margin-top:26px;padding-top:16px;border-top:1px solid #e6e2d8}
-@media(min-width:1100px){
- .workspace{display:grid;grid-template-columns:minmax(380px,.82fr) minmax(0,1.25fr);gap:20px 44px;align-items:start}
- .workspace>.step{grid-column:1;margin:0 0 22px}
- .workspace>details{grid-column:1;padding:0}
- .workspace>#investigate{grid-column:2;grid-row:1/4;position:sticky;top:24px}
- .workspace>.step .choices{grid-template-columns:1fr}
- #investigate figure svg{max-height:290px}
- figure section{padding:0 26px}
- #skip-pred{display:none}
+.fb.ok{border-left-color:#158059;color:#0e4c37;background:#ebf7f1}
+.fb.warn{border-left-color:#c98216;color:#683d08;background:#fcf4e4}
+.recap{margin-top:9px;padding-top:9px;border-top:1px solid currentColor;opacity:.9;font-size:14px}
+
+summary{cursor:pointer;font-weight:600;color:var(--ink);font-size:15px}
+details{padding:4px 0 10px;color:var(--muted);font-size:14.5px}
+footer{font-size:12.5px;color:var(--muted);margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+
+@media(max-width:780px){
+  .choices,.sliders,.readout-grid{grid-template-columns:1fr}
+  .hero-in{min-height:185px}
+  #hero-art canvas{opacity:.42}
 }
-@media(max-width:550px){figure small{font-size:11px}figure section{gap:6px}nav button{flex:1 1 auto;padding:8px 10px;text-align:center}.controls section{gap:4px}.choices{grid-template-columns:1fr}}
+@media(max-width:550px){
+  figure small{font-size:11px}
+  figure section{gap:6px}
+  nav button{flex:1 1 auto;padding:9px 10px}
+  .ribbon-in{gap:6px 14px;font-size:12px}
+}
 </style>
+
 <header class="topbar">
 <div class="topbar-in">
 <span class="brand"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="12"/><ellipse cx="20" cy="20" rx="20" ry="6" transform="rotate(-32 20 20)"/><circle cx="32" cy="7" r="4" fill="#ef9b35" stroke="none"/></svg>Learning Hub</span>
 <span class="kicker">KS3 Physics</span>
 </div>
 </header>
+
 <section class="hero">
+<div id="hero-art" aria-hidden="true"><canvas width="1440" height="440"></canvas></div>
+<button id="hero-toggle" type="button" aria-label="Pause animation" hidden></button>
 <div class="hero-in">
+<div class="hero-copy">
 <h1>Coast <em>or</em> stop?</h1>
-<p class="intro">Explore what happens to a 4 kg dual-fan cart when opposing horizontal thrusts become equal. Follow <b>Predict &rarr; Investigate &rarr; Explain</b>, or jump straight into the controls.</p>
+<p class="intro">What happens to a moving 4 kg cart when opposing horizontal thrusts become equal? Follow <b>Predict &rarr; Investigate &rarr; Explain</b> straight down the page.</p>
+</div>
 </div>
 </section>
+
+<div class="ribbon" aria-label="Activity steps">
+<div class="ribbon-in">
+<span class="r-item" id="r1"><span class="r-num">1</span>Predict</span>
+<span class="r-sep" aria-hidden="true">&rarr;</span>
+<span class="r-item" id="r2"><span class="r-num">2</span>Investigate</span>
+<span class="r-sep" aria-hidden="true">&rarr;</span>
+<span class="r-item" id="r3"><span class="r-num">3</span>Explain</span>
+</div>
+</div>
+
 <main>
-<div class="workspace">
-<section class="step" aria-labelledby="predict-h">
-<div style="width:100%">
+<section class="flow-step" aria-labelledby="predict-h">
 <span class="step-k">Step 01 &middot; Predict</span>
 <h2 id="predict-h">Suppose the cart is already moving to the right, and then the two thrusts become equal and opposite.</h2>
 <div class="choices" role="group" aria-label="Predict what happens to the moving cart">
@@ -92,14 +162,15 @@ footer{font-size:12.5px;color:#5a697d;margin-top:26px;padding-top:16px;border-to
 <button type="button" data-pred="coast" aria-pressed="false">It will keep moving at the same velocity</button>
 <button type="button" data-pred="speed" aria-pressed="false">It will keep speeding up</button>
 </div>
-<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-<span id="pred-status" role="status" style="font-size:14px;color:#4a5d78">Choose a prediction to log it, or skip straight to the simulation.</span>
+<div class="meta-row">
+<span id="pred-status" class="status-note" role="status">Choose a prediction to log it, or skip straight to the apparatus below.</span>
 <button type="button" class="link-btn" id="skip-pred">Skip to investigate &darr;</button>
-</div>
 </div>
 </section>
 
-<article id="investigate" aria-labelledby="inv-h">
+<article class="flow-step" id="investigate" aria-labelledby="inv-h">
+<span class="step-k">Step 02 &middot; Investigate</span>
+<h2 id="inv-h">Test balance at rest, balance in motion, and an opposing resultant force.</h2>
 <figure>
 <section><div><small>Resultant force</small><b id="net"></b></div><div><small>Velocity</small><b id="vel"></b></div><div><small>Time</small><b id="time"></b></div></section>
 <svg viewBox="0 0 720 220" role="img" aria-label="Two opposing horizontal thrusts on a cart. The moving track shows motion relative to the cart.">
@@ -120,17 +191,19 @@ footer{font-size:12.5px;color:#5a697d;margin-top:26px;padding-top:16px;border-to
 </svg>
 </figure>
 <div class="controls">
-<span class="step-k" id="inv-h">Step 02 &middot; Investigate</span>
-<section><label>Left thrust <output id="lo"></output><input id="l" type="range" min="0" max="8" value="2"></label>
-<label>Right thrust <output id="ro"></output><input id="r" type="range" min="0" max="8" value="6"></label></section>
+<div class="sliders">
+<label class="lbl-l"><span class="lbl-top"><span>Left thrust</span><output id="lo"></output></span><input id="l" type="range" min="0" max="8" value="2"></label>
+<label class="lbl-r"><span class="lbl-top"><span>Right thrust</span><output id="ro"></output></span><input id="r" type="range" min="0" max="8" value="6"></label>
+</div>
 <nav><button type="button" id="run">Run</button><button type="button" id="balance">Balance forces</button><button type="button" id="reset">Reset</button></nav>
+<div class="readout-grid">
 <p id="why" role="status"></p>
 <div class="obs-box" id="obs" aria-live="polite"></div>
 </div>
+</div>
 </article>
 
-<section class="step explain-step" aria-labelledby="explain-h">
-<div style="width:100%">
+<section class="flow-step" aria-labelledby="explain-h">
 <span class="step-k">Step 03 &middot; Explain</span>
 <h2 id="explain-h">Which explanation matches what zero resultant force actually does?</h2>
 <div class="choices" role="group" aria-label="Choose an explanation">
@@ -139,17 +212,131 @@ footer{font-size:12.5px;color:#5a697d;margin-top:26px;padding-top:16px;border-to
 <button type="button" data-exp="thrusts-add" aria-pressed="false">Both fans are still pushing, so the two thrusts add together and speed the cart up.</button>
 </div>
 <div id="explain-fb" class="fb" role="status"></div>
-<div style="margin-top:8px;display:flex;justify-content:flex-end">
+<div class="meta-row" style="margin-top:8px;justify-content:flex-end">
 <button type="button" class="link-btn" id="retry-loop">Try again (clear prediction &amp; reset)</button>
-</div>
 </div>
 </section>
 
-<details><summary>Compare rest vs motion</summary><p>Press <b>Reset</b>, then click <b>Balance forces</b> before pressing <b>Run</b> to test balance at rest. Next press <b>Reset</b>, press <b>Run</b> for a couple of seconds, then click <b>Balance forces</b> while moving. Finally, increase <b>Left thrust</b> above <b>Right thrust</b> to see how an opposing resultant slows the cart.</p></details>
-</div>
+<details><summary>Try comparing rest vs motion</summary><p>Press <b>Reset</b>, then click <b>Balance forces</b> before pressing <b>Run</b> to test balance at rest. Next press <b>Reset</b>, press <b>Run</b> for a couple of seconds, then click <b>Balance forces</b> while moving. Finally, increase <b>Left thrust</b> above <b>Right thrust</b> to see how an opposing resultant slows the cart.</p></details>
 <footer>Independent simulation · The camera follows a 4 kg cart on a level track. Marks are 1 m apart. Weight and support balance. Horizontal resistance is ignored. The timer pauses after 12 s.<br>© 2026 J. Liu · All rights reserved.</footer>
 </main>
+
 <script>
+/* 1. Procedural Canvas 2D hero art (procedural-canvas-art: seeded HiDPI equilibrium vector scene + steady-velocity motes) */
+(()=>{
+  const stage=document.getElementById('hero-art'), toggle=document.getElementById('hero-toggle');
+  if(!stage) return;
+  const cv=stage.querySelector('canvas'), c=cv.getContext('2d');
+  c.scale(2,2); // 1440x440 backing -> 720x220 logical
+  let seed=409;
+  const rand=()=>(seed=seed*16807%2147483647)/2147483647;
+  const tau=Math.PI*2;
+
+  // Fine observatory starfield
+  for(let i=0;i<220;i++){
+    const x=rand()*720, y=rand()*220;
+    c.globalAlpha=rand()*.65;
+    c.fillStyle='#ffffff';
+    c.beginPath(); c.arc(x,y,rand()**3*1.1+.2,0,tau); c.fill();
+  }
+  c.globalAlpha=1;
+
+  // Calibrated horizontal inertial rail & streamlines on the right half
+  const cx=535, cy=112;
+  for(const dy of [-52,-28,0,28,52]){
+    const g=c.createLinearGradient(290,cy+dy,720,cy+dy);
+    g.addColorStop(0,'rgba(147,197,253,0)');
+    g.addColorStop(.35,'rgba(147,197,253,'+(dy===0?.34:.14)+')');
+    g.addColorStop(1,'rgba(147,197,253,0)');
+    c.strokeStyle=g; c.lineWidth=dy===0?1.5:.9;
+    c.beginPath(); c.moveTo(290,cy+dy); c.lineTo(720,cy+dy); c.stroke();
+  }
+  // Subtle metre-rule graduation ticks along main axis
+  c.strokeStyle='rgba(191,219,254,.28)'; c.lineWidth=1;
+  for(let x=340;x<=700;x+=18){
+    const tall=(x-340)%72===0;
+    c.beginPath(); c.moveTo(x,cy+(tall?54:57)); c.lineTo(x,cy+64); c.stroke();
+  }
+
+  // Concentric equilibrium rings around the gliding mass
+  for(const [r,col,dash] of [[68,'rgba(147,197,253,.22)',[3,5]],[48,'rgba(255,209,123,.26)',[]]]){
+    c.save(); c.strokeStyle=col; c.lineWidth=1; c.setLineDash(dash);
+    c.beginPath(); c.arc(cx,cy,r,0,tau); c.stroke(); c.restore();
+  }
+
+  // Balanced opposing force vectors: coral left (-F) and mint-teal right (+F)
+  function vec(dir,col1,col2){
+    const x0=cx+dir*32, x1=cx+dir*118, g=c.createLinearGradient(x0,cy,x1,cy);
+    g.addColorStop(0,col1); g.addColorStop(1,col2);
+    c.fillStyle=g; c.beginPath();
+    c.moveTo(x0,cy-3.5); c.lineTo(x1-dir*14,cy-3.5); c.lineTo(x1-dir*14,cy-10);
+    c.lineTo(x1,cy); c.lineTo(x1-dir*14,cy+10); c.lineTo(x1-dir*14,cy+3.5); c.lineTo(x0,cy+3.5);
+    c.closePath(); c.fill();
+  }
+  vec(-1,'rgba(255,180,147,.25)','#ffb493');
+  vec(1,'rgba(119,230,208,.25)','#77e6d0');
+
+  // Sculpted translucent equilibrium orb (mass in steady motion)
+  const halo=c.createRadialGradient(cx,cy,10,cx,cy,56);
+  halo.addColorStop(0,'rgba(125,211,252,.35)'); halo.addColorStop(1,'rgba(125,211,252,0)');
+  c.fillStyle=halo; c.beginPath(); c.arc(cx,cy,56,0,tau); c.fill();
+  const orb=c.createRadialGradient(cx-10,cy-12,2,cx,cy,32);
+  orb.addColorStop(0,'#f0fdff'); orb.addColorStop(.38,'#7dd3fc'); orb.addColorStop(.75,'#2563eb'); orb.addColorStop(1,'#0e1b38');
+  c.fillStyle=orb; c.beginPath(); c.arc(cx,cy,26,0,tau); c.fill();
+  c.strokeStyle='rgba(255,255,255,.45)'; c.lineWidth=1.2; c.stroke();
+
+  // Four-point equilibrium sparkles
+  const sparkles=[[418,54,5.5],[650,62,4.5],[456,174,4],[622,168,5]];
+  for(const [x,y,r] of sparkles){
+    c.fillStyle='#ffe6af'; c.beginPath(); c.moveTo(x,y-r);
+    for(const k of [1,-1]){ c.quadraticCurveTo(x,y,x+k*r*.72,y); c.quadraticCurveTo(x,y,x,y+k*r); }
+    c.fill();
+  }
+
+  // Editorial print grain
+  const img=c.getImageData(0,0,1440,440), d=img.data;
+  for(let i=0;i<d.length;i+=4) if(d[i+3]){ const n=(rand()-.5)*16; d[i]+=n; d[i+1]+=n; d[i+2]+=n; }
+  c.putImageData(img,0,0);
+
+  // Lightweight constant-velocity foreground motes (Web Animations API — visualising steady inertia)
+  const motions=[];
+  const lanes=[
+    {y:27, r:3, dur:9500, delay:-1200, col:'#77e6d0'},
+    {y:38, r:2.5, dur:9500, delay:-5400, col:'#ffe6af'},
+    {y:51, r:3.5, dur:9500, delay:-3100, col:'#bae6fd'},
+    {y:64, r:2.5, dur:9500, delay:-7200, col:'#ffb493'},
+    {y:75, r:3, dur:9500, delay:-2400, col:'#77e6d0'}
+  ];
+  lanes.forEach(l=>{
+    const el=document.createElement('i'); el.className='mote';
+    Object.assign(el.style,{left:'44%',top:l.y+'%',width:l.r*2+'px',height:l.r*2+'px',background:l.col,boxShadow:'0 0 10px '+l.col});
+    stage.append(el);
+    motions.push(el.animate([
+      {transform:'translateX(0px)',opacity:0},
+      {transform:'translateX(60px)',opacity:.9,offset:.15},
+      {transform:'translateX(300px)',opacity:.9,offset:.85},
+      {transform:'translateX(360px)',opacity:0}
+    ],{duration:l.dur,delay:l.delay,iterations:Infinity,easing:'linear'}));
+  });
+
+  const pref=matchMedia('(prefers-reduced-motion: reduce)');
+  let paused=pref.matches, visible=true;
+  function syncHero(){
+    motions.forEach(m=>paused||!visible||document.hidden?m.pause():m.play());
+    if(toggle){
+      toggle.toggleAttribute('data-paused',paused);
+      toggle.title=paused?'Play background animation':'Pause background animation';
+      toggle.setAttribute('aria-label',toggle.title);
+    }
+  }
+  if(toggle){ toggle.hidden=false; toggle.onclick=()=>{ paused=!paused; syncHero(); }; }
+  pref.addEventListener?.('change',()=>{ paused=pref.matches; syncHero(); });
+  document.addEventListener('visibilitychange',syncHero);
+  new IntersectionObserver(([e])=>{ visible=e.isIntersecting; syncHero(); }).observe(stage);
+  syncHero();
+})();
+
+/* 2. Interactive 4 kg dual-fan cart physics simulation & Predict -> Investigate -> Explain loop */
 const $=id=>document.getElementById(id), L=$('l'), R=$('r');
 const PRED_LABELS={stop:'It will slow down and stop',coast:'It will keep moving at the same velocity',speed:'It will keep speeding up'};
 let v=0,x=0,t=0,last=0,running=false,frame=null;
@@ -160,8 +347,15 @@ const force=()=>R.valueAsNumber-L.valueAsNumber;
 const fmtV=val=>Math.abs(val).toFixed(2)+' m/s'+(val>=.005?' →':val<=-.005?' ←':'');
 const fmtF=f=>Math.abs(f)+' N'+(f>0?' →':f<0?' ←':'');
 
+function syncRibbon(){
+  $('r1').classList.toggle('done',!!prediction);
+  $('r2').classList.toggle('done',!!(obs.moving||obs.rest));
+  $('r3').classList.toggle('done',chosenExp==='zero-change');
+}
+
 function clearObs(){
   obs={rest:null, moving:null, reverse:null, balStartV:null, balStartT:null, balState:null, revStartV:null};
+  syncRibbon();
 }
 
 function renderObs(){
@@ -181,11 +375,12 @@ function renderObs(){
   }else{
     $('obs').innerHTML='<b>Recorded observations</b> ('+state+')<ul>'+items.map(s=>'<li>'+s+'</li>').join('')+'</ul>';
   }
+  syncRibbon();
 }
 
 function renderExplain(){
   const box=$('explain-fb');
-  if(!chosenExp){ box.className='fb'; box.innerHTML=''; return; }
+  if(!chosenExp){ box.className='fb'; box.innerHTML=''; syncRibbon(); return; }
   const isOk=chosenExp==='zero-change';
   const msg=chosenExp==='zero-change'
     ?'<b>Spot on.</b> A resultant force of 0 N causes <b>zero change in velocity</b>. If the cart is already moving, it coasts at that same velocity; staying at rest (0.00 m/s) is just one special case of unchanged velocity.'
@@ -201,6 +396,7 @@ function renderExplain(){
     :'No moving-balance observation recorded yet — press Run, then Balance forces while the cart is moving to see it for yourself.';
   box.className='fb show '+(isOk?'ok':'warn');
   box.innerHTML=msg+'<div class="recap">'+predText+' '+obsText+'</div>';
+  syncRibbon();
 }
 
 function draw(){
@@ -278,7 +474,8 @@ document.querySelectorAll('[data-pred]').forEach(btn=>{
   btn.onclick=()=>{
     prediction=btn.dataset.pred; skippedPred=false;
     document.querySelectorAll('[data-pred]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
-    $('pred-status').textContent='Prediction logged: "'+PRED_LABELS[prediction]+'". Now test it in Step 2.';
+    $('pred-status').textContent='Prediction logged: "'+PRED_LABELS[prediction]+'". Now test it in Step 02 below.';
+    syncRibbon();
     if(chosenExp) renderExplain();
   };
 });
@@ -301,7 +498,7 @@ document.querySelectorAll('[data-exp]').forEach(btn=>{
 $('retry-loop').onclick=()=>{
   prediction=null; skippedPred=false; chosenExp=null;
   document.querySelectorAll('[data-pred],[data-exp]').forEach(b=>b.setAttribute('aria-pressed','false'));
-  $('pred-status').textContent='Choose a prediction to log it, or skip straight to the simulation.';
+  $('pred-status').textContent='Choose a prediction to log it, or skip straight to the apparatus below.';
   $('reset').click();
   window.scrollTo({top:0,behavior:'smooth'});
 };
