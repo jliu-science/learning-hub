@@ -156,29 +156,72 @@ main{
   gap:clamp(14px,1.8vw,22px);
 }
 
-/* Stage 1: Predict (compact above-the-fold inquiry bar) */
+/* Stage 1: Predict (clear, unmistakable pick-one-first prompt above the fold) */
 .predict-section{
   scroll-margin-top:58px;
   display:flex;
   flex-direction:column;
-  gap:11px;
+  gap:10px;
+  padding:13px 16px 12px;
+  border-radius:16px;
+  background:rgba(16,27,52,.58);
+  border:1px solid var(--line);
+  transition:border-color .25s ease,background .25s ease,box-shadow .25s ease;
+}
+.predict-section.needs-choice{
+  background:linear-gradient(180deg,rgba(255,202,104,.075) 0%,rgba(16,27,52,.82) 100%);
+  border-color:rgba(255,202,104,.38);
+  box-shadow:0 14px 34px -22px rgba(255,202,104,.28),inset 0 1px 0 rgba(255,224,153,.14);
 }
 .predict-head{
   display:flex;
-  align-items:flex-end;
+  align-items:center;
   justify-content:space-between;
-  gap:16px;
+  gap:10px 16px;
   flex-wrap:wrap;
 }
 .title-wrap{
   display:flex;
   flex-wrap:wrap;
-  align-items:baseline;
-  gap:4px 16px;
+  align-items:center;
+  gap:6px 12px;
+}
+.step-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:3px 9px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  background:rgba(255,202,104,.16);
+  border:1px solid rgba(255,202,104,.46);
+  color:var(--gold);
+  white-space:nowrap;
+  transition:background-color .2s ease,border-color .2s ease,color .2s ease;
+}
+.step-tag::before{
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:currentColor;
+}
+.step-tag.locked{
+  background:rgba(82,229,212,.14);
+  border-color:rgba(82,229,212,.45);
+  color:var(--cyan);
+}
+.step-tag.skipped{
+  background:rgba(155,174,201,.12);
+  border-color:rgba(155,174,201,.28);
+  color:var(--muted);
 }
 h1{
   margin:0;
-  font-size:clamp(24px,2.4vw,32px);
+  font-size:clamp(22px,2.2vw,29px);
   font-weight:700;
   letter-spacing:-.025em;
   line-height:1.12;
@@ -186,17 +229,17 @@ h1{
 }
 .lead-q{
   margin:0;
-  font-size:clamp(14px,1.15vw,16px);
-  color:var(--muted);
+  font-size:clamp(14px,1.12vw,15.5px);
+  color:#C4D4EC;
   line-height:1.4;
 }
-.lead-q strong{color:var(--text);font-weight:600}
+.lead-q strong{color:#FFFFFF;font-weight:600}
 
 .quiet-btn{
   background:transparent;
   border:0;
   padding:6px 2px;
-  min-height:36px;
+  min-height:34px;
   color:var(--muted);
   font-size:13px;
   font-weight:600;
@@ -207,7 +250,7 @@ h1{
 }
 .quiet-btn:hover{color:var(--text);text-decoration-color:var(--text)}
 
-/* Equal-weight neutral option tiles (zero colour spoiler!) */
+/* Equal-weight tactile radio-keycap choices (unmistakably clickable, zero colour spoiler!) */
 .choice-grid{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
@@ -217,44 +260,78 @@ h1{
   position:relative;
   display:flex;
   align-items:center;
-  gap:12px;
+  gap:11px;
   min-height:54px;
-  padding:11px 14px;
+  padding:10px 14px;
   border-radius:var(--radius-md);
-  background:var(--surface);
-  border:1px solid var(--line);
+  background:#18294C;
+  border:1.5px solid rgba(196,220,255,.26);
+  border-bottom:3px solid rgba(5,11,24,.88);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 8px 18px -14px rgba(0,0,0,.65);
   color:var(--text);
   text-align:left;
 }
 .opt-btn:hover{
-  background:var(--surface-hi);
-  border-color:var(--line-hi);
-  transform:translateY(-1px);
+  background:#1F345E;
+  border-color:rgba(255,202,104,.65);
+  border-bottom-color:rgba(5,11,24,.92);
+  transform:translateY(-1.5px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 12px 22px -14px rgba(0,0,0,.75);
 }
-.opt-btn:active{transform:translateY(0)}
-.opt-ico{
-  width:34px;
-  height:34px;
-  flex:0 0 34px;
-  border-radius:9px;
-  background:rgba(241,245,251,.05);
-  border:1px solid rgba(241,245,251,.08);
+.opt-btn:active{transform:translateY(1px);border-bottom-width:1.5px}
+.opt-radio{
+  width:24px;
+  height:24px;
+  flex:0 0 24px;
+  border-radius:50%;
+  border:1.5px solid rgba(196,220,255,.45);
+  background:rgba(11,18,36,.52);
+  color:#C4D4EC;
+  font-size:11.5px;
+  font-weight:700;
   display:grid;
   place-items:center;
-  color:var(--muted);
+  transition:background-color .16s ease,border-color .16s ease,color .16s ease;
+}
+.opt-btn:hover .opt-radio{border-color:var(--gold);color:var(--gold)}
+.opt-ico{
+  width:32px;
+  height:32px;
+  flex:0 0 32px;
+  border-radius:8px;
+  background:rgba(241,245,251,.06);
+  border:1px solid rgba(241,245,251,.10);
+  display:grid;
+  place-items:center;
+  color:#B4C8E6;
   transition:background-color .16s ease,color .16s ease,border-color .16s ease;
 }
-.opt-ico svg{width:22px;height:18px;display:block}
+.opt-ico svg{width:20px;height:16px;display:block}
 .opt-label{
   font-size:14.5px;
   font-weight:600;
   line-height:1.25;
-  color:var(--text);
+  color:#F4F8FF;
+  flex:1 1 auto;
 }
 .opt-btn[aria-pressed="true"]{
-  background:rgba(82,229,212,.11);
-  border-color:rgba(82,229,212,.68);
+  background:rgba(82,229,212,.14);
+  border-color:rgba(82,229,212,.78);
+  border-bottom-width:1.5px;
+  transform:translateY(1px);
   box-shadow:0 0 0 1px rgba(82,229,212,.25),0 10px 24px -16px rgba(82,229,212,.45);
+}
+.opt-btn[aria-pressed="true"] .opt-radio{
+  background:var(--cyan);
+  border-color:var(--cyan);
+  color:#061221;
+  font-size:0;
+}
+.opt-btn[aria-pressed="true"] .opt-radio::after{
+  content:"✓";
+  font-size:13px;
+  font-weight:800;
+  line-height:1;
 }
 .opt-btn[aria-pressed="true"] .opt-ico{
   background:rgba(82,229,212,.18);
@@ -816,20 +893,22 @@ footer{
   .s-link{padding:4px 6px;font-size:11.5px;gap:4px}
   .s-txt{display:none}
 
-  main{padding:10px 10px 26px;gap:12px}
-  .predict-section{gap:7px}
-  .predict-head{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:baseline}
-  .title-wrap{display:contents}
-  h1{font-size:21px;grid-column:1;grid-row:1}
-  .quiet-btn{grid-column:2;grid-row:1;min-height:30px;padding:2px 0;font-size:12.5px}
+  main{padding:10px 10px 26px;gap:11px}
+  .predict-section{gap:7px;padding:10px 11px 9px;border-radius:14px}
+  .predict-head{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}
+  .title-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;grid-column:1;grid-row:1}
+  .step-tag{font-size:10px;padding:2px 7px}
+  h1{font-size:20px}
+  .quiet-btn{grid-column:2;grid-row:1;min-height:28px;padding:2px 0;font-size:12px}
   .lead-q{grid-column:1/-1;grid-row:2;font-size:13px;line-height:1.35}
 
   .choice-grid{grid-template-columns:1fr;gap:7px}
-  .opt-btn{min-height:44px;padding:8px 11px;gap:10px;border-radius:11px}
-  .opt-ico{width:28px;height:28px;flex:0 0 28px;border-radius:7px}
-  .opt-ico svg{width:18px;height:15px}
+  .opt-btn{min-height:44px;padding:8px 11px;gap:9px;border-radius:11px}
+  .opt-radio{width:22px;height:22px;flex:0 0 22px;font-size:10.5px}
+  .opt-ico{width:26px;height:26px;flex:0 0 26px;border-radius:7px}
+  .opt-ico svg{width:17px;height:14px}
   .opt-label{font-size:13.5px}
-  .predict-foot{font-size:12.5px}
+  .predict-foot{font-size:12px}
 
   /* Reorder mobile lab shell so Telemetry + Cart + Primary Actions + Sliders + Graph sit tightly together! */
   .lab-shell{
@@ -978,17 +1057,20 @@ footer{
 
 <main>
   <!-- STAGE 1: PREDICT -->
-  <section class="predict-section" id="stage-predict" aria-labelledby="predict-title">
+  <section class="predict-section needs-choice" id="stage-predict" aria-labelledby="predict-title">
     <div class="predict-head">
       <div class="title-wrap">
+        <span class="step-tag" id="step1-badge">Step 1 · Pick one first</span>
         <h1 id="predict-title">Coast or stop?</h1>
-        <p class="lead-q">The cart is already moving to the right. <strong>What happens when both forces become equal?</strong></p>
       </div>
-      <button type="button" class="quiet-btn" id="skip-pred">Skip to lab</button>
+      <button type="button" class="quiet-btn" id="skip-pred">Skip to lab →</button>
+      <p class="lead-q" style="flex-basis:100%">The cart is already moving to the right. <strong>What happens when both forces become equal?</strong> Choose A, B or C:</p>
     </div>
 
     <div class="choice-grid" role="group" aria-label="Predict what happens to the moving cart">
       <button type="button" class="opt-btn" data-pred="stop" aria-pressed="false">
+        <span class="opt-radio" aria-hidden="true">A</span>
+        <span class="opt-label">Slow down and stop</span>
         <span class="opt-ico" aria-hidden="true">
           <svg viewBox="0 0 22 18" fill="none">
             <path d="M2 15h18" stroke="currentColor" stroke-opacity=".3" stroke-width="1.4" stroke-linecap="round"/>
@@ -996,10 +1078,11 @@ footer{
             <circle cx="15" cy="15" r="2" fill="currentColor"/>
           </svg>
         </span>
-        <span class="opt-label">Slow down and stop</span>
       </button>
 
       <button type="button" class="opt-btn" data-pred="coast" aria-pressed="false">
+        <span class="opt-radio" aria-hidden="true">B</span>
+        <span class="opt-label">Keep moving at the same velocity</span>
         <span class="opt-ico" aria-hidden="true">
           <svg viewBox="0 0 22 18" fill="none">
             <path d="M2 15h18" stroke="currentColor" stroke-opacity=".3" stroke-width="1.4" stroke-linecap="round"/>
@@ -1007,10 +1090,11 @@ footer{
             <path d="M15 5.2l3.8 3.3-3.8 3.3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </span>
-        <span class="opt-label">Keep moving at the same velocity</span>
       </button>
 
       <button type="button" class="opt-btn" data-pred="speed" aria-pressed="false">
+        <span class="opt-radio" aria-hidden="true">C</span>
+        <span class="opt-label">Speed up</span>
         <span class="opt-ico" aria-hidden="true">
           <svg viewBox="0 0 22 18" fill="none">
             <path d="M2 15h18" stroke="currentColor" stroke-opacity=".3" stroke-width="1.4" stroke-linecap="round"/>
@@ -1018,11 +1102,10 @@ footer{
             <path d="M14.2 3.5h4.3v4.3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </span>
-        <span class="opt-label">Speed up</span>
       </button>
     </div>
 
-    <div class="predict-foot" id="pred-status" role="status">Choose a prediction above, or explore the apparatus directly below.</div>
+    <div class="predict-foot" id="pred-status" role="status">Tap one option above to lock in your prediction, then test it on the rail below.</div>
   </section>
 
   <!-- STAGE 2: INVESTIGATE -->
@@ -1121,6 +1204,8 @@ footer{
 
     <div class="choice-grid" role="group" aria-label="Choose the scientific explanation">
       <button type="button" class="opt-btn" data-exp="force-motion" aria-pressed="false">
+        <span class="opt-radio" aria-hidden="true">A</span>
+        <span class="opt-label" id="exp-lbl-force">It makes any moving cart slow down and stop</span>
         <span class="opt-ico" aria-hidden="true">
           <svg viewBox="0 0 22 18" fill="none">
             <path d="M2 9h8" stroke="currentColor" stroke-width="1.9" stroke-dasharray="2.5 2.5" stroke-linecap="round"/>
@@ -1128,10 +1213,11 @@ footer{
             <path d="M13.6 7.1l3.8 3.8M17.4 7.1l-3.8 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
           </svg>
         </span>
-        <span class="opt-label" id="exp-lbl-force">It makes any moving cart slow down and stop</span>
       </button>
 
       <button type="button" class="opt-btn" data-exp="zero-change" aria-pressed="false">
+        <span class="opt-radio" aria-hidden="true">B</span>
+        <span class="opt-label" id="exp-lbl-zero">0 N resultant force means no change in velocity</span>
         <span class="opt-ico" aria-hidden="true">
           <svg viewBox="0 0 22 18" fill="none">
             <path d="M2.5 9h17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -1139,17 +1225,17 @@ footer{
             <path d="M16 5.8l3.5 3.2-3.5 3.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </span>
-        <span class="opt-label" id="exp-lbl-zero">0 N resultant force means no change in velocity</span>
       </button>
 
       <button type="button" class="opt-btn" data-exp="thrusts-add" aria-pressed="false">
+        <span class="opt-radio" aria-hidden="true">C</span>
+        <span class="opt-label" id="exp-lbl-add">Equal thrusts add together to speed the cart up</span>
         <span class="opt-ico" aria-hidden="true">
           <svg viewBox="0 0 22 18" fill="none">
             <path d="M3 9h5M14 9h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
             <path d="M11 5v8M7 9h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
           </svg>
         </span>
-        <span class="opt-label" id="exp-lbl-add">Equal thrusts add together to speed the cart up</span>
       </button>
     </div>
 
@@ -2128,6 +2214,22 @@ footer{
     n2.className = 's-link' + (hasObs ? ' done' : prediction ? ' active' : '');
     n3.className = 's-link' + (chosenExp === 'zero-change' ? ' done' : hasObs ? ' active' : '');
 
+    // Highlight Stage 1 prompt until prediction is chosen or skipped, then pass spotlight to Run
+    const predSec = $('stage-predict');
+    const badge = $('step1-badge');
+    const needsPick = !prediction && !skippedPred && t === 0 && !running;
+    predSec.classList.toggle('needs-choice', needsPick);
+    if (prediction) {
+      badge.textContent = 'Step 1 · Prediction locked';
+      badge.className = 'step-tag locked';
+    } else if (skippedPred || t > 0 || running) {
+      badge.textContent = 'Step 1 · Predict';
+      badge.className = 'step-tag skipped';
+    } else {
+      badge.textContent = 'Step 1 · Pick one first';
+      badge.className = 'step-tag';
+    }
+
     // Restrained single visual cue guiding next natural interaction (no forced scroll)
     $('run').classList.toggle('cue-ring', !!prediction && !running && t === 0 && !obs.moving);
     const movingUnbalanced = running && Math.abs(v) >= 0.12 && netForce() !== 0 && !obs.moving;
@@ -2567,6 +2669,7 @@ footer{
     if (!prediction) {
       $('pred-status').textContent = 'Prediction skipped — test the apparatus directly below.';
     }
+    syncNavAndCues();
     $('stage-investigate').scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'nearest' });
     $('run').focus({ preventScroll: true });
   };
@@ -2585,7 +2688,7 @@ footer{
     skippedPred = false;
     chosenExp = null;
     document.querySelectorAll('[data-pred],[data-exp]').forEach(b => b.setAttribute('aria-pressed', 'false'));
-    $('pred-status').textContent = 'Choose a prediction above, or explore the apparatus directly below.';
+    $('pred-status').textContent = 'Tap one option above to lock in your prediction, then test it on the rail below.';
     $('reset').click();
     window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
   };
