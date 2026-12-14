@@ -36,68 +36,65 @@ body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,
 .n-pill.done .n-dot{background:var(--gold);color:var(--navy)}
 .kicker{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 
-/* Dramatic full-bleed procedural-canvas-art Observatory Hero */
-.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 72% 46%,#1f4280 0%,#0f2045 52%,#071024 100%);color:#f6f9ff}
+/* Sleek cinematic procedural-canvas-art Observatory Hero Ribbon */
+.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 74% 50%,#1f4280 0%,#0f2045 54%,#071024 100%);color:#f6f9ff}
 #hero-art{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #hero-art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hero-art .spark{position:absolute;border-radius:50%;will-change:transform,opacity}
-.hero-in{position:relative;z-index:2;width:100%;max-width:1580px;margin:auto;padding:clamp(42px,5.8vw,78px) clamp(16px,3.5vw,56px);min-height:clamp(280px,34vw,390px);display:flex;align-items:center}
+.hero-in{position:relative;z-index:2;width:100%;max-width:1580px;margin:auto;padding:clamp(22px,2.8vw,34px) clamp(16px,3.5vw,56px);min-height:clamp(180px,16vw,220px);display:flex;align-items:center}
 .hero-copy{max-width:600px}
-.hero-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:11.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
-.hero-eyebrow::before{content:"";width:28px;height:1.5px;background:var(--gold)}
-.hero h1{font:normal clamp(42px,5.6vw,74px)/1.01 Georgia,serif;margin:0 0 16px;color:#ffffff;letter-spacing:-.02em;text-shadow:0 10px 34px rgba(4,10,26,.45)}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.hero-eyebrow::before{content:"";width:22px;height:1.5px;background:var(--gold)}
+.hero h1{font:normal clamp(34px,4.2vw,54px)/1.02 Georgia,serif;margin:0 0 10px;color:#ffffff;letter-spacing:-.02em;text-shadow:0 8px 28px rgba(4,10,26,.45)}
 .hero h1 em{font-style:italic;color:var(--gold)}
-.intro{margin:0 0 24px;color:#d6e3fa;font-size:clamp(15.5px,1.25vw,18px);line-height:1.58;max-width:52ch}
+.intro{margin:0;color:#d6e3fa;font-size:clamp(14.5px,1.1vw,16.5px);line-height:1.52;max-width:54ch}
 .intro b{color:#ffe8b8;font-weight:600}
-.hero-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.hero-cta{display:inline-flex;align-items:center;gap:9px;padding:12px 24px;border-radius:999px;background:var(--gold);color:var(--navy);font:700 15px/1 system-ui,sans-serif;text-decoration:none;box-shadow:0 14px 30px -10px rgba(255,209,123,.55);transition:transform .16s,background .16s}
-.hero-cta:hover{background:#ffda92;transform:translateY(-1px)}
-.hero-ghost{display:inline-flex;align-items:center;gap:6px;padding:11px 18px;border-radius:999px;color:#dce8ff;border:1px solid rgba(255,255,255,.24);background:rgba(10,21,46,.36);font:600 14px/1 system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(6px);transition:background .16s,border-color .16s}
-.hero-ghost:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.45)}
-#hero-toggle{position:absolute;right:clamp(16px,3vw,36px);bottom:18px;z-index:3;width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(7,16,36,.58);color:#eef4ff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px)}
+#hero-toggle{position:absolute;right:clamp(16px,3vw,36px);bottom:14px;z-index:3;width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(7,16,36,.58);color:#eef4ff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px)}
 #hero-toggle:hover{background:rgba(255,255,255,.16)}
-#hero-toggle::before{content:"❚❚";font-size:10px;letter-spacing:1px}
-#hero-toggle[data-paused]::before{content:"▶";font-size:11px;letter-spacing:0;margin-left:2px}
+#hero-toggle::before{content:"❚❚";font-size:9px;letter-spacing:1px}
+#hero-toggle[data-paused]::before{content:"▶";font-size:10px;letter-spacing:0;margin-left:2px}
 
-/* Main 1580px Editorial Canvas */
-main{max-width:1580px;margin:auto;padding:clamp(32px,4.2vw,56px) clamp(16px,3.5vw,56px) 64px}
-.flow-step{scroll-margin-top:76px;padding-bottom:clamp(34px,4.5vw,56px);margin-bottom:clamp(34px,4.5vw,56px);border-bottom:1px solid var(--line)}
-.flow-step:last-of-type{margin-bottom:22px}
-.step-k{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--gold-deep);margin-bottom:8px}
-.step-k::before{content:"";width:18px;height:2px;background:var(--gold-deep);opacity:.7}
-h2{font:normal clamp(23px,2.4vw,32px)/1.22 Georgia,serif;color:var(--ink);margin:0 0 8px;letter-spacing:-.01em}
-.step-lead{margin:0;color:var(--muted);font-size:15.5px}
+/* Tight, rhythmic 1580px Editorial Canvas */
+main{max-width:1580px;margin:auto;padding:clamp(20px,2.4vw,30px) clamp(16px,3.5vw,56px) 44px}
+.flow-step{scroll-margin-top:68px;padding-bottom:clamp(20px,2.4vw,28px);margin-bottom:clamp(20px,2.4vw,28px);border-bottom:1px solid var(--line)}
+.flow-step:last-of-type{margin-bottom:14px}
+.step-k{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--gold-deep);margin-bottom:5px}
+.step-k::before{content:"";width:16px;height:1.5px;background:var(--gold-deep);opacity:.75}
+h2{font:normal clamp(21px,2.1vw,28px)/1.22 Georgia,serif;color:var(--ink);margin:0 0 4px;letter-spacing:-.01em}
+.step-lead{margin:0;color:var(--muted);font-size:14.5px}
 
-/* Tactile Illustrated Choice Cards (NO generic form boxes!) */
-.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:22px 0 14px}
-button{cursor:pointer;font-family:inherit;border:0;transition:transform .18s,box-shadow .2s,background .18s,color .18s}
-button:focus-visible{outline:3px solid #1d5c8c;outline-offset:2px}
-.choice-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:22px 24px;border-radius:18px;background:var(--surface);color:var(--ink);text-align:left;min-height:132px;box-shadow:0 16px 36px -22px rgba(14,30,58,.24),0 1px 2px rgba(14,30,58,.05);overflow:hidden}
-.choice-card::after{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent,#94a3b8),transparent 85%);opacity:.75;transition:opacity .2s,height .2s}
-.choice-card:hover{transform:translateY(-3px);box-shadow:0 24px 44px -22px rgba(14,30,58,.32),0 2px 6px rgba(14,30,58,.06)}
-.choice-card:hover::after{opacity:1}
-.choice-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.choice-tag{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:#f1eee6;padding:4px 10px;border-radius:999px;transition:background .2s,color .2s}
-.choice-viz{width:68px;height:28px;flex:0 0 68px;color:var(--accent,#1e3a6e);opacity:.9}
-.choice-title{font:650 17px/1.3 system-ui,sans-serif;color:var(--ink);display:block}
-.choice-sub{font-size:14px;line-height:1.45;color:var(--muted);display:block}
-.choice-card[aria-pressed="true"]{background:linear-gradient(155deg,#132a57,#0a152e 82%);color:#ffffff;transform:translateY(-2px);box-shadow:0 24px 48px -18px rgba(10,21,46,.65)}
-.choice-card[aria-pressed="true"]::after{height:4px;background:linear-gradient(90deg,var(--gold),var(--mint))}
-.choice-card[aria-pressed="true"] .choice-tag{background:var(--gold);color:var(--navy)}
+/* Contemporary Swiss Hairline Segmented Choice Grid (zero dated drop-shadow cards) */
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0 10px;border-top:1px solid #d7d1c3;border-bottom:1px solid #d7d1c3;background:rgba(255,255,255,.42)}
+button{cursor:pointer;font-family:inherit;border:0;transition:background .18s,color .18s,opacity .18s,transform .16s}
+button:focus-visible{outline:2px solid #1d5c8c;outline-offset:-2px}
+.choice-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px 22px 18px;border-radius:0;background:transparent;color:var(--ink);text-align:left;min-height:106px}
+.choice-card+.choice-card{border-left:1px solid #dfd9cc}
+.choice-card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2.5px;background:var(--navy);transform:scaleX(0);transform-origin:left;transition:transform .22s ease}
+.choice-card:hover{background:rgba(14,30,58,.04)}
+.choice-card:hover::after{transform:scaleX(1)}
+.choice-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:2px}
+.choice-tag{font:700 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;color:var(--muted);transition:color .18s}
+.choice-viz{width:58px;height:22px;flex:0 0 58px;color:var(--muted);transition:color .18s,transform .18s}
+.choice-card:hover .choice-viz{color:var(--ink);transform:translateX(2px)}
+.choice-title{font:650 16px/1.3 system-ui,sans-serif;color:var(--ink);display:block;letter-spacing:-.01em}
+.choice-sub{font-size:13.5px;line-height:1.42;color:var(--muted);display:block}
+.choice-card[aria-pressed="true"]{background:linear-gradient(160deg,#122852,#0a152e 90%);color:#ffffff;z-index:1}
+.choice-card[aria-pressed="true"]::after{height:3px;background:linear-gradient(90deg,var(--gold),var(--mint));transform:scaleX(1)}
+.choice-card[aria-pressed="true"] .choice-tag{color:var(--gold)}
 .choice-card[aria-pressed="true"] .choice-title{color:#ffffff}
-.choice-card[aria-pressed="true"] .choice-sub{color:#c9d8f2}
+.choice-card[aria-pressed="true"] .choice-sub{color:#c4d4f0}
 .choice-card[aria-pressed="true"] .choice-viz{color:var(--gold)}
 
-.meta-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;min-height:44px;margin-top:8px}
-.status-note{font-size:15px;color:var(--muted)}
-.cta-next{display:none;align-items:center;gap:9px;background:var(--gold);color:var(--navy);padding:11px 22px;border-radius:999px;font-weight:700;font-size:14.5px;min-height:44px;box-shadow:0 12px 26px -12px rgba(185,122,18,.75);animation:popin .25s ease-out}
+.meta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:36px;margin-top:6px}
+.status-note{font-size:14px;color:var(--muted)}
+.cta-next{display:none;align-items:center;gap:8px;background:var(--gold);color:var(--navy);padding:9px 18px;border-radius:999px;font-weight:700;font-size:13.5px;min-height:40px;box-shadow:0 10px 22px -12px rgba(185,122,18,.75);animation:popin .24s ease-out}
 .cta-next:hover{background:#ffda92;transform:translateY(-1px)}
 .cta-next.show{display:inline-flex}
-.link-btn{background:transparent;color:var(--muted);padding:8px 4px;font-size:14px;font-weight:600;text-decoration:underline;min-height:44px}
+.link-btn{background:transparent;color:var(--muted);padding:6px 4px;font-size:13.5px;font-weight:600;text-decoration:underline;min-height:38px}
 .link-btn:hover{color:var(--ink)}
 
 /* Centerpiece Kinetic Instrument Deck (Step 02) */
-.mission-bar{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;margin:16px 0 18px}
+.mission-bar{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin:10px 0 14px}
 .mission-pills{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .m-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:650;background:rgba(14,30,58,.06);color:var(--muted);transition:all .2s}
 .m-pill.active{background:rgba(255,209,123,.35);color:var(--navy);box-shadow:inset 0 0 0 1.5px #e4aa3a}
@@ -163,15 +160,16 @@ footer{font-size:12.5px;color:var(--muted);margin-top:20px;padding-top:18px;bord
   .graph-box{grid-column:1/-1}
   .console{grid-template-columns:1fr}
   .choices{grid-template-columns:1fr}
+  .choice-card+.choice-card{border-left:0;border-top:1px solid #dfd9cc}
   .readout-grid{grid-template-columns:1fr}
 }
 @media(max-width:640px){
   .nav-steps{display:none}
   .sliders{grid-template-columns:1fr}
   .actions button{flex:1 1 auto;padding:10px 12px}
-  .hero-in{min-height:240px;padding-top:30px;padding-bottom:34px}
+  .hero-in{min-height:175px;padding-top:22px;padding-bottom:24px}
   #hero-art canvas{opacity:.48}
-  .choice-card{min-height:0;padding:16px 18px}
+  .choice-card{min-height:0;padding:14px 16px}
 }
 </style>
 
@@ -195,10 +193,6 @@ footer{font-size:12.5px;color:var(--muted);margin-top:20px;padding-top:18px;bord
 <div class="hero-eyebrow">Interactive Exhibit &middot; Balanced Forces</div>
 <h1>Coast <em>or</em> stop?</h1>
 <p class="intro">A 4 kg cart is already rolling right. Suddenly, its opposing fans push equally hard — <b>0 N resultant force</b>. Does it grind to a halt, or glide forever?</p>
-<div class="hero-actions">
-<a class="hero-cta" href="#step-predict">Make your prediction &darr;</a>
-<a class="hero-ghost" href="#investigate">Jump to apparatus</a>
-</div>
 </div>
 </div>
 </section>
@@ -209,18 +203,18 @@ footer{font-size:12.5px;color:var(--muted);margin-top:20px;padding-top:18px;bord
 <h2 id="predict-h">Suppose the cart is already moving to the right, and then the two thrusts become equal and opposite.</h2>
 <p class="step-lead">Lock in your intuition before touching the controls — each card shows how velocity would behave over time.</p>
 <div class="choices" role="group" aria-label="Predict what happens to the moving cart">
-<button type="button" class="choice-card" style="--accent:#d96b43" data-pred="stop" aria-pressed="false">
-<span class="choice-top"><span class="choice-tag">Option A</span><svg class="choice-viz" viewBox="0 0 68 28" fill="none" aria-hidden="true"><path d="M4 24H64" stroke="currentColor" stroke-opacity=".28" stroke-width="1.5"/><path d="M6 7Q26 9 42 23H62" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="42" cy="23" r="3" fill="currentColor"/></svg></span>
+<button type="button" class="choice-card" data-pred="stop" aria-pressed="false">
+<span class="choice-top"><span class="choice-tag">01</span><svg class="choice-viz" viewBox="0 0 68 28" fill="none" aria-hidden="true"><path d="M4 24H64" stroke="currentColor" stroke-opacity=".28" stroke-width="1.5"/><path d="M6 7Q26 9 42 23H62" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="42" cy="23" r="3" fill="currentColor"/></svg></span>
 <span class="choice-title">It will slow down and stop</span>
 <span class="choice-sub">With no forward resultant force left, motion fades away to rest.</span>
 </button>
-<button type="button" class="choice-card" style="--accent:#0f766e" data-pred="coast" aria-pressed="false">
-<span class="choice-top"><span class="choice-tag">Option B</span><svg class="choice-viz" viewBox="0 0 68 28" fill="none" aria-hidden="true"><path d="M4 24H64" stroke="currentColor" stroke-opacity=".28" stroke-width="1.5"/><path d="M6 12H62" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M56 8l6 4-6 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<button type="button" class="choice-card" data-pred="coast" aria-pressed="false">
+<span class="choice-top"><span class="choice-tag">02</span><svg class="choice-viz" viewBox="0 0 68 28" fill="none" aria-hidden="true"><path d="M4 24H64" stroke="currentColor" stroke-opacity=".28" stroke-width="1.5"/><path d="M6 12H62" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M56 8l6 4-6 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
 <span class="choice-title">It will keep moving at the same velocity</span>
 <span class="choice-sub">Zero resultant force leaves the cart’s speed and direction locked.</span>
 </button>
-<button type="button" class="choice-card" style="--accent:#2563eb" data-pred="speed" aria-pressed="false">
-<span class="choice-top"><span class="choice-tag">Option C</span><svg class="choice-viz" viewBox="0 0 68 28" fill="none" aria-hidden="true"><path d="M4 24H64" stroke="currentColor" stroke-opacity=".28" stroke-width="1.5"/><path d="M6 21Q30 18 60 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M53 5l7 0-2 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<button type="button" class="choice-card" data-pred="speed" aria-pressed="false">
+<span class="choice-top"><span class="choice-tag">03</span><svg class="choice-viz" viewBox="0 0 68 28" fill="none" aria-hidden="true"><path d="M4 24H64" stroke="currentColor" stroke-opacity=".28" stroke-width="1.5"/><path d="M6 21Q30 18 60 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M53 5l7 0-2 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
 <span class="choice-title">It will keep speeding up</span>
 <span class="choice-sub">Both fans are still spinning, so the cart continues to accelerate.</span>
 </button>
@@ -322,18 +316,18 @@ footer{font-size:12.5px;color:var(--muted);margin-top:20px;padding-top:18px;bord
 <h2 id="explain-h">Which explanation matches what zero resultant force actually does?</h2>
 <p class="step-lead">Pick the scientific model that accounts for both your moving-balance test and balance at rest.</p>
 <div class="choices" role="group" aria-label="Choose an explanation">
-<button type="button" class="choice-card" style="--accent:#d96b43" data-exp="force-motion" aria-pressed="false">
-<span class="choice-top"><span class="choice-tag">Model A</span><svg class="choice-viz" viewBox="0 0 68 28" fill="none" aria-hidden="true"><path d="M8 14h24" stroke="currentColor" stroke-width="2.4" stroke-dasharray="4 3"/><circle cx="48" cy="14" r="6" stroke="currentColor" stroke-width="2.2"/><path d="M44 10l8 8M52 10l-8 8" stroke="currentColor" stroke-width="2"/></svg></span>
+<button type="button" class="choice-card" data-exp="force-motion" aria-pressed="false">
+<span class="choice-top"><span class="choice-tag">01</span><svg class="choice-viz" viewBox="0 0 68 28" fill="none" aria-hidden="true"><path d="M8 14h24" stroke="currentColor" stroke-width="2.2" stroke-dasharray="4 3"/><circle cx="48" cy="14" r="6" stroke="currentColor" stroke-width="2"/><path d="M44 10l8 8M52 10l-8 8" stroke="currentColor" stroke-width="1.8"/></svg></span>
 <span class="choice-title">Force is needed to keep moving</span>
 <span class="choice-sub">A moving cart needs a forward resultant force to keep moving, so 0 N makes it stop.</span>
 </button>
-<button type="button" class="choice-card" style="--accent:#0f766e" data-exp="zero-change" aria-pressed="false">
-<span class="choice-top"><span class="choice-tag">Model B</span><svg class="choice-viz" viewBox="0 0 68 28" fill="none" aria-hidden="true"><path d="M6 14h56" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="34" cy="14" r="5" fill="currentColor"/><path d="M56 10l6 4-6 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<button type="button" class="choice-card" data-exp="zero-change" aria-pressed="false">
+<span class="choice-top"><span class="choice-tag">02</span><svg class="choice-viz" viewBox="0 0 68 28" fill="none" aria-hidden="true"><path d="M6 14h56" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="34" cy="14" r="4.5" fill="currentColor"/><path d="M56 10l6 4-6 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
 <span class="choice-title">Zero resultant = zero change in velocity</span>
 <span class="choice-sub">A moving cart coasts at constant velocity, and a still cart stays still.</span>
 </button>
-<button type="button" class="choice-card" style="--accent:#2563eb" data-exp="thrusts-add" aria-pressed="false">
-<span class="choice-top"><span class="choice-tag">Model C</span><svg class="choice-viz" viewBox="0 0 68 28" fill="none" aria-hidden="true"><path d="M8 14h18M42 14h18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M34 8v12M28 14h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+<button type="button" class="choice-card" data-exp="thrusts-add" aria-pressed="false">
+<span class="choice-top"><span class="choice-tag">03</span><svg class="choice-viz" viewBox="0 0 68 28" fill="none" aria-hidden="true"><path d="M8 14h18M42 14h18" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M34 8v12M28 14h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
 <span class="choice-title">Equal thrusts add together</span>
 <span class="choice-sub">Both fans are still pushing, so the two thrusts add together and speed the cart up.</span>
 </button>
@@ -359,7 +353,7 @@ footer{font-size:12.5px;color:var(--muted);margin-top:20px;padding-top:18px;bord
   const tau=Math.PI*2;
 
   function paintHero(){
-    const W=Math.max(320,stage.clientWidth), H=Math.max(220,stage.clientHeight);
+    const W=Math.max(320,stage.clientWidth), H=Math.max(160,stage.clientHeight);
     const dpr=Math.min(window.devicePixelRatio||1,2);
     cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
     c.setTransform(dpr,0,0,dpr,0,0);
@@ -369,8 +363,8 @@ footer{font-size:12.5px;color:var(--muted);margin-top:20px;padding-top:18px;bord
     const rand=()=>(seed=seed*16807%2147483647)/2147483647;
 
     // Deep atmospheric nebula bloom behind focal sculpture
-    const cx=W>820?W*0.72:W*0.78, cy=H*0.52;
-    const sc=Math.min(1.22,Math.max(.62,Math.min(W/1260,H/340)));
+    const cx=W>820?W*0.74:W*0.78, cy=H*0.52;
+    const sc=Math.min(.88,Math.max(.48,Math.min(W/1400,H/245)));
 
     const neb1=c.createRadialGradient(cx,cy,10,cx,cy,320*sc);
     neb1.addColorStop(0,'rgba(78,155,255,.32)');
