@@ -71,8 +71,19 @@ button:focus-visible{outline:3px solid #1d5c8c;outline-offset:2px}
 .choices button:hover::before{background:rgba(17,34,63,.15);color:var(--ink)}
 .choices button[aria-pressed="true"]{background:var(--navy);color:#f8fafc;box-shadow:0 16px 32px -18px rgba(14,27,56,.65);transform:translateY(-1px)}
 .choices button[aria-pressed="true"]::before{background:var(--gold);color:var(--navy)}
-.meta-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:28px}
-.status-note{font-size:14px;color:var(--muted)}
+.meta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:36px;margin-top:6px}
+.status-note{font-size:14.5px;color:var(--muted)}
+.cta-next{display:none;align-items:center;gap:8px;background:var(--gold);color:var(--navy);padding:9px 18px;border-radius:999px;font-weight:700;font-size:14px;box-shadow:0 10px 22px -12px rgba(184,123,22,.75);animation:popin .24s ease-out}
+.cta-next:hover{background:#f7c462;transform:translateY(-1px)}
+.cta-next.show{display:inline-flex}
+.mission{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:14px 0 6px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.m-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;background:rgba(17,34,63,.05);color:var(--muted);transition:background .2s,color .2s,box-shadow .2s}
+.m-pill.active{background:rgba(255,209,123,.32);color:var(--navy);box-shadow:inset 0 0 0 1.5px #e6ad3e}
+.m-pill.done{background:#e3f5ec;color:#0e583e}
+.pulse-btn{box-shadow:0 0 0 0 rgba(235,181,79,.75)!important;animation:gpulse 1.5s infinite}
+@keyframes popin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes gpulse{0%{box-shadow:0 0 0 0 rgba(235,181,79,.7)}70%{box-shadow:0 0 0 11px rgba(235,181,79,0)}100%{box-shadow:0 0 0 0 rgba(235,181,79,0)}}
+@media(prefers-reduced-motion:reduce){.cta-next,.pulse-btn{animation:none!important}}
 .link-btn{background:transparent;color:var(--muted);padding:6px 4px;font-size:14px;text-decoration:underline;min-height:40px;border-radius:6px}
 .link-btn:hover{background:transparent;color:var(--ink)}
 
@@ -167,14 +178,22 @@ footer{font-size:12.5px;color:var(--muted);margin-top:20px;padding-top:16px;bord
 <button type="button" data-key="C" data-pred="speed" aria-pressed="false">It will keep speeding up</button>
 </div>
 <div class="meta-row">
-<span id="pred-status" class="status-note" role="status">Choose a prediction to log it, or skip straight to the apparatus below.</span>
+<span id="pred-status" class="status-note" role="status">Choose a prediction to lock in your bet, or skip straight to the apparatus below.</span>
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+<button type="button" class="cta-next" id="go-step2">Test your prediction on the track &darr;</button>
 <button type="button" class="link-btn" id="skip-pred">Skip to investigate &darr;</button>
+</div>
 </div>
 </section>
 
 <article class="flow-step" id="investigate" aria-labelledby="inv-h">
 <span class="step-k">Step 02 &middot; Investigate</span>
 <h2 id="inv-h">Test balance at rest, balance in motion, and an opposing resultant force.</h2>
+<div class="mission" aria-label="Guided experiment steps">
+<span class="m-pill active" id="m-run">1. Press Run to start moving</span>
+<span class="m-pill" id="m-bal">2. Press Balance forces while moving</span>
+<button type="button" class="cta-next" id="go-step3">Got a live result &mdash; Explain why &darr;</button>
+</div>
 <figure>
 <section><div><small>Resultant force</small><b id="net"></b></div><div><small>Velocity</small><b id="vel"></b></div><div><small>Time</small><b id="time"></b></div></section>
 <svg viewBox="0 0 720 220" role="img" aria-label="Two opposing horizontal thrusts on a cart. The moving track shows motion relative to the cart.">
@@ -393,6 +412,16 @@ function syncRibbon(){
   $('r1').classList.toggle('done',!!prediction);
   $('r2').classList.toggle('done',!!(obs.moving||obs.rest));
   $('r3').classList.toggle('done',chosenExp==='zero-change');
+  const movingNow=running&&Math.abs(v)>=.08;
+  $('m-run').className='m-pill '+(obs.moving||movingNow?'done':prediction?'active':'');
+  $('m-run').textContent=obs.moving||movingNow?'✓ 1. Cart in motion':'1. Press Run to start moving';
+  $('m-bal').className='m-pill '+(obs.moving?'done':movingNow?'active':'');
+  $('m-bal').textContent=obs.moving?'✓ 2. Balanced in motion ('+fmtV(obs.moving.after)+')':'2. Press Balance forces while moving';
+  $('run').classList.toggle('pulse-btn',!!prediction&&!running&&!t&&!obs.moving);
+  $('balance').classList.toggle('pulse-btn',movingNow&&force()!==0&&!obs.moving);
+  $('go-step2').classList.toggle('show',!!prediction);
+  $('skip-pred').style.display=prediction?'none':'';
+  $('go-step3').classList.toggle('show',!!obs.moving);
 }
 
 function clearObs(){
@@ -516,11 +545,22 @@ document.querySelectorAll('[data-pred]').forEach(btn=>{
   btn.onclick=()=>{
     prediction=btn.dataset.pred; skippedPred=false;
     document.querySelectorAll('[data-pred]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
-    $('pred-status').textContent='Prediction logged: "'+PRED_LABELS[prediction]+'". Now test it in Step 02 below.';
+    $('pred-status').innerHTML='Prediction logged: <b>'+PRED_LABELS[prediction]+'</b> &mdash; ready to put it to the test?';
     syncRibbon();
     if(chosenExp) renderExplain();
   };
 });
+
+$('go-step2').onclick=()=>{
+  $('investigate').scrollIntoView({behavior:'smooth',block:'start'});
+  $('run').focus({preventScroll:true});
+};
+
+$('go-step3').onclick=()=>{
+  $('explain-h').scrollIntoView({behavior:'smooth',block:'start'});
+  const firstExp=document.querySelector('[data-exp]');
+  if(firstExp) firstExp.focus({preventScroll:true});
+};
 
 $('skip-pred').onclick=()=>{
   skippedPred=true;
