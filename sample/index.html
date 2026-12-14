@@ -6,143 +6,183 @@
 <style>
 *{box-sizing:border-box}
 :root{
-  --paper:#f8f6f0;
-  --ink:#11223f;
-  --muted:#51627d;
-  --line:#e3dfd3;
-  --navy:#0e1b38;
-  --navy-mid:#18305e;
+  --paper:#f6f4ee;
+  --surface:#ffffff;
+  --ink:#0e1e3a;
+  --muted:#51627e;
+  --line:#e5e0d4;
+  --navy:#0a152e;
+  --navy-2:#142954;
   --gold:#ffd17b;
-  --gold-deep:#b87b16;
+  --gold-deep:#b97a12;
+  --mint:#5eead4;
   --teal:#0f766e;
-  --coral:#d96b43;
+  --coral:#ff9b73;
+  --coral-deep:#c9572e;
 }
+html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 
-/* Top bar — identical grammar to Learning Hub */
-.topbar{background:var(--paper);border-bottom:1px solid var(--line)}
-.topbar-in{max-width:1580px;margin:auto;padding:12px clamp(16px,3.5vw,56px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* Top bar */
+.topbar{background:rgba(246,244,238,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.topbar-in{max-width:1580px;margin:auto;padding:11px clamp(16px,3.5vw,56px);display:flex;align-items:center;justify-content:space-between;gap:14px}
 .brand{display:inline-flex;align-items:center;gap:10px;font:600 17px/1 Georgia,serif;color:var(--ink);text-decoration:none;white-space:nowrap}
 .brand svg{width:30px;height:30px;flex:0 0 30px}
-.kicker{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.nav-steps{display:flex;align-items:center;gap:6px}
+.n-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:650;color:var(--muted);text-decoration:none;transition:background .2s,color .2s}
+.n-pill:hover{background:rgba(14,30,58,.06);color:var(--ink)}
+.n-dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:#e4dfd2;color:var(--ink);transition:background .25s,color .25s}
+.n-pill.done{color:var(--ink)}
+.n-pill.done .n-dot{background:var(--gold);color:var(--navy)}
+.kicker{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 
-/* Deep observatory hero with procedural-canvas-art motion background */
-.hero{display:block;position:relative;overflow:hidden;background:radial-gradient(ellipse at 72% 38%,#1d3d74 0%,#0f1d3f 56%,#091229 100%);color:#f6f8fc}
-.hero-in{position:relative;width:100%;max-width:1580px;margin:auto;padding:clamp(28px,4.2vw,52px) clamp(16px,3.5vw,56px);min-height:220px;display:flex;align-items:center}
+/* Dramatic full-bleed procedural-canvas-art Observatory Hero */
+.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 72% 46%,#1f4280 0%,#0f2045 52%,#071024 100%);color:#f6f9ff}
 #hero-art{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-#hero-art canvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
-#hero-art .mote{position:absolute;border-radius:50%;will-change:transform,opacity}
-.hero-copy{position:relative;z-index:2;max-width:560px}
-.hero h1{font:normal clamp(36px,4.8vw,58px)/1.03 Georgia,serif;margin:0 0 12px;color:#fff;letter-spacing:-.015em}
+#hero-art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hero-art .spark{position:absolute;border-radius:50%;will-change:transform,opacity}
+.hero-in{position:relative;z-index:2;width:100%;max-width:1580px;margin:auto;padding:clamp(42px,5.8vw,78px) clamp(16px,3.5vw,56px);min-height:clamp(280px,34vw,390px);display:flex;align-items:center}
+.hero-copy{max-width:600px}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:11.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.hero-eyebrow::before{content:"";width:28px;height:1.5px;background:var(--gold)}
+.hero h1{font:normal clamp(42px,5.6vw,74px)/1.01 Georgia,serif;margin:0 0 16px;color:#ffffff;letter-spacing:-.02em;text-shadow:0 10px 34px rgba(4,10,26,.45)}
 .hero h1 em{font-style:italic;color:var(--gold)}
-.intro{margin:0;color:#d0ddf4;font-size:16px;line-height:1.55}
-.intro b{color:#ffe6b3;font-weight:600}
-#hero-toggle{position:absolute;right:clamp(14px,3vw,28px);bottom:14px;z-index:3;width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(9,18,41,.52);color:#eef4ff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px)}
+.intro{margin:0 0 24px;color:#d6e3fa;font-size:clamp(15.5px,1.25vw,18px);line-height:1.58;max-width:52ch}
+.intro b{color:#ffe8b8;font-weight:600}
+.hero-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hero-cta{display:inline-flex;align-items:center;gap:9px;padding:12px 24px;border-radius:999px;background:var(--gold);color:var(--navy);font:700 15px/1 system-ui,sans-serif;text-decoration:none;box-shadow:0 14px 30px -10px rgba(255,209,123,.55);transition:transform .16s,background .16s}
+.hero-cta:hover{background:#ffda92;transform:translateY(-1px)}
+.hero-ghost{display:inline-flex;align-items:center;gap:6px;padding:11px 18px;border-radius:999px;color:#dce8ff;border:1px solid rgba(255,255,255,.24);background:rgba(10,21,46,.36);font:600 14px/1 system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(6px);transition:background .16s,border-color .16s}
+.hero-ghost:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.45)}
+#hero-toggle{position:absolute;right:clamp(16px,3vw,36px);bottom:18px;z-index:3;width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(7,16,36,.58);color:#eef4ff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px)}
 #hero-toggle:hover{background:rgba(255,255,255,.16)}
 #hero-toggle::before{content:"❚❚";font-size:10px;letter-spacing:1px}
 #hero-toggle[data-paused]::before{content:"▶";font-size:11px;letter-spacing:0;margin-left:2px}
 
-/* Linear 3-step journey ribbon */
-.ribbon{border-bottom:1px solid var(--line);background:#f3f0e7}
-.ribbon-in{max-width:1580px;margin:auto;padding:11px clamp(16px,3.5vw,56px);display:flex;align-items:center;gap:10px 26px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--muted)}
-.r-item{display:inline-flex;align-items:center;gap:8px;transition:color .2s}
-.r-num{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:#e5e0d2;color:var(--ink);transition:background .2s,color .2s}
-.r-item.done{color:var(--ink)}
-.r-item.done .r-num{background:var(--gold);color:var(--navy)}
-.r-sep{color:#bfb8a6;font-weight:400}
+/* Main 1580px Editorial Canvas */
+main{max-width:1580px;margin:auto;padding:clamp(32px,4.2vw,56px) clamp(16px,3.5vw,56px) 64px}
+.flow-step{scroll-margin-top:76px;padding-bottom:clamp(34px,4.5vw,56px);margin-bottom:clamp(34px,4.5vw,56px);border-bottom:1px solid var(--line)}
+.flow-step:last-of-type{margin-bottom:22px}
+.step-k{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--gold-deep);margin-bottom:8px}
+.step-k::before{content:"";width:18px;height:2px;background:var(--gold-deep);opacity:.7}
+h2{font:normal clamp(23px,2.4vw,32px)/1.22 Georgia,serif;color:var(--ink);margin:0 0 8px;letter-spacing:-.01em}
+.step-lead{margin:0;color:var(--muted);font-size:15.5px}
 
-/* Open editorial vertical flow — 1580px widescreen, zero zigzag, zero generic borders */
-main{max-width:1580px;margin:auto;padding:clamp(26px,3.6vw,44px) clamp(16px,3.5vw,56px) 52px}
-section,nav,label{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.flow-step{padding:0 0 clamp(26px,3.6vw,40px);margin-bottom:clamp(26px,3.6vw,40px);border-bottom:1px solid var(--line);display:block}
-.flow-step:last-of-type{margin-bottom:18px}
-.step-k{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-deep);margin-bottom:6px}
-h2{font:normal clamp(21px,2.2vw,26px)/1.25 Georgia,serif;color:var(--ink);margin:0}
-p{margin:8px 0 14px}
-
-/* Borderless tactile editorial choice tiles (A / B / C indexed) */
-.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 12px}
-button{cursor:pointer;min-height:46px;padding:10px 18px;font:600 15px/1.4 system-ui,sans-serif;border-radius:999px;background:#ece8dc;color:var(--ink);border:0;text-align:left;transition:background .18s,color .18s,transform .15s,box-shadow .18s}
-button:hover{background:#e2ddce}
+/* Tactile Illustrated Choice Cards (NO generic form boxes!) */
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:22px 0 14px}
+button{cursor:pointer;font-family:inherit;border:0;transition:transform .18s,box-shadow .2s,background .18s,color .18s}
 button:focus-visible{outline:3px solid #1d5c8c;outline-offset:2px}
-.choices button{display:flex;align-items:flex-start;gap:13px;padding:16px 20px;border-radius:14px;background:rgba(17,34,63,.045);font-weight:500;font-size:15.5px;line-height:1.45;color:var(--ink)}
-.choices button::before{content:attr(data-key);flex:0 0 26px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 system-ui,sans-serif;background:rgba(17,34,63,.08);color:var(--muted);margin-top:1px;transition:background .18s,color .18s}
-.choices button:hover{background:rgba(17,34,63,.09);transform:translateY(-1px)}
-.choices button:hover::before{background:rgba(17,34,63,.15);color:var(--ink)}
-.choices button[aria-pressed="true"]{background:var(--navy);color:#f8fafc;box-shadow:0 16px 32px -18px rgba(14,27,56,.65);transform:translateY(-1px)}
-.choices button[aria-pressed="true"]::before{background:var(--gold);color:var(--navy)}
-.meta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:36px;margin-top:6px}
-.status-note{font-size:14.5px;color:var(--muted)}
-.cta-next{display:none;align-items:center;gap:8px;background:var(--gold);color:var(--navy);padding:9px 18px;border-radius:999px;font-weight:700;font-size:14px;box-shadow:0 10px 22px -12px rgba(184,123,22,.75);animation:popin .24s ease-out}
-.cta-next:hover{background:#f7c462;transform:translateY(-1px)}
+.choice-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:22px 24px;border-radius:18px;background:var(--surface);color:var(--ink);text-align:left;min-height:132px;box-shadow:0 16px 36px -22px rgba(14,30,58,.24),0 1px 2px rgba(14,30,58,.05);overflow:hidden}
+.choice-card::after{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent,#94a3b8),transparent 85%);opacity:.75;transition:opacity .2s,height .2s}
+.choice-card:hover{transform:translateY(-3px);box-shadow:0 24px 44px -22px rgba(14,30,58,.32),0 2px 6px rgba(14,30,58,.06)}
+.choice-card:hover::after{opacity:1}
+.choice-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.choice-tag{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:#f1eee6;padding:4px 10px;border-radius:999px;transition:background .2s,color .2s}
+.choice-viz{width:68px;height:28px;flex:0 0 68px;color:var(--accent,#1e3a6e);opacity:.9}
+.choice-title{font:650 17px/1.3 system-ui,sans-serif;color:var(--ink);display:block}
+.choice-sub{font-size:14px;line-height:1.45;color:var(--muted);display:block}
+.choice-card[aria-pressed="true"]{background:linear-gradient(155deg,#132a57,#0a152e 82%);color:#ffffff;transform:translateY(-2px);box-shadow:0 24px 48px -18px rgba(10,21,46,.65)}
+.choice-card[aria-pressed="true"]::after{height:4px;background:linear-gradient(90deg,var(--gold),var(--mint))}
+.choice-card[aria-pressed="true"] .choice-tag{background:var(--gold);color:var(--navy)}
+.choice-card[aria-pressed="true"] .choice-title{color:#ffffff}
+.choice-card[aria-pressed="true"] .choice-sub{color:#c9d8f2}
+.choice-card[aria-pressed="true"] .choice-viz{color:var(--gold)}
+
+.meta-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;min-height:44px;margin-top:8px}
+.status-note{font-size:15px;color:var(--muted)}
+.cta-next{display:none;align-items:center;gap:9px;background:var(--gold);color:var(--navy);padding:11px 22px;border-radius:999px;font-weight:700;font-size:14.5px;min-height:44px;box-shadow:0 12px 26px -12px rgba(185,122,18,.75);animation:popin .25s ease-out}
+.cta-next:hover{background:#ffda92;transform:translateY(-1px)}
 .cta-next.show{display:inline-flex}
-.mission{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:14px 0 6px;font-size:13.5px;font-weight:600;color:var(--muted)}
-.m-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;background:rgba(17,34,63,.05);color:var(--muted);transition:background .2s,color .2s,box-shadow .2s}
-.m-pill.active{background:rgba(255,209,123,.32);color:var(--navy);box-shadow:inset 0 0 0 1.5px #e6ad3e}
-.m-pill.done{background:#e3f5ec;color:#0e583e}
-.pulse-btn{box-shadow:0 0 0 0 rgba(235,181,79,.75)!important;animation:gpulse 1.5s infinite}
-@keyframes popin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-@keyframes gpulse{0%{box-shadow:0 0 0 0 rgba(235,181,79,.7)}70%{box-shadow:0 0 0 11px rgba(235,181,79,0)}100%{box-shadow:0 0 0 0 rgba(235,181,79,0)}}
-@media(prefers-reduced-motion:reduce){.cta-next,.pulse-btn{animation:none!important}}
-.link-btn{background:transparent;color:var(--muted);padding:6px 4px;font-size:14px;text-decoration:underline;min-height:40px;border-radius:6px}
-.link-btn:hover{background:transparent;color:var(--ink)}
+.link-btn{background:transparent;color:var(--muted);padding:8px 4px;font-size:14px;font-weight:600;text-decoration:underline;min-height:44px}
+.link-btn:hover{color:var(--ink)}
 
-/* Centerpiece Investigate Stage */
-#investigate{display:block;background:transparent;border:0;box-shadow:none}
-figure{margin:16px 0 0;background:radial-gradient(ellipse at 55% 108%,#254d84,#0f1d3e 86%);color:white;padding:22px 0 0;border-radius:20px;overflow:hidden;box-shadow:0 24px 48px -24px rgba(12,24,52,.45)}
-figure svg{display:block;width:100%;height:auto;max-height:285px}
-figure section{padding:0 clamp(16px,4%,36px);font-variant-numeric:tabular-nums}
-figure b{display:block;font-size:clamp(18px,2.4vw,28px);color:#ffe099;letter-spacing:-.01em}
-figure small{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#bdd1f2}
+/* Centerpiece Kinetic Instrument Deck (Step 02) */
+.mission-bar{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;margin:16px 0 18px}
+.mission-pills{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.m-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:650;background:rgba(14,30,58,.06);color:var(--muted);transition:all .2s}
+.m-pill.active{background:rgba(255,209,123,.35);color:var(--navy);box-shadow:inset 0 0 0 1.5px #e4aa3a}
+.m-pill.done{background:#dff4ea;color:#0e583e}
 
-.controls{padding:22px 0 0}
-.sliders{display:grid;grid-template-columns:1fr 1fr;gap:14px 36px;margin-bottom:16px}
-label{display:flex;flex-direction:column;align-items:stretch;gap:6px;font-weight:600;font-size:14.5px;color:var(--ink)}
+.deck{border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#0b1733 0%,#122750 62%,#0d1d3d 100%);color:#f4f8ff;box-shadow:0 32px 68px -28px rgba(7,16,36,.62)}
+.deck-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(200px,1.25fr);gap:14px;padding:22px clamp(18px,3vw,36px) 10px;align-items:center;border-bottom:1px solid rgba(173,206,255,.12)}
+.metric small{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#9db7e0;margin-bottom:3px}
+.metric b{display:block;font-size:clamp(15.5px,2.2vw,30px);font-variant-numeric:tabular-nums;color:var(--gold);line-height:1.15;white-space:nowrap}
+.graph-box{background:rgba(6,13,30,.52);border:1px solid rgba(173,206,255,.16);border-radius:12px;padding:7px 10px}
+.graph-head{display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9db7e0;margin-bottom:3px}
+#vt-svg{display:block;width:100%;height:46px}
+
+.stage-wrap{position:relative;padding:6px 0 0}
+#cart-svg{display:block;width:100%;height:auto;max-height:275px}
+
+/* Precision Console integrated into the deck footer */
+.console{background:rgba(7,15,34,.72);border-top:1px solid rgba(173,206,255,.14);padding:20px clamp(18px,3vw,36px) 22px;display:grid;grid-template-columns:1.25fr auto;gap:18px 34px;align-items:center}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px}
+.sliders label{display:flex;flex-direction:column;gap:7px;font-size:13.5px;font-weight:650;color:#d8e5fb}
 .lbl-top{display:flex;justify-content:space-between;align-items:baseline}
-.lbl-top output{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px}
+.lbl-top output{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
 .lbl-l output{color:var(--coral)}
-.lbl-r output{color:var(--teal)}
-input[type=range]{width:100%;margin:0;height:34px;accent-color:#1a477c;touch-action:none}
+.lbl-r output{color:var(--mint)}
+input[type=range]{width:100%;margin:0;height:32px;accent-color:var(--gold);touch-action:none;cursor:pointer}
+.lbl-l input[type=range]{accent-color:var(--coral)}
+.lbl-r input[type=range]{accent-color:var(--mint)}
 
-nav{justify-content:start;gap:10px;margin:4px 0 20px}
-nav button{text-align:center;padding:10px 22px}
-nav button:first-child{background:var(--gold);color:var(--navy);min-width:118px;box-shadow:0 10px 22px -14px rgba(184,123,22,.7)}
-nav button:first-child:hover{background:#f7c462}
+.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.actions button{min-height:46px;padding:11px 22px;border-radius:999px;font:700 14.5px/1 system-ui,sans-serif;background:rgba(255,255,255,.1);color:#eef4ff;border:1px solid rgba(255,255,255,.2)}
+.actions button:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.36)}
+#run{background:var(--gold);color:var(--navy);border-color:transparent;min-width:124px;box-shadow:0 12px 24px -10px rgba(255,209,123,.65)}
+#run:hover{background:#ffda92}
+#balance{background:rgba(94,234,212,.14);border-color:rgba(94,234,212,.45);color:#bdfcf0}
+#balance:hover{background:rgba(94,234,212,.24)}
 
-.readout-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:14px 28px;align-items:start}
-#why,.obs-box{padding:4px 0 4px 15px;margin:0;font-size:14.5px;line-height:1.5;border-left:3px solid #cbd6e6}
-#why{border-left-color:var(--teal);color:#104740;font-weight:500}
-.obs-box{border-left-color:var(--navy-mid);color:#1f3557}
+/* Telemetry & Live Observations below the deck */
+.readout-grid{display:grid;grid-template-columns:1fr 1.45fr;gap:16px 36px;margin-top:22px;align-items:start}
+#why,.obs-box{padding:4px 0 4px 16px;margin:0;font-size:15px;line-height:1.55;border-left:3px solid var(--teal)}
+#why{color:#0f4c45;font-weight:600}
+.obs-box{border-left-color:var(--navy-2);color:#1f3557}
 .obs-box ul{margin:6px 0 0;padding-left:18px}
 .obs-box li{margin:4px 0}
 
-/* Explain feedback */
-.fb{display:none;margin-top:14px;padding:14px 18px;border-radius:0 12px 12px 0;border-left:3px solid transparent;font-size:15px}
-.fb.show{display:block}
-.fb.ok{border-left-color:#158059;color:#0e4c37;background:#ebf7f1}
-.fb.warn{border-left-color:#c98216;color:#683d08;background:#fcf4e4}
-.recap{margin-top:9px;padding-top:9px;border-top:1px solid currentColor;opacity:.9;font-size:14px}
+/* Explain Verdict Panel */
+.fb{display:none;margin-top:18px;padding:18px 22px;border-radius:16px;font-size:15.5px;line-height:1.55;box-shadow:0 14px 32px -22px rgba(14,30,58,.25)}
+.fb.show{display:block;animation:popin .25s ease-out}
+.fb.ok{background:#e7f7ef;color:#0d4c36;border-left:4px solid #158059}
+.fb.warn{background:#fdf3e1;color:#683b07;border-left:4px solid #cf8214}
+.recap{margin-top:10px;padding-top:10px;border-top:1px solid currentColor;opacity:.92;font-size:14.5px}
 
-summary{cursor:pointer;font-weight:600;color:var(--ink);font-size:15px}
-details{padding:4px 0 10px;color:var(--muted);font-size:14.5px}
-footer{font-size:12.5px;color:var(--muted);margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:650;color:var(--ink);font-size:15px}
+details{padding:6px 0 12px;color:var(--muted);font-size:14.5px}
+footer{font-size:12.5px;color:var(--muted);margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
 
-@media(max-width:780px){
-  .choices,.sliders,.readout-grid{grid-template-columns:1fr}
-  .hero-in{min-height:185px}
-  #hero-art canvas{opacity:.42}
+.pulse-btn{animation:gpulse 1.5s infinite}
+@keyframes popin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes gpulse{0%{box-shadow:0 0 0 0 rgba(255,209,123,.75)}70%{box-shadow:0 0 0 13px rgba(255,209,123,0)}100%{box-shadow:0 0 0 0 rgba(255,209,123,0)}}
+@media(prefers-reduced-motion:reduce){.cta-next,.pulse-btn,.fb{animation:none!important}}
+
+@media(max-width:980px){
+  .deck-top{grid-template-columns:repeat(3,1fr)}
+  .graph-box{grid-column:1/-1}
+  .console{grid-template-columns:1fr}
+  .choices{grid-template-columns:1fr}
+  .readout-grid{grid-template-columns:1fr}
 }
-@media(max-width:550px){
-  figure small{font-size:11px}
-  figure section{gap:6px}
-  nav button{flex:1 1 auto;padding:9px 10px}
-  .ribbon-in{gap:6px 14px;font-size:12px}
+@media(max-width:640px){
+  .nav-steps{display:none}
+  .sliders{grid-template-columns:1fr}
+  .actions button{flex:1 1 auto;padding:10px 12px}
+  .hero-in{min-height:240px;padding-top:30px;padding-bottom:34px}
+  #hero-art canvas{opacity:.48}
+  .choice-card{min-height:0;padding:16px 18px}
 }
 </style>
 
 <header class="topbar">
 <div class="topbar-in">
 <span class="brand"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="12"/><ellipse cx="20" cy="20" rx="20" ry="6" transform="rotate(-32 20 20)"/><circle cx="32" cy="7" r="4" fill="#ef9b35" stroke="none"/></svg>Learning Hub</span>
+<nav class="nav-steps" aria-label="Jump to step">
+<a class="n-pill" id="r1" href="#step-predict"><span class="n-dot">1</span>Predict</a>
+<a class="n-pill" id="r2" href="#investigate"><span class="n-dot">2</span>Investigate</a>
+<a class="n-pill" id="r3" href="#step-explain"><span class="n-dot">3</span>Explain</a>
+</nav>
 <span class="kicker">KS3 Physics</span>
 </div>
 </header>
@@ -152,33 +192,41 @@ footer{font-size:12.5px;color:var(--muted);margin-top:20px;padding-top:16px;bord
 <button id="hero-toggle" type="button" aria-label="Pause animation" hidden></button>
 <div class="hero-in">
 <div class="hero-copy">
+<div class="hero-eyebrow">Interactive Exhibit &middot; Balanced Forces</div>
 <h1>Coast <em>or</em> stop?</h1>
-<p class="intro">What happens to a moving 4 kg cart when opposing horizontal thrusts become equal? Follow <b>Predict &rarr; Investigate &rarr; Explain</b> straight down the page.</p>
+<p class="intro">A 4 kg cart is already rolling right. Suddenly, its opposing fans push equally hard — <b>0 N resultant force</b>. Does it grind to a halt, or glide forever?</p>
+<div class="hero-actions">
+<a class="hero-cta" href="#step-predict">Make your prediction &darr;</a>
+<a class="hero-ghost" href="#investigate">Jump to apparatus</a>
+</div>
 </div>
 </div>
 </section>
 
-<div class="ribbon" aria-label="Activity steps">
-<div class="ribbon-in">
-<span class="r-item" id="r1"><span class="r-num">1</span>Predict</span>
-<span class="r-sep" aria-hidden="true">&rarr;</span>
-<span class="r-item" id="r2"><span class="r-num">2</span>Investigate</span>
-<span class="r-sep" aria-hidden="true">&rarr;</span>
-<span class="r-item" id="r3"><span class="r-num">3</span>Explain</span>
-</div>
-</div>
-
 <main>
-<section class="flow-step" aria-labelledby="predict-h">
+<section class="flow-step" id="step-predict" aria-labelledby="predict-h">
 <span class="step-k">Step 01 &middot; Predict</span>
 <h2 id="predict-h">Suppose the cart is already moving to the right, and then the two thrusts become equal and opposite.</h2>
+<p class="step-lead">Lock in your intuition before touching the controls — each card shows how velocity would behave over time.</p>
 <div class="choices" role="group" aria-label="Predict what happens to the moving cart">
-<button type="button" data-key="A" data-pred="stop" aria-pressed="false">It will slow down and stop</button>
-<button type="button" data-key="B" data-pred="coast" aria-pressed="false">It will keep moving at the same velocity</button>
-<button type="button" data-key="C" data-pred="speed" aria-pressed="false">It will keep speeding up</button>
+<button type="button" class="choice-card" style="--accent:#d96b43" data-pred="stop" aria-pressed="false">
+<span class="choice-top"><span class="choice-tag">Option A</span><svg class="choice-viz" viewBox="0 0 68 28" fill="none" aria-hidden="true"><path d="M4 24H64" stroke="currentColor" stroke-opacity=".28" stroke-width="1.5"/><path d="M6 7Q26 9 42 23H62" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="42" cy="23" r="3" fill="currentColor"/></svg></span>
+<span class="choice-title">It will slow down and stop</span>
+<span class="choice-sub">With no forward resultant force left, motion fades away to rest.</span>
+</button>
+<button type="button" class="choice-card" style="--accent:#0f766e" data-pred="coast" aria-pressed="false">
+<span class="choice-top"><span class="choice-tag">Option B</span><svg class="choice-viz" viewBox="0 0 68 28" fill="none" aria-hidden="true"><path d="M4 24H64" stroke="currentColor" stroke-opacity=".28" stroke-width="1.5"/><path d="M6 12H62" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M56 8l6 4-6 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="choice-title">It will keep moving at the same velocity</span>
+<span class="choice-sub">Zero resultant force leaves the cart’s speed and direction locked.</span>
+</button>
+<button type="button" class="choice-card" style="--accent:#2563eb" data-pred="speed" aria-pressed="false">
+<span class="choice-top"><span class="choice-tag">Option C</span><svg class="choice-viz" viewBox="0 0 68 28" fill="none" aria-hidden="true"><path d="M4 24H64" stroke="currentColor" stroke-opacity=".28" stroke-width="1.5"/><path d="M6 21Q30 18 60 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M53 5l7 0-2 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="choice-title">It will keep speeding up</span>
+<span class="choice-sub">Both fans are still spinning, so the cart continues to accelerate.</span>
+</button>
 </div>
 <div class="meta-row">
-<span id="pred-status" class="status-note" role="status">Choose a prediction to lock in your bet, or skip straight to the apparatus below.</span>
+<span id="pred-status" class="status-note" role="status">Choose a prediction to log it, or skip straight to the apparatus below.</span>
 <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
 <button type="button" class="cta-next" id="go-step2">Test your prediction on the track &darr;</button>
 <button type="button" class="link-btn" id="skip-pred">Skip to investigate &darr;</button>
@@ -188,64 +236,122 @@ footer{font-size:12.5px;color:var(--muted);margin-top:20px;padding-top:16px;bord
 
 <article class="flow-step" id="investigate" aria-labelledby="inv-h">
 <span class="step-k">Step 02 &middot; Investigate</span>
-<h2 id="inv-h">Test balance at rest, balance in motion, and an opposing resultant force.</h2>
-<div class="mission" aria-label="Guided experiment steps">
-<span class="m-pill active" id="m-run">1. Press Run to start moving</span>
+<h2 id="inv-h">Run the dual-fan cart and watch both the motion and the live velocity–time trace.</h2>
+<div class="mission-bar">
+<div class="mission-pills" aria-label="Guided experiment steps">
+<span class="m-pill active" id="m-run">1. Press Run to build velocity</span>
 <span class="m-pill" id="m-bal">2. Press Balance forces while moving</span>
+</div>
 <button type="button" class="cta-next" id="go-step3">Got a live result &mdash; Explain why &darr;</button>
 </div>
-<figure>
-<section><div><small>Resultant force</small><b id="net"></b></div><div><small>Velocity</small><b id="vel"></b></div><div><small>Time</small><b id="time"></b></div></section>
-<svg viewBox="0 0 720 220" role="img" aria-label="Two opposing horizontal thrusts on a cart. The moving track shows motion relative to the cart.">
-<defs>
-<pattern id="track" width="100" height="48" patternUnits="userSpaceOnUse"><path d="M0 0v24 M20 0v10 M40 0v10 M60 0v10 M80 0v10" stroke="#b1d9ff" stroke-width="3"/></pattern>
-<linearGradient id="rim" x2="0" y2="1"><stop stop-color="#ecf8ff"/><stop offset="1" stop-color="#79abdf"/></linearGradient>
-<g id="fan"><circle r="33" fill="#172e50" stroke="#9dc1e1" stroke-width="4"/><path d="M0 0Q-22-27 0-27T0 0Q27-22 27 0T0 0Q22 27 0 27T0 0Q-27 22-27 0T0 0" fill="#a6dcf4"/><circle r="6" fill="white"/></g>
-</defs>
-<path d="M0 165H720" stroke="#b4dcff" stroke-width="4"/>
-<rect y="166" width="720" height="48" fill="url(#track)"/>
-<g stroke="#aed1ea" fill="#101e3c" stroke-width="5"><circle cx="304" cy="144" r="18"/><circle cx="416" cy="144" r="18"/></g>
-<rect x="255" y="111" width="210" height="26" fill="url(#rim)" rx="12"/>
-<use href="#fan" x="297" y="82"/><use href="#fan" x="423" y="82"/>
-<text x="360" y="92" fill="white" font-size="23" text-anchor="middle">4 kg</text>
-<path id="left" transform="translate(245 82) scale(-1 1)" fill="#ffb493"/>
-<path id="right" transform="translate(475 82)" fill="#77e6d0"/>
-<g font-size="25" font-weight="600" text-anchor="middle"><text id="lt" x="185" y="49" fill="#ffb493"/><text id="rt" x="535" y="49" fill="#77e6d0"/></g>
+
+<div class="deck">
+<div class="deck-top">
+<div class="metric"><small>Resultant force</small><b id="net"></b></div>
+<div class="metric"><small>Velocity</small><b id="vel"></b></div>
+<div class="metric"><small>Elapsed time</small><b id="time"></b></div>
+<div class="graph-box" aria-label="Live velocity against time graph">
+<div class="graph-head"><span>Velocity–time trace</span><span id="vt-tag">LIVE</span></div>
+<svg id="vt-svg" viewBox="0 0 240 46" preserveAspectRatio="none">
+<line x1="0" y1="23" x2="240" y2="23" stroke="rgba(180,210,255,.25)" stroke-dasharray="3 3" stroke-width="1"/>
+<polyline id="vt-line" fill="none" stroke="#ffd17b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="0,23"/>
+<circle id="vt-dot" cx="0" cy="23" r="3.2" fill="#5eead4"/>
 </svg>
-</figure>
-<div class="controls">
+</div>
+</div>
+
+<div class="stage-wrap">
+<svg id="cart-svg" viewBox="0 0 840 228" role="img" aria-label="Two opposing horizontal thrusts on a 4 kg cart. Spinning fans, airflow wakes, rotating wheels and a moving ruler track show motion in real time.">
+<defs>
+<pattern id="track" width="100" height="52" patternUnits="userSpaceOnUse">
+  <path d="M0 0v24 M20 0v10 M40 0v10 M60 0v10 M80 0v10" stroke="#8ec5ff" stroke-opacity=".75" stroke-width="2.6"/>
+</pattern>
+<linearGradient id="deck-bar" x2="0" y2="1"><stop stop-color="#f2fbff"/><stop offset=".55" stop-color="#96c3ef"/><stop offset="1" stop-color="#5384ba"/></linearGradient>
+<radialGradient id="housing" cx="35%" cy="30%"><stop stop-color="#2c4f82"/><stop offset="1" stop-color="#0d1d3b"/></radialGradient>
+<linearGradient id="wake-l" x1="1" y1="0" x2="0" y2="0"><stop stop-color="#ff9b73" stop-opacity=".55"/><stop offset="1" stop-color="#ff9b73" stop-opacity="0"/></linearGradient>
+<linearGradient id="wake-r" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#5eead4" stop-opacity=".55"/><stop offset="1" stop-color="#5eead4" stop-opacity="0"/></linearGradient>
+<g id="blades"><path d="M0 0Q-19-25 0-25T0 0Q25-19 25 0T0 0Q19 25 0 25T0 0Q-25 19-25 0T0 0" fill="#a8e2fa"/><circle r="5.5" fill="#fff"/></g>
+<g id="wheel-spokes"><circle r="17" fill="#0d1b38" stroke="#b6d6f0" stroke-width="4"/><line x1="-12" y1="0" x2="12" y2="0" stroke="#7fb2de" stroke-width="2"/><line x1="0" y1="-12" x2="0" y2="12" stroke="#7fb2de" stroke-width="2"/><circle r="4" fill="#ffe099"/></g>
+</defs>
+<!-- Subtle horizon depth grid -->
+<line x1="0" y1="168" x2="840" y2="168" stroke="#9fd0ff" stroke-width="3.5"/>
+<rect y="169" width="840" height="54" fill="url(#track)"/>
+<!-- Soft cart shadow -->
+<ellipse cx="420" cy="166" rx="126" ry="8" fill="#050b18" opacity=".55"/>
+<!-- Animated thrust airflow wakes -->
+<rect id="wakel" x="498" y="68" width="40" height="32" rx="16" fill="url(#wake-l)"/>
+<rect id="waker" x="302" y="68" width="40" height="32" rx="16" fill="url(#wake-r)"/>
+<!-- Rotating spoked wheels -->
+<g id="w1" transform="translate(362 146)"><use href="#wheel-spokes"/></g>
+<g id="w2" transform="translate(478 146)"><use href="#wheel-spokes"/></g>
+<!-- Cart chassis -->
+<rect x="312" y="112" width="216" height="27" fill="url(#deck-bar)" rx="13"/>
+<rect x="322" y="116" width="196" height="4" rx="2" fill="#ffffff" opacity=".45"/>
+<!-- Left & right fan housings with real rotating blades -->
+<g transform="translate(356 84)"><circle r="33" fill="url(#housing)" stroke="#9ec3e6" stroke-width="3.8"/><g id="fan-l"><use href="#blades"/></g></g>
+<g transform="translate(484 84)"><circle r="33" fill="url(#housing)" stroke="#9ec3e6" stroke-width="3.8"/><g id="fan-r"><use href="#blades"/></g></g>
+<text x="420" y="92" fill="#ffffff" font-size="22" font-weight="700" text-anchor="middle">4 kg</text>
+<!-- Force vector arrows -->
+<path id="left" transform="translate(304 84) scale(-1 1)" fill="#ff9b73"/>
+<path id="right" transform="translate(536 84)" fill="#5eead4"/>
+<g font-size="24" font-weight="700" text-anchor="middle"><text id="lt" x="235" y="48" fill="#ff9b73"/><text id="rt" x="605" y="48" fill="#5eead4"/></g>
+</svg>
+</div>
+
+<div class="console">
 <div class="sliders">
 <label class="lbl-l"><span class="lbl-top"><span>Left thrust</span><output id="lo"></output></span><input id="l" type="range" min="0" max="8" value="2"></label>
 <label class="lbl-r"><span class="lbl-top"><span>Right thrust</span><output id="ro"></output></span><input id="r" type="range" min="0" max="8" value="6"></label>
 </div>
-<nav><button type="button" id="run">Run</button><button type="button" id="balance">Balance forces</button><button type="button" id="reset">Reset</button></nav>
+<div class="actions">
+<button type="button" id="run">Run</button>
+<button type="button" id="balance">Balance forces</button>
+<button type="button" id="reset">Reset</button>
+</div>
+</div>
+</div>
+
 <div class="readout-grid">
 <p id="why" role="status"></p>
 <div class="obs-box" id="obs" aria-live="polite"></div>
 </div>
-</div>
 </article>
 
-<section class="flow-step" aria-labelledby="explain-h">
+<section class="flow-step" id="step-explain" aria-labelledby="explain-h">
 <span class="step-k">Step 03 &middot; Explain</span>
 <h2 id="explain-h">Which explanation matches what zero resultant force actually does?</h2>
+<p class="step-lead">Pick the scientific model that accounts for both your moving-balance test and balance at rest.</p>
 <div class="choices" role="group" aria-label="Choose an explanation">
-<button type="button" data-key="A" data-exp="force-motion" aria-pressed="false">A moving cart needs a forward resultant force to keep moving, so 0 N makes it stop.</button>
-<button type="button" data-key="B" data-exp="zero-change" aria-pressed="false">Zero resultant force means velocity stays unchanged: a moving cart coasts, and a still cart stays still.</button>
-<button type="button" data-key="C" data-exp="thrusts-add" aria-pressed="false">Both fans are still pushing, so the two thrusts add together and speed the cart up.</button>
+<button type="button" class="choice-card" style="--accent:#d96b43" data-exp="force-motion" aria-pressed="false">
+<span class="choice-top"><span class="choice-tag">Model A</span><svg class="choice-viz" viewBox="0 0 68 28" fill="none" aria-hidden="true"><path d="M8 14h24" stroke="currentColor" stroke-width="2.4" stroke-dasharray="4 3"/><circle cx="48" cy="14" r="6" stroke="currentColor" stroke-width="2.2"/><path d="M44 10l8 8M52 10l-8 8" stroke="currentColor" stroke-width="2"/></svg></span>
+<span class="choice-title">Force is needed to keep moving</span>
+<span class="choice-sub">A moving cart needs a forward resultant force to keep moving, so 0 N makes it stop.</span>
+</button>
+<button type="button" class="choice-card" style="--accent:#0f766e" data-exp="zero-change" aria-pressed="false">
+<span class="choice-top"><span class="choice-tag">Model B</span><svg class="choice-viz" viewBox="0 0 68 28" fill="none" aria-hidden="true"><path d="M6 14h56" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="34" cy="14" r="5" fill="currentColor"/><path d="M56 10l6 4-6 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="choice-title">Zero resultant = zero change in velocity</span>
+<span class="choice-sub">A moving cart coasts at constant velocity, and a still cart stays still.</span>
+</button>
+<button type="button" class="choice-card" style="--accent:#2563eb" data-exp="thrusts-add" aria-pressed="false">
+<span class="choice-top"><span class="choice-tag">Model C</span><svg class="choice-viz" viewBox="0 0 68 28" fill="none" aria-hidden="true"><path d="M8 14h18M42 14h18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M34 8v12M28 14h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+<span class="choice-title">Equal thrusts add together</span>
+<span class="choice-sub">Both fans are still pushing, so the two thrusts add together and speed the cart up.</span>
+</button>
 </div>
 <div id="explain-fb" class="fb" role="status"></div>
-<div class="meta-row" style="margin-top:8px;justify-content:flex-end">
+<div class="meta-row" style="justify-content:flex-end">
 <button type="button" class="link-btn" id="retry-loop">Try again (clear prediction &amp; reset)</button>
 </div>
 </section>
 
-<details><summary>Try comparing rest vs motion</summary><p>Press <b>Reset</b>, then click <b>Balance forces</b> before pressing <b>Run</b> to test balance at rest. Next press <b>Reset</b>, press <b>Run</b> for a couple of seconds, then click <b>Balance forces</b> while moving. Finally, increase <b>Left thrust</b> above <b>Right thrust</b> to see how an opposing resultant slows the cart.</p></details>
+<details><summary>Further challenge: compare rest vs motion and braking</summary><p>Press <b>Reset</b>, click <b>Balance forces</b> before pressing <b>Run</b> to test equilibrium at rest. Then press <b>Reset</b>, press <b>Run</b> for two seconds, and click <b>Balance forces</b> while moving — notice the velocity–time trace flatten instantly. Finally, push <b>Left thrust</b> higher than <b>Right thrust</b> to see an opposing resultant bring the cart to a halt.</p></details>
 <footer>Independent simulation · The camera follows a 4 kg cart on a level track. Marks are 1 m apart. Weight and support balance. Horizontal resistance is ignored. The timer pauses after 12 s.<br>© 2026 J. Liu · All rights reserved.</footer>
 </main>
 
 <script>
-/* 1. Procedural Canvas 2D hero art (procedural-canvas-art: native DPR crisp equilibrium instrument + steady-velocity motes) */
+/* 1. Procedural Canvas 2D Observatory Hero Panorama (procedural-canvas-art:
+      Native-DPR sweeping inertial gyroscope, golden orbital tracks, balanced plasma force plumes,
+      sculpted banded sapphire core, celestial vernier ruler & editorial grain + lightweight WAAPI motion) */
 (()=>{
   const stage=document.getElementById('hero-art'), toggle=document.getElementById('hero-toggle');
   if(!stage) return;
@@ -253,131 +359,184 @@ footer{font-size:12.5px;color:var(--muted);margin-top:20px;padding-top:16px;bord
   const tau=Math.PI*2;
 
   function paintHero(){
-    const W=Math.max(320,stage.clientWidth), H=Math.max(180,stage.clientHeight);
+    const W=Math.max(320,stage.clientWidth), H=Math.max(220,stage.clientHeight);
     const dpr=Math.min(window.devicePixelRatio||1,2);
     cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
     c.setTransform(dpr,0,0,dpr,0,0);
     c.clearRect(0,0,W,H);
 
-    let seed=409;
+    let seed=728;
     const rand=()=>(seed=seed*16807%2147483647)/2147483647;
 
-    // Fine observatory starfield
-    const nStars=Math.round(W*0.18);
-    for(let i=0;i<nStars;i++){
+    // Deep atmospheric nebula bloom behind focal sculpture
+    const cx=W>820?W*0.72:W*0.78, cy=H*0.52;
+    const sc=Math.min(1.22,Math.max(.62,Math.min(W/1260,H/340)));
+
+    const neb1=c.createRadialGradient(cx,cy,10,cx,cy,320*sc);
+    neb1.addColorStop(0,'rgba(78,155,255,.32)');
+    neb1.addColorStop(.45,'rgba(30,72,152,.18)');
+    neb1.addColorStop(1,'rgba(7,16,36,0)');
+    c.fillStyle=neb1; c.fillRect(0,0,W,H);
+
+    const neb2=c.createRadialGradient(cx+110*sc,cy-40*sc,0,cx+110*sc,cy-40*sc,220*sc);
+    neb2.addColorStop(0,'rgba(255,209,123,.18)');
+    neb2.addColorStop(1,'rgba(255,209,123,0)');
+    c.fillStyle=neb2; c.fillRect(0,0,W,H);
+
+    // Rich deterministic starfield (size + luminance power distribution)
+    const starsN=Math.round(W*0.26);
+    for(let i=0;i<starsN;i++){
       const x=rand()*W, y=rand()*H;
-      c.globalAlpha=rand()*.62;
-      c.fillStyle='#ffffff';
-      c.beginPath(); c.arc(x,y,rand()**3*1.15+.25,0,tau); c.fill();
+      c.globalAlpha=rand()*.78;
+      c.fillStyle=i%11===0?'#ffe6af':i%7===0?'#bae6fd':'#ffffff';
+      c.beginPath(); c.arc(x,y,rand()**4*1.4+.22,0,tau); c.fill();
     }
     c.globalAlpha=1;
 
-    // Position equilibrium instrument cleanly on the right side (no text overlap)
-    const cx=W>780?Math.min(W-210,W*0.74):W*0.76, cy=H*0.5;
-    const sc=Math.min(1,H/220);
+    // Sweeping tilted inertial observatory plane (matches orbit.js dramatic -16° editorial angle)
+    const tilt=-0.24;
+    c.save(); c.translate(cx,cy); c.rotate(tilt);
 
-    // Calibrated horizontal inertial rail & streamlines
-    const xStart=Math.max(0,cx-320*sc), xEnd=W;
-    for(const dy of [-56,-28,0,28,56]){
-      const y=cy+dy*sc;
-      const g=c.createLinearGradient(xStart,y,xEnd,y);
+    // Panoramic horizontal streamlines & calibrated celestial scale
+    for(const [dy,op,lw] of [[-104,.09,.8],[-62,.15,.9],[-28,.18,.9],[0,.42,1.5],[28,.18,.9],[62,.15,.9],[104,.09,.8]]){
+      const g=c.createLinearGradient(-440*sc,dy*sc,440*sc,dy*sc);
       g.addColorStop(0,'rgba(147,197,253,0)');
-      g.addColorStop(.32,'rgba(147,197,253,'+(dy===0?.34:.13)+')');
+      g.addColorStop(.22,`rgba(147,197,253,${op})`);
+      g.addColorStop(.5,`rgba(255,230,175,${op*1.15})`);
+      g.addColorStop(.78,`rgba(147,197,253,${op})`);
       g.addColorStop(1,'rgba(147,197,253,0)');
-      c.strokeStyle=g; c.lineWidth=dy===0?1.25:.8;
-      c.beginPath(); c.moveTo(xStart,y); c.lineTo(xEnd,y); c.stroke();
-    }
-    // Crisp metre-rule graduation ticks along bottom rail
-    c.strokeStyle='rgba(191,219,254,.3)'; c.lineWidth=1;
-    for(let x=Math.round(cx-240*sc);x<=Math.min(W-16,cx+240*sc);x+=18){
-      const tall=Math.abs(x-Math.round(cx))%72<9;
-      c.beginPath(); c.moveTo(x,cy+(tall?54:58)*sc); c.lineTo(x,cy+65*sc); c.stroke();
+      c.strokeStyle=g; c.lineWidth=lw;
+      c.beginPath(); c.moveTo(-440*sc,dy*sc); c.lineTo(440*sc,dy*sc); c.stroke();
     }
 
-    // Crisp concentric equilibrium rings
-    for(const [r,col,dash,lw] of [
-      [74*sc,'rgba(147,197,253,.24)',[3,6],1],
-      [52*sc,'rgba(255,209,123,.34)',[],1.1]
-    ]){
+    // Precision vernier ruler ticks along lower equilibrium datum
+    c.strokeStyle='rgba(255,224,153,.32)'; c.lineWidth=1;
+    for(let x=-300;x<=300;x+=15){
+      const major=x%75===0;
+      c.beginPath(); c.moveTo(x*sc,(major?70:76)*sc); c.lineTo(x*sc,84*sc); c.stroke();
+    }
+
+    // Sweeping elliptical brass-and-azure orbital gyroscope arcs (back halves)
+    const ell=(rx,ry,a1,a2,col,lw,dash=[])=>{
       c.save(); c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash);
-      c.beginPath(); c.arc(cx,cy,r,0,tau); c.stroke(); c.restore();
-    }
+      c.beginPath(); c.ellipse(0,0,rx*sc,ry*sc,0,a1,a2); c.stroke(); c.restore();
+    };
+    ell(265,98,0,tau,'rgba(154,200,255,.22)',1);
+    ell(222,78,0,tau,'rgba(255,224,153,.28)',1,[3,6]);
 
-    // Razor-sharp balanced opposing force vectors: coral left (-F) and mint-teal right (+F)
-    function vec(dir,col1,col2){
-      const x0=cx+dir*38*sc, x1=cx+dir*142*sc, g=c.createLinearGradient(x0,cy,x1,cy);
-      g.addColorStop(0,col1); g.addColorStop(1,col2);
-      c.fillStyle=g; c.beginPath();
-      c.moveTo(x0,cy-3*sc); c.lineTo(x1-dir*14*sc,cy-3*sc); c.lineTo(x1-dir*14*sc,cy-9.5*sc);
-      c.lineTo(x1,cy); c.lineTo(x1-dir*14*sc,cy+9.5*sc); c.lineTo(x1-dir*14*sc,cy+3*sc); c.lineTo(x0,cy+3*sc);
+    // Layered brass-gold equatorial rings (back half)
+    const drawRings=a=>{
+      const band=(r,w,col)=>ell(r,r*.24,a,a+Math.PI,col,w*sc);
+      band(162,1.1,'#fff2cf');
+      band(148,3.6,'#e8a452');
+      band(141,5.2,'#ffe4a6');
+      band(131,9.5,'#c97b3b');
+      band(121,4.5,'#ffe19c');
+      band(108,5.5,'rgba(239,173,111,.35)');
+      band(96,1,'rgba(176,196,234,.75)');
+    };
+    drawRings(Math.PI);
+
+    // Balanced opposing luminous force beams (coral -F left, mint-teal +F right)
+    function beam(dir,c0,c1,c2){
+      // Soft atmospheric plume glow
+      const pg=c.createLinearGradient(dir*76*sc,0,dir*275*sc,0);
+      pg.addColorStop(0,c0); pg.addColorStop(.55,c1); pg.addColorStop(1,'rgba(0,0,0,0)');
+      c.fillStyle=pg; c.beginPath();
+      c.moveTo(dir*76*sc,-15*sc); c.lineTo(dir*275*sc,-3*sc); c.lineTo(dir*275*sc,3*sc); c.lineTo(dir*76*sc,15*sc);
+      c.closePath(); c.fill();
+      // Razor-sharp sculpted vector shaft & spearhead
+      const sg=c.createLinearGradient(dir*82*sc,0,dir*235*sc,0);
+      sg.addColorStop(0,'rgba(255,255,255,.15)'); sg.addColorStop(.35,c2); sg.addColorStop(1,'#ffffff');
+      c.fillStyle=sg; c.beginPath();
+      c.moveTo(dir*82*sc,-3.2*sc); c.lineTo(dir*214*sc,-3.2*sc); c.lineTo(dir*214*sc,-10.5*sc);
+      c.lineTo(dir*238*sc,0); c.lineTo(dir*214*sc,10.5*sc); c.lineTo(dir*214*sc,3.2*sc); c.lineTo(dir*82*sc,3.2*sc);
       c.closePath(); c.fill();
     }
-    vec(-1,'rgba(255,180,147,.28)','#ffb493');
-    vec(1,'rgba(119,230,208,.28)','#77e6d0');
+    beam(-1,'rgba(255,155,115,.22)','rgba(255,155,115,.08)','#ff9b73');
+    beam(1,'rgba(94,234,212,.22)','rgba(94,234,212,.08)','#5eead4');
 
-    // Precision sculpted sapphire-glass equilibrium sphere (crisp banding + meridian lines + specular rim)
-    const r=30*sc;
-    const halo=c.createRadialGradient(cx,cy,r*.4,cx,cy,r*2.1);
-    halo.addColorStop(0,'rgba(96,165,250,.28)'); halo.addColorStop(1,'rgba(96,165,250,0)');
-    c.fillStyle=halo; c.beginPath(); c.arc(cx,cy,r*2.1,0,tau); c.fill();
-
-    c.save(); c.translate(cx,cy); c.rotate(-.28);
-    const orb=c.createRadialGradient(-r*.42,-r*.46,r*.06,-r*.3,-r*.34,r*1.65);
-    orb.addColorStop(0,'#f2feff'); orb.addColorStop(.26,'#8ce3fc'); orb.addColorStop(.62,'#2a62d4'); orb.addColorStop(.88,'#15286e'); orb.addColorStop(1,'#0b1436');
-    c.fillStyle=orb; c.beginPath(); c.arc(0,0,r,0,tau); c.fill();
+    // Centerpiece: Large sculpted banded sapphire inertial globe (orbit.js craft at native DPR)
+    const R=74*sc;
+    c.save();
+    const gl=c.createRadialGradient(-R*.48,-R*.54,R*.05,-R*.38,-R*.44,R*1.82);
+    gl.addColorStop(0,'#f2ffff'); gl.addColorStop(.22,'#8ce3fc'); gl.addColorStop(.54,'#3876e3'); gl.addColorStop(.82,'#1b308e'); gl.addColorStop(1,'#0a1236');
+    c.fillStyle=gl; c.beginPath(); c.arc(0,0,R,0,tau); c.fill();
     c.clip();
-    // Crisp atmospheric bands (like orbit.js)
-    for(let i=-24;i<24;i++){
-      const t=i/24, rx=r*Math.sqrt(Math.max(0,1-t*t));
-      c.beginPath(); c.ellipse(0,t*r,rx,.2*rx,0,0,Math.PI);
-      c.lineWidth=rand()*1.4+.35;
-      c.strokeStyle=i%6===0?'#0d1e66':'#c8f7ff';
+    for(let i=-72;i<72;i++){
+      const t=i/72, rx=R*Math.sqrt(Math.max(0,1-t*t));
+      c.beginPath(); c.ellipse(0,t*R,rx,.22*rx,0,0,Math.PI);
+      c.lineWidth=(rand()*2.1+.4)*sc;
+      c.strokeStyle=i%11<2?'#0c1d6e':'#c2f6ff';
       c.globalAlpha=rand()*.24; c.stroke();
     }
     c.globalAlpha=1;
-    // Crisp specular crescent highlight
-    c.strokeStyle='rgba(255,255,255,.55)'; c.lineWidth=1.4;
-    c.beginPath(); c.arc(0,0,r-1.2,Math.PI*1.08,Math.PI*1.52); c.stroke();
-    // Inner shadow rim for tactile 3D depth
-    const rim=c.createRadialGradient(-r*.25,-r*.28,r*.5,-r*.25,-r*.28,r*1.32);
-    rim.addColorStop(0,'rgba(12,24,58,0)'); rim.addColorStop(.8,'rgba(6,12,34,.55)'); rim.addColorStop(1,'rgba(125,211,252,.45)');
-    c.fillStyle=rim; c.beginPath(); c.arc(0,0,r,0,tau); c.fill();
+    // Deep terminator shadow & subtle atmospheric rim
+    const sh=c.createRadialGradient(-R*.32,-R*.34,R*.42,-R*.32,-R*.34,R*1.48);
+    sh.addColorStop(0,'rgba(16,28,68,0)'); sh.addColorStop(.78,'rgba(6,12,38,.66)'); sh.addColorStop(1,'rgba(110,168,255,.55)');
+    c.fillStyle=sh; c.beginPath(); c.arc(0,0,R,0,tau); c.fill();
     c.restore();
 
-    // Outer precision hairline bezel
-    c.strokeStyle='rgba(219,238,255,.5)'; c.lineWidth=1;
-    c.beginPath(); c.arc(cx,cy,r,0,tau); c.stroke();
+    // Front brass-gold rings passing cleanly in front of the sphere
+    drawRings(0);
 
-    // Four-point starlight sparkles
-    const sparkles=[[cx-128*sc,cy-58*sc,5],[cx+122*sc,cy-52*sc,4.5],[cx-96*sc,cy+62*sc,3.8],[cx+92*sc,cy+56*sc,4.6]];
-    for(const [x,y,sr] of sparkles){
-      c.fillStyle='#ffe6af'; c.beginPath(); c.moveTo(x,y-sr);
-      for(const k of [1,-1]){ c.quadraticCurveTo(x,y,x+k*sr*.7,y); c.quadraticCurveTo(x,y,x,y+k*sr); }
+    // Twin equilibrium satellite nodes on the outer track
+    const node=(x,y,r,c1,c2)=>{
+      const g=c.createRadialGradient(x-r*.3,y-r*.3,0,x,y,r*1.2);
+      g.addColorStop(0,'#fff8df'); g.addColorStop(.45,c1); g.addColorStop(1,c2);
+      c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,tau); c.fill();
+    };
+    node(-232*sc,48*sc,10.5*sc,'#ffb46e','#8c331e');
+    node(218*sc,-44*sc,7.5*sc,'#7cf5e2','#135252');
+
+    // Four-point observatory star sparkles
+    const sparkles=[[-285,-72,6.5],[278,66,5.5],[-150,94,4.5],[175,-92,5]];
+    for(const [sx,sy,sr] of sparkles){
+      const x=sx*sc, y=sy*sc, r=sr*sc;
+      c.fillStyle='#ffe6af'; c.beginPath(); c.moveTo(x,y-r);
+      for(const k of [1,-1]){ c.quadraticCurveTo(x,y,x+k*r*.72,y); c.quadraticCurveTo(x,y,x,y+k*r); }
       c.fill();
     }
+    c.restore();
+
+    // Subtle velvet editorial film grain on non-transparent canvas
+    const img=c.getImageData(0,0,cv.width,cv.height), d=img.data;
+    for(let i=0;i<d.length;i+=4){
+      const n=(rand()-.5)*11;
+      d[i]=Math.max(0,Math.min(255,d[i]+n));
+      d[i+1]=Math.max(0,Math.min(255,d[i+1]+n));
+      d[i+2]=Math.max(0,Math.min(255,d[i+2]+n));
+    }
+    c.putImageData(img,0,0);
   }
   paintHero();
-  let rT; window.addEventListener('resize',()=>{ clearTimeout(rT); rT=setTimeout(paintHero,120); });
+  let rT; window.addEventListener('resize',()=>{ clearTimeout(rT); rT=setTimeout(paintHero,140); });
 
-  // Lightweight constant-velocity foreground motes (Web Animations API — visualising steady inertia)
+  // Lightweight Web Animations API foreground motion: steady-velocity coastal glints + breathing starlight
   const motions=[];
-  const lanes=[
-    {y:26, r:2.5, dur:9500, delay:-1200, col:'#77e6d0'},
-    {y:38, r:2, dur:9500, delay:-5400, col:'#ffe6af'},
-    {y:50, r:3, dur:9500, delay:-3100, col:'#bae6fd'},
-    {y:63, r:2, dur:9500, delay:-7200, col:'#ffb493'},
-    {y:74, r:2.5, dur:9500, delay:-2400, col:'#77e6d0'}
+  const glints=[
+    {left:54,top:28,s:5,dur:8800,del:-1200,col:'#77e6d0'},
+    {left:48,top:44,s:6,dur:8800,del:-4600,col:'#ffe6af'},
+    {left:52,top:58,s:4,dur:8800,del:-6900,col:'#bae6fd'},
+    {left:56,top:72,s:5,dur:8800,del:-2800,col:'#ffb493'}
   ];
-  lanes.forEach(l=>{
-    const el=document.createElement('i'); el.className='mote';
-    Object.assign(el.style,{left:'56%',top:l.y+'%',width:l.r*2+'px',height:l.r*2+'px',background:l.col,boxShadow:'0 0 8px '+l.col});
+  glints.forEach(g=>{
+    const el=document.createElement('i'); el.className='spark';
+    Object.assign(el.style,{left:g.left+'%',top:g.top+'%',width:g.s+'px',height:g.s+'px',background:g.col,boxShadow:'0 0 12px '+g.col});
     stage.append(el);
     motions.push(el.animate([
-      {transform:'translateX(0px)',opacity:0},
-      {transform:'translateX(70px)',opacity:.9,offset:.15},
-      {transform:'translateX(340px)',opacity:.9,offset:.85},
-      {transform:'translateX(410px)',opacity:0}
-    ],{duration:l.dur,delay:l.delay,iterations:Infinity,easing:'linear'}));
+      {transform:'translate(0px,0px)',opacity:0},
+      {transform:'translate(95px,-23px)',opacity:.9,offset:.18},
+      {transform:'translate(390px,-94px)',opacity:.9,offset:.82},
+      {transform:'translate(480px,-116px)',opacity:0}
+    ],{duration:g.dur,delay:g.del,iterations:Infinity,easing:'linear'}));
+  });
+  [[62,24,18],[84,68,16],[70,78,14]].forEach(([x,y,s],i)=>{
+    const el=document.createElement('i'); el.className='spark';
+    Object.assign(el.style,{left:x+'%',top:y+'%',width:s+'px',height:s+'px',background:'radial-gradient(#fff8de 6%,#ffdc8488 26%,transparent 70%)'});
+    stage.append(el);
+    motions.push(el.animate([{opacity:.12,transform:'scale(.6)'},{opacity:.92,transform:'scale(1.25)'}],
+      {duration:1900+i*320,delay:-i*640,direction:'alternate',iterations:Infinity,easing:'ease-in-out'}));
   });
 
   const pref=matchMedia('(prefers-reduced-motion: reduce)');
@@ -397,16 +556,31 @@ footer{font-size:12.5px;color:var(--muted);margin-top:20px;padding-top:16px;bord
   syncHero();
 })();
 
-/* 2. Interactive 4 kg dual-fan cart physics simulation & Predict -> Investigate -> Explain loop */
+/* 2. Real-time 4 kg Dual-Fan Cart Physics Engine + Spinning Fans + Rotating Wheels + Live v(t) Trace */
 const $=id=>document.getElementById(id), L=$('l'), R=$('r');
 const PRED_LABELS={stop:'It will slow down and stop',coast:'It will keep moving at the same velocity',speed:'It will keep speeding up'};
-let v=0,x=0,t=0,last=0,running=false,frame=null;
+let v=0,x=0,t=0,last=0,running=false,frame=null,fanAngleL=0,fanAngleR=0;
 let prediction=null, skippedPred=false, chosenExp=null;
+let vtPts=[[0,0]];
 let obs={rest:null, moving:null, reverse:null, balStartV:null, balStartT:null, balState:null, revStartV:null};
 
 const force=()=>R.valueAsNumber-L.valueAsNumber;
 const fmtV=val=>Math.abs(val).toFixed(2)+' m/s'+(val>=.005?' →':val<=-.005?' ←':'');
 const fmtF=f=>Math.abs(f)+' N'+(f>0?' →':f<0?' ←':'');
+
+function drawGraph(){
+  const maxV=Math.max(4,...vtPts.map(([,vv])=>Math.abs(vv)));
+  const pts=vtPts.map(([tt,vv])=>{
+    const px=(tt/12)*236+2;
+    const py=23-(vv/maxV)*18;
+    return px.toFixed(1)+','+py.toFixed(1);
+  });
+  $('vt-line').setAttribute('points',pts.join(' '));
+  const lastP=pts[pts.length-1].split(',');
+  $('vt-dot').setAttribute('cx',lastP[0]);
+  $('vt-dot').setAttribute('cy',lastP[1]);
+  $('vt-tag').textContent=!force()&&Math.abs(v)>=.05?'FLAT · COASTING':running?'LIVE':'READY';
+}
 
 function syncRibbon(){
   $('r1').classList.toggle('done',!!prediction);
@@ -414,7 +588,7 @@ function syncRibbon(){
   $('r3').classList.toggle('done',chosenExp==='zero-change');
   const movingNow=running&&Math.abs(v)>=.08;
   $('m-run').className='m-pill '+(obs.moving||movingNow?'done':prediction?'active':'');
-  $('m-run').textContent=obs.moving||movingNow?'✓ 1. Cart in motion':'1. Press Run to start moving';
+  $('m-run').textContent=obs.moving||movingNow?'✓ 1. Cart in motion':'1. Press Run to build velocity';
   $('m-bal').className='m-pill '+(obs.moving?'done':movingNow?'active':'');
   $('m-bal').textContent=obs.moving?'✓ 2. Balanced in motion ('+fmtV(obs.moving.after)+')':'2. Press Balance forces while moving';
   $('run').classList.toggle('pulse-btn',!!prediction&&!running&&!t&&!obs.moving);
@@ -426,6 +600,8 @@ function syncRibbon(){
 
 function clearObs(){
   obs={rest:null, moving:null, reverse:null, balStartV:null, balStartT:null, balState:null, revStartV:null};
+  vtPts=[[0,0]];
+  drawGraph();
   syncRibbon();
 }
 
@@ -454,7 +630,7 @@ function renderExplain(){
   if(!chosenExp){ box.className='fb'; box.innerHTML=''; syncRibbon(); return; }
   const isOk=chosenExp==='zero-change';
   const msg=chosenExp==='zero-change'
-    ?'<b>Spot on.</b> A resultant force of 0 N causes <b>zero change in velocity</b>. If the cart is already moving, it coasts at that same velocity; staying at rest (0.00 m/s) is just one special case of unchanged velocity.'
+    ?'<b>Spot on.</b> A resultant force of 0 N causes <b>zero change in velocity</b>. If the cart is already moving, it coasts at that same velocity (look at the flat line on the velocity–time trace); staying at rest (0.00 m/s) is just one special case of unchanged velocity.'
     :chosenExp==='force-motion'
     ?'<b>Common misconception.</b> A force is needed to <i>change</i> velocity, not to keep an object moving when resistance is ignored. With 0 N resultant, a moving cart keeps its velocity; you need a resultant force <i>opposite</i> to motion to slow it down.'
     :'<b>Check the directions.</b> The two thrusts act in <i>opposite</i> directions, so equal thrusts cancel to 0 N resultant. With 0 N resultant, velocity stays constant rather than increasing (staying still at 0.00 m/s is just one case).';
@@ -475,17 +651,27 @@ function draw(){
   $('net').textContent=fmtF(f);
   $('vel').textContent=fmtV(v);
   $('time').textContent=t.toFixed(1)+' s';
-  $('track').setAttribute('patternTransform','translate('+(-100*x%100)+' 166)');
+  $('track').setAttribute('patternTransform','translate('+(-100*x%100)+' 169)');
+  const wDeg=(x*180/Math.PI*2.2)%360;
+  $('w1').setAttribute('transform','translate(362 146) rotate('+wDeg.toFixed(1)+')');
+  $('w2').setAttribute('transform','translate(478 146) rotate('+wDeg.toFixed(1)+')');
+  $('fan-l').setAttribute('transform','rotate('+(fanAngleL%360).toFixed(1)+')');
+  $('fan-r').setAttribute('transform','rotate('+(fanAngleR%360).toFixed(1)+')');
+  const lN=L.valueAsNumber, rN=R.valueAsNumber;
+  $('wakel').setAttribute('width',lN*14);
+  $('waker').setAttribute('x',322-rN*14);
+  $('waker').setAttribute('width',rN*14);
   const msg=!f?(Math.abs(v)<1e-8?'Balanced at rest (0 N resultant). The cart stays still.':'Balanced in motion (0 N resultant). Velocity stays constant at '+fmtV(v)+'.'):
     'The resultant points '+(f>0?'right':'left')+' ('+fmtF(f)+'). '+(v*f<0?'It opposes motion, so the cart slows down.':'Velocity changes by '+Math.abs(f/4)+' m/s each second in that direction.');
   if($('why').textContent!==msg)$('why').textContent=msg;
+  drawGraph();
   renderObs();
   if(chosenExp) renderExplain();
 }
 
 function change(){
   for(const [side,input] of [['left',L],['right',R]]){
-    const n=input.valueAsNumber,w=n*27;
+    const n=input.valueAsNumber, w=n*27;
     $(side[0]+'o').textContent=$(side[0]+'t').textContent=n+' N';
     $(side).setAttribute('d',n?'M0 -6H'+(w-18)+'V-16L'+w+' 0l-18 16V6H0Z':'');
   }
@@ -508,6 +694,9 @@ function stop(){
 function tick(now){
   const dt=Math.max(0,Math.min((now-last)/1000,12-t)), f=force(), a=f/4;
   last=now; x+=v*dt+a*dt*dt/2; v+=a*dt; t+=dt;
+  fanAngleL+=L.valueAsNumber*dt*130;
+  fanAngleR-=R.valueAsNumber*dt*130;
+  if(t-vtPts[vtPts.length-1][0]>=0.08 || t>=12) vtPts.push([t,v]);
   if(f===0){
     if(obs.balStartT===null){ obs.balStartV=v; obs.balStartT=t; obs.balState=Math.abs(v)<.005?'rest':'moving'; }
     const dur=t-obs.balStartT;
@@ -556,17 +745,17 @@ $('go-step2').onclick=()=>{
   $('run').focus({preventScroll:true});
 };
 
-$('go-step3').onclick=()=>{
-  $('explain-h').scrollIntoView({behavior:'smooth',block:'start'});
-  const firstExp=document.querySelector('[data-exp]');
-  if(firstExp) firstExp.focus({preventScroll:true});
-};
-
 $('skip-pred').onclick=()=>{
   skippedPred=true;
-  if(!prediction) $('pred-status').textContent='Skipped — jump straight into the controls below.';
+  if(!prediction) $('pred-status').textContent='Skipped — jump straight into the apparatus below.';
   $('investigate').scrollIntoView({behavior:'smooth',block:'start'});
   $('run').focus({preventScroll:true});
+};
+
+$('go-step3').onclick=()=>{
+  $('step-explain').scrollIntoView({behavior:'smooth',block:'start'});
+  const firstExp=document.querySelector('[data-exp]');
+  if(firstExp) firstExp.focus({preventScroll:true});
 };
 
 document.querySelectorAll('[data-exp]').forEach(btn=>{
