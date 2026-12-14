@@ -2,23 +2,90 @@
 <html lang="en-GB">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coast or stop? · KS3 physics · Jie</title>
+<title>Coast or stop? · Learning Hub</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#10294a;font:16px/1.5 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:clamp(14px,4vw,44px)}header,section,nav,label{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,small{font-size:13px;font-weight:650;letter-spacing:.06em}h1{font:normal clamp(34px,6vw,58px)/1.05 Georgia,serif;margin:22px 0 10px}h2{font:650 17px/1.3 system-ui,sans-serif;margin:0 0 8px}p{margin:8px 0 14px}article,.step{background:white;border-radius:20px;box-shadow:0 10px 30px #10294a0d;overflow:hidden;border:1px solid #d5dfed}.step{padding:16px 5%;margin-bottom:16px}.step-k{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#1d5c8c;background:#e8f1fa;padding:3px 9px;border-radius:999px;margin-bottom:8px}
-figure{margin:0;background:radial-gradient(ellipse at 55% 105%,#264f86,#101f43 88%);color:white;padding:18px 0 0}svg{display:block;width:100%}figure section{padding:0 5%;font-variant-numeric:tabular-nums}figure b{display:block;font-size:clamp(16px,3vw,25px);color:#ffe099}figure small{letter-spacing:0;color:#d7e4fa}
-.controls{padding:18px 5% 22px}label{flex:1 1 210px;gap:0;font-weight:600}input{width:100%;margin:0;height:38px;accent-color:#22659b}button{cursor:pointer;min-height:44px;padding:8px 15px;font:600 15px system-ui,sans-serif;border-radius:12px;background:#edf2fa;color:#132949;border:1px solid #cddbea;text-align:left}button:focus-visible{outline:3px solid #1d5c8c;outline-offset:2px}nav button:first-child{background:#ffd17b;border-color:#efba57}nav{justify-content:start;gap:8px;margin:6px 0 14px}.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:10px 0}.choices button[aria-pressed="true"]{background:#163d6e;color:white;border-color:#163d6e}.link-btn{background:transparent;border-color:transparent;color:#3b5575;padding:6px 8px;font-size:14px;text-decoration:underline;min-height:44px}
-#why,.obs-box,.fb{padding:12px 15px;border-radius:12px;margin:10px 0 0;font-size:15px}#why{background:#eaf6f3;color:#11554c;margin-top:0}.obs-box{background:#f5f8fc;border:1px solid #dce6f2;color:#1c3556}.obs-box ul{margin:6px 0 0;padding-left:18px}.obs-box li{margin:4px 0}.fb{display:none}.fb.show{display:block}.fb.ok{background:#e7f7ef;border:1px solid #9bd8bc;color:#0e4f39}.fb.warn{background:#fff5e6;border:1px solid #f0c98a;color:#6b3e06}.recap{margin-top:10px;padding-top:10px;border-top:1px solid currentColor;opacity:.92;font-size:14px}
-summary{cursor:pointer;font-weight:650}details{padding:16px 0 10px}footer{font-size:12px;color:#56677d;margin-top:8px}
-@media(max-width:550px){figure small{font-size:11px}figure section{gap:4px}nav button{flex:1 1 auto;padding:8px 10px;text-align:center}.controls section{gap:0}h1{margin-top:14px}.choices{grid-template-columns:1fr}}
+*{box-sizing:border-box}
+body{margin:0;background:#faf9f5;color:#122442;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.topbar{background:#faf9f5;border-bottom:1px solid #e7e3d8}
+.topbar-in{max-width:1360px;margin:auto;padding:12px clamp(16px,3.5vw,44px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:inline-flex;align-items:center;gap:10px;font:600 17px/1 Georgia,serif;color:#102242;text-decoration:none;white-space:nowrap}
+.brand svg{width:30px;height:30px;flex:0 0 30px}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#556782}
+.hero{background:radial-gradient(ellipse at 78% 20%,#1e3d73,#0d1936 74%);color:#f6f8fc;padding:clamp(26px,4vw,42px) clamp(16px,3.5vw,44px)}
+.hero-in{width:100%;max-width:1360px;margin:auto}
+.hero h1{font:normal clamp(34px,4.8vw,52px)/1.05 Georgia,serif;margin:0 0 10px;color:#fff;letter-spacing:-.01em}
+.hero h1 em{font-style:italic;color:#ffd17b}
+.intro{max-width:68ch;margin:0;color:#cfdcf2;font-size:16px}
+.intro b{color:#ffe4a8;font-weight:600}
+main{max-width:1360px;margin:auto;padding:clamp(22px,3.2vw,38px) clamp(16px,3.5vw,44px) 40px}
+section,nav,label{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h2{font:600 18px/1.35 Georgia,serif;color:#102242;margin:0 0 12px}
+p{margin:8px 0 14px}
+.step{padding:0 0 22px;margin-bottom:22px;border-bottom:1px solid #e6e2d8}
+.explain-step{padding-top:4px}
+.step-k{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#b07a19;margin-bottom:6px}
+.workspace{display:block}
+#investigate{background:transparent;border:0;box-shadow:none}
+figure{margin:0;background:radial-gradient(ellipse at 55% 105%,#264f86,#0f1d3e 88%);color:white;padding:18px 0 0;border-radius:18px;overflow:hidden;box-shadow:0 16px 36px -18px rgba(13,25,54,.35)}
+svg{display:block;width:100%;height:auto}
+figure section{padding:0 5%;font-variant-numeric:tabular-nums}
+figure b{display:block;font-size:clamp(16px,2.4vw,24px);color:#ffe099}
+figure small{font-size:12.5px;font-weight:600;letter-spacing:.03em;color:#d7e4fa}
+.controls{padding:18px 2px 6px}
+label{flex:1 1 210px;gap:0;font-weight:600;color:#1a2f52;font-size:15px}
+input{width:100%;margin:2px 0 0;height:36px;accent-color:#1c4c84;touch-action:none}
+button{cursor:pointer;min-height:44px;padding:9px 16px;font:600 15px system-ui,sans-serif;border-radius:10px;background:#fff;color:#142847;border:1px solid #d9d5c9;text-align:left;transition:background .15s,border-color .15s,color .15s}
+button:hover{border-color:#9eb2cc;background:#f4f7fb}
+button:focus-visible{outline:3px solid #1d5c8c;outline-offset:2px}
+nav button:first-child{background:#ffd17b;border-color:#efba57;color:#102242}
+nav button:first-child:hover{background:#f7c567;border-color:#e5ad43}
+nav{justify-content:start;gap:8px;margin:10px 0 14px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:8px 0 10px}
+.choices button[aria-pressed="true"]{background:#122b52;color:#fff;border-color:#122b52}
+.link-btn{background:transparent;border-color:transparent;color:#3d5370;padding:6px 4px;font-size:14px;text-decoration:underline;min-height:44px}
+.link-btn:hover{background:transparent;border-color:transparent;color:#102242}
+#why,.obs-box,.fb{padding:10px 0 10px 14px;margin:12px 0 0;font-size:15px;border-left:3px solid #cbd6e6}
+#why{border-left-color:#1f7a6e;color:#124a42;margin-top:4px;font-weight:500}
+.obs-box{border-left-color:#1c4c84;color:#1e3556}
+.obs-box ul{margin:6px 0 0;padding-left:18px}
+.obs-box li{margin:4px 0}
+.fb{display:none}
+.fb.show{display:block}
+.fb.ok{border-left-color:#16805a;color:#0e4f39;background:#edf8f2;padding:12px 15px;border-radius:0 10px 10px 0}
+.fb.warn{border-left-color:#c98216;color:#683d08;background:#fdf6e7;padding:12px 15px;border-radius:0 10px 10px 0}
+.recap{margin-top:8px;padding-top:8px;border-top:1px solid currentColor;opacity:.9;font-size:14px}
+summary{cursor:pointer;font-weight:600;color:#1a3154}
+details{padding:4px 0 10px;color:#394c66;font-size:15px}
+footer{font-size:12.5px;color:#5a697d;margin-top:26px;padding-top:16px;border-top:1px solid #e6e2d8}
+@media(min-width:1100px){
+ .workspace{display:grid;grid-template-columns:minmax(380px,.82fr) minmax(0,1.25fr);gap:20px 44px;align-items:start}
+ .workspace>.step{grid-column:1;margin:0 0 22px}
+ .workspace>details{grid-column:1;padding:0}
+ .workspace>#investigate{grid-column:2;grid-row:1/4;position:sticky;top:24px}
+ .workspace>.step .choices{grid-template-columns:1fr}
+ #investigate figure svg{max-height:290px}
+ figure section{padding:0 26px}
+ #skip-pred{display:none}
+}
+@media(max-width:550px){figure small{font-size:11px}figure section{gap:6px}nav button{flex:1 1 auto;padding:8px 10px;text-align:center}.controls section{gap:4px}.choices{grid-template-columns:1fr}}
 </style>
+<header class="topbar">
+<div class="topbar-in">
+<span class="brand"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="12"/><ellipse cx="20" cy="20" rx="20" ry="6" transform="rotate(-32 20 20)"/><circle cx="32" cy="7" r="4" fill="#ef9b35" stroke="none"/></svg>Learning Hub</span>
+<span class="kicker">KS3 Physics</span>
+</div>
+</header>
+<section class="hero">
+<div class="hero-in">
+<h1>Coast <em>or</em> stop?</h1>
+<p class="intro">Explore what happens to a 4 kg dual-fan cart when opposing horizontal thrusts become equal. Follow <b>Predict &rarr; Investigate &rarr; Explain</b>, or jump straight into the controls.</p>
+</div>
+</section>
 <main>
-<header><span>LEARNING HUB &nbsp; / &nbsp; KS3 PHYSICS</span><span>Jie</span></header>
-<h1>Coast or stop?</h1>
-<p>Explore what happens to a 4 kg dual-fan cart when opposing horizontal thrusts become equal. Follow <b>Predict &rarr; Investigate &rarr; Explain</b>, or jump straight into the controls.</p>
-
+<div class="workspace">
 <section class="step" aria-labelledby="predict-h">
 <div style="width:100%">
-<span class="step-k">1 &middot; Predict</span>
+<span class="step-k">Step 01 &middot; Predict</span>
 <h2 id="predict-h">Suppose the cart is already moving to the right, and then the two thrusts become equal and opposite.</h2>
 <div class="choices" role="group" aria-label="Predict what happens to the moving cart">
 <button type="button" data-pred="stop" aria-pressed="false">It will slow down and stop</button>
@@ -26,7 +93,7 @@ summary{cursor:pointer;font-weight:650}details{padding:16px 0 10px}footer{font-s
 <button type="button" data-pred="speed" aria-pressed="false">It will keep speeding up</button>
 </div>
 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-<span id="pred-status" role="status" style="font-size:14px;color:#355174">Choose a prediction to log it, or skip straight to the simulation.</span>
+<span id="pred-status" role="status" style="font-size:14px;color:#4a5d78">Choose a prediction to log it, or skip straight to the simulation.</span>
 <button type="button" class="link-btn" id="skip-pred">Skip to investigate &darr;</button>
 </div>
 </div>
@@ -53,7 +120,7 @@ summary{cursor:pointer;font-weight:650}details{padding:16px 0 10px}footer{font-s
 </svg>
 </figure>
 <div class="controls">
-<span class="step-k" id="inv-h">2 &middot; Investigate</span>
+<span class="step-k" id="inv-h">Step 02 &middot; Investigate</span>
 <section><label>Left thrust <output id="lo"></output><input id="l" type="range" min="0" max="8" value="2"></label>
 <label>Right thrust <output id="ro"></output><input id="r" type="range" min="0" max="8" value="6"></label></section>
 <nav><button type="button" id="run">Run</button><button type="button" id="balance">Balance forces</button><button type="button" id="reset">Reset</button></nav>
@@ -62,9 +129,9 @@ summary{cursor:pointer;font-weight:650}details{padding:16px 0 10px}footer{font-s
 </div>
 </article>
 
-<section class="step" style="margin-top:16px" aria-labelledby="explain-h">
+<section class="step explain-step" aria-labelledby="explain-h">
 <div style="width:100%">
-<span class="step-k">3 &middot; Explain</span>
+<span class="step-k">Step 03 &middot; Explain</span>
 <h2 id="explain-h">Which explanation matches what zero resultant force actually does?</h2>
 <div class="choices" role="group" aria-label="Choose an explanation">
 <button type="button" data-exp="force-motion" aria-pressed="false">A moving cart needs a forward resultant force to keep moving, so 0 N makes it stop.</button>
@@ -72,13 +139,14 @@ summary{cursor:pointer;font-weight:650}details{padding:16px 0 10px}footer{font-s
 <button type="button" data-exp="thrusts-add" aria-pressed="false">Both fans are still pushing, so the two thrusts add together and speed the cart up.</button>
 </div>
 <div id="explain-fb" class="fb" role="status"></div>
-<div style="margin-top:10px;display:flex;justify-content:flex-end">
+<div style="margin-top:8px;display:flex;justify-content:flex-end">
 <button type="button" class="link-btn" id="retry-loop">Try again (clear prediction &amp; reset)</button>
 </div>
 </div>
 </section>
 
 <details><summary>Compare rest vs motion</summary><p>Press <b>Reset</b>, then click <b>Balance forces</b> before pressing <b>Run</b> to test balance at rest. Next press <b>Reset</b>, press <b>Run</b> for a couple of seconds, then click <b>Balance forces</b> while moving. Finally, increase <b>Left thrust</b> above <b>Right thrust</b> to see how an opposing resultant slows the cart.</p></details>
+</div>
 <footer>Independent simulation · The camera follows a 4 kg cart on a level track. Marks are 1 m apart. Weight and support balance. Horizontal resistance is ignored. The timer pauses after 12 s.<br>© 2026 J. Liu · All rights reserved.</footer>
 </main>
 <script>
