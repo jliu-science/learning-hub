@@ -2,6 +2,13 @@
 
 A selection of interactive KS3 science and maths activities by Jie. These samples complement school resources and cover selected concepts only.
 
+## Try it online
+
+- [Learning Hub](https://jliu-science.github.io/learning-hub/) — browse the Year 8 science and maths activities.
+- [Coast or stop?](https://jliu-science.github.io/learning-hub/sample/index.html) — try a standalone KS3 physics demo on balanced forces.
+
+Both run in your browser. No installation or sign-in required.
+
 ## Review order
 
 1. Open [Coast or stop?](sample/index.html) directly. It runs offline with no dependencies. Start the cart, balance the forces and compare the velocity with a second run balanced from rest.
