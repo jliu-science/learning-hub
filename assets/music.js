@@ -47,8 +47,8 @@
     $('#splink').value=store.get('sp');
     $('#spgo').onclick=()=>loadSp($('#splink').value.trim(),true);
     $('#splink').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#spgo').click(); });
-    let files=[], idx=0; const audio=$('#mplay');
-    const play=i=>{ idx=i; audio.src=URL.createObjectURL(files[i]); const pr=audio.play(); pr&&pr.catch&&pr.catch(()=>{}); [...$('#mlist').children].forEach((li,k)=>li.classList.toggle('on',k===i)); };
+    let files=[], idx=0, objUrl=null; const audio=$('#mplay');
+    const play=i=>{ idx=i; if(objUrl) URL.revokeObjectURL(objUrl); objUrl=URL.createObjectURL(files[i]); audio.src=objUrl; const pr=audio.play(); pr&&pr.catch&&pr.catch(()=>{}); [...$('#mlist').children].forEach((li,k)=>li.classList.toggle('on',k===i)); };
     $('#mfiles').onchange=e=>{ files=[...e.target.files]; $('#mlist').innerHTML=files.map(f=>`<li>${f.name.replace(/\.[^.]+$/,'').replace(/</g,'&lt;')}</li>`).join(''); [...$('#mlist').children].forEach((li,k)=>li.onclick=()=>play(k)); if(files.length) play(0); };
     audio.onended=()=>{ if(files.length) play((idx+1)%files.length); };
     audio.onplay=()=>fab.classList.add('playing');

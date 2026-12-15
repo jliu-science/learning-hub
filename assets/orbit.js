@@ -1,8 +1,16 @@
 /* Keep the textured planet static. Only the small moons and starlight move. */
 (()=>{
   const scene=document.querySelector('#orbit');
-  const c=scene.querySelector('canvas').getContext('2d');
-  c.scale(2,2);
+  if(!scene) return;
+  const cv=scene.querySelector('canvas');
+  if(!cv) return;
+  const cssW=cv.clientWidth||scene.clientWidth||720;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const scale=Math.min(2,Math.max(.75,(cssW*dpr)/720));
+  cv.width=Math.round(720*scale);
+  cv.height=Math.round(420*scale);
+  const c=cv.getContext('2d');
+  c.scale(scale,scale);
   let seed=728;
   const rand=()=> (seed=seed*16807%2147483647)/2147483647;
   const tau=2*Math.PI;
@@ -60,12 +68,21 @@
   globe(0,0,121,['#edffff','#8ce3fc','#4083ed','#243db6','#0f1541'],true);
   rings(0);
   c.restore();
-  const img=c.getImageData(0,0,1440,840),d=img.data;
-  for(let i=0;i<d.length;i+=4)if(d[i+3]){
-    const n=(rand()-.5)*22;
-    d[i]+=n;d[i+1]+=n;d[i+2]+=n;
+  const tile=document.createElement('canvas');
+  tile.width=tile.height=128;
+  const tc=tile.getContext('2d'), timg=tc.createImageData(128,128), td=timg.data;
+  for(let i=0;i<td.length;i+=4){
+    const v=rand()>.5?255:0;
+    td[i]=td[i+1]=td[i+2]=v;
+    td[i+3]=Math.floor(rand()*16);
   }
-  c.putImageData(img,0,0);
+  tc.putImageData(timg,0,0);
+  c.save();
+  c.setTransform(1,0,0,1,0,0);
+  c.globalCompositeOperation='source-atop';
+  const pat=c.createPattern(tile,'repeat');
+  if(pat){ c.fillStyle=pat; c.fillRect(0,0,cv.width,cv.height); }
+  c.restore();
 
   const motions=[];
   function sprite(x,y,r,background){

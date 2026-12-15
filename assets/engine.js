@@ -28,11 +28,16 @@
     ['organ',/(mouth|gullet|stomach|intestine|rectum|anus|villi|digest|gut|teeth|order|muscle|liver|pancreas)/],['diet',/(nutrient|balanced|diet|pyramid|food)/]
   ];
   /* a topic may bring its own concept colours: TOPIC.tones = {pal:{key:[main,soft,dark]}, rules:[[key,/re/],...]} */
+  let _palTopic=null, _palCache=PAL;
+  function getPal(){
+    if(_palTopic!==TOPIC){ _palTopic=TOPIC; _palCache=(TOPIC&&TOPIC.tones&&TOPIC.tones.pal)?Object.assign({},PAL,TOPIC.tones.pal):PAL; }
+    return _palCache;
+  }
   function tone(text){ const t=String(text).replace(/<[^>]+>/g,'').toLowerCase().slice(0,70);
-    const T=TOPIC&&TOPIC.tones; const rules=T?T.rules:RULES, pal=T?Object.assign({},PAL,T.pal):PAL;
+    const T=TOPIC&&TOPIC.tones; const rules=T?T.rules:RULES, pal=getPal();
     for(const [k,re] of rules) if(re.test(t)) return [...pal[k],k]; return [...PAL.other,'other']; }
   /* toneKey('exo') → colours for that key, if the topic (or base palette) defines it; otherwise null */
-  function toneKey(k){ const pal=Object.assign({},PAL,(TOPIC&&TOPIC.tones&&TOPIC.tones.pal)||{}); return (k&&pal[k])?[...pal[k],k]:null; }
+  function toneKey(k){ const pal=getPal(); return (k&&pal[k])?[...pal[k],k]:null; }
   const vars = c => `--c:${c[0]};--c-soft:${c[1]};--c-dark:${c[2]};--c-tint:${c[1]}55`;
   const icon = (e,c,cls='') => `<span class="ico ${cls}" style="${vars(c)}">${svgIcon(c[3]||'other',cls?30:20)}</span>`;
   const splitIcon = label => { const m=String(label).match(/^(\S+)\s+(.*)$/); return (m && !/[a-z0-9]/i.test(m[1])) ? [m[1],m[2]] : ['',label]; };
@@ -48,8 +53,8 @@
       const mm=/^[a-z]+(-music-.+)$/.exec(k); if(mm) n='lh'+mm[1];
       if(n&&localStorage.getItem(n)===null) localStorage.setItem(n,localStorage.getItem(k)); } }catch(e){}
   const Store = {
-    all(){ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return Store._mem||(Store._mem={}); } },
-    save(d){ try{ localStorage.setItem(KEY,JSON.stringify(d)); }catch(e){ Store._mem=d; } },
+    all(){ try{ const raw=localStorage.getItem(KEY); if(raw===Store._raw&&Store._cache) return Store._cache; Store._raw=raw; Store._cache=JSON.parse(raw)||{}; return Store._cache; }catch(e){ return Store._mem||(Store._mem={}); } },
+    save(d){ try{ const raw=JSON.stringify(d); localStorage.setItem(KEY,raw); Store._raw=raw; Store._cache=d; }catch(e){ Store._mem=d; } },
     stars(id){ return Store.all()[id]||0; },
     setStars(id,n){ const d=Store.all(); if((d[id]||0)<n){ d[id]=n; Store.save(d);} },
     total(prefix){ const d=Store.all(); return Object.keys(d).filter(k=>!prefix||k.startsWith(prefix)).reduce((s,k)=>s+d[k],0); }
@@ -247,22 +252,27 @@
       const ghost=chip.cloneNode(true); ghost.classList.add('ghost'); ghost.style.width=r.width+'px';
       document.body.appendChild(ghost); chip.classList.add('lifted');
       let over=null;
-      let auto=null, lastY=e.clientY;
-      const edge=()=>{ const z=70, v=lastY<z?-(z-lastY)/4:lastY>innerHeight-z?(lastY-innerHeight+z)/4:0; if(v) window.scrollBy(0,v); };
-      const move=ev=>{
-        if(ev.pointerId!==e.pointerId) return;
+      let auto=0, moveRaf=0, lastEv=null, lastY=e.clientY;
+      const edge=()=>{ auto=0; const z=70, v=lastY<z?-(z-lastY)/4:lastY>innerHeight-z?(lastY-innerHeight+z)/4:0; if(v){ window.scrollBy(0,v); auto=requestAnimationFrame(edge); } };
+      const applyMove=ev=>{
         if(!travelled && Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)>6){travelled=true;clearPick();}
-        lastY=ev.clientY; if(travelled&&!auto) auto=setInterval(edge,16); ghost.style.left=(ev.clientX-dx)+'px'; ghost.style.top=(ev.clientY-dy)+'px';
+        lastY=ev.clientY;
+        if(travelled&&!auto&&(lastY<70||lastY>innerHeight-70)) auto=requestAnimationFrame(edge);
+        ghost.style.left=(ev.clientX-dx)+'px'; ghost.style.top=(ev.clientY-dy)+'px';
         const t=document.elementFromPoint(ev.clientX,ev.clientY); const tg=t&&t.closest(targets);
         if(tg!==over){ over&&over.classList.remove('over'); over=tg; over&&over.classList.add('over'); } };
-      const up=ev=>{ if(ev.pointerId!==e.pointerId) return; clearInterval(auto); document.removeEventListener('pointermove',move); document.removeEventListener('pointerup',up); document.removeEventListener('pointercancel',up);
+      const move=ev=>{
+        if(ev.pointerId!==e.pointerId) return;
+        lastEv=ev;
+        if(!moveRaf) moveRaf=requestAnimationFrame(()=>{ moveRaf=0; if(lastEv){ const cur=lastEv; lastEv=null; applyMove(cur); } }); };
+      const up=ev=>{ if(ev.pointerId!==e.pointerId) return; if(auto){ cancelAnimationFrame(auto); auto=0; } if(moveRaf){ cancelAnimationFrame(moveRaf); moveRaf=0; } if(lastEv){ applyMove(lastEv); lastEv=null; } document.removeEventListener('pointermove',move); document.removeEventListener('pointerup',up); document.removeEventListener('pointercancel',up);
         over&&over.classList.remove('over'); chip.classList.remove('lifted');
         if(ev.type==='pointercancel'){ghost.remove();return;}
         if(canTap&&!travelled){ghost.remove();pickItem(chip,targets,onDrop);return;}
         const ok = over ? onDrop(chip,over) : false;
         if(!ok){ const r2=chip.getBoundingClientRect(); ghost.style.transition='left .25s, top .25s'; ghost.style.left=r2.left+'px'; ghost.style.top=r2.top+'px'; setTimeout(()=>ghost.remove(),260); }
         else ghost.remove(); };
-      move(e); document.addEventListener('pointermove',move); document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up);
+      applyMove(e); document.addEventListener('pointermove',move); document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up);
     });
   }
   const nope=c=>{ c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); };
@@ -686,8 +696,10 @@
     setAccent('#0d9488'); header(c,'Wordbank','Key word bank','Every key word in the topic, A to Z. Search for one, or flip through them all.',null,null,null,'book');
     const d=card(); const s=h('input',{class:'search',placeholder:'Search a word…'}); const box=h('div'); d.append(s,box); c.appendChild(d);
     const all=[]; TOPIC.lessons.forEach(l=>l.keywords.forEach(k=>all.push(k))); all.sort((a,b)=>a.word.localeCompare(b.word));
-    const draw=()=>{ const v=norm(s.value); box.innerHTML=''; box.appendChild(flipCards(all.filter(k=>!v||norm(k.word+' '+k.def).includes(v)),true)); };
-    s.oninput=draw; draw();
+    const grid=flipCards(all,true);
+    const items=[...grid.children].map((el,i)=>({el,q:norm(all[i].word+' '+all[i].def)}));
+    box.appendChild(grid);
+    s.oninput=()=>{ const v=norm(s.value); items.forEach(it=>{ it.el.hidden=!!(v&&!it.q.includes(v)); }); };
   }
   function setAccent(c){ const r=document.documentElement.style; r.setProperty('--accent',c); r.setProperty('--accent-soft',c+'1f'); r.setProperty('--accent-ink',c); }
   function route(){

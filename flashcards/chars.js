@@ -37,7 +37,7 @@
     .map(([f,name,col])=>({name,col,img:`img/chars/${f}.jpg`}));
   const SAMPLE=[]; for(let i=0;i<PH.length;i++){ if(CH[i%CH.length]&&i<CH.length) SAMPLE.push(CH[i]); SAMPLE.push(PH[i]); }
   // your own characters from the Picture studio (see-through cut-outs), or the sample set
-  const mine=()=>{ const m=window.Studio&&Studio.chars(); return m?m.map(c=>({name:c.name,col:c.col,img:c.src,cut:true})):null; };
+  const mine=()=>{ const m=window.Studio&&Studio.chars(); return m&&m.length?m.map(c=>({name:c.name,col:c.col,img:c.src,cut:true})):null; };
   const ALL=()=>mine()||SAMPLE;
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const NUDGES=[

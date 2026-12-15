@@ -31,7 +31,7 @@ window.HookeWidgets = (function(){
       end(p){ if(!off) return; const dest=tap&&window.matchMedia('(max-width:960px)').matches&&Math.hypot(p.x-origin.x,p.y-origin.y)<12?tap():null;
         const ok=dest?drop(dest.x,dest.y):drop(p.x-off.x,p.y-off.y); off=null; if(!ok) back(g,home()); }}); }
   function back(g,h){ const m=/translate\(([-\d.]+) ([-\d.]+)\)/.exec(g.getAttribute('transform')||'')||[0,h.x,h.y], x0=+m[1], y0=+m[2], st=performance.now();
-    const run=t=>{ const k=Math.min(1,(t-st)/260), q=1-(1-k)**3; g.setAttribute('transform',`translate(${x0+(h.x-x0)*q} ${y0+(h.y-y0)*q})`); if(k<1) requestAnimationFrame(run); }; requestAnimationFrame(run); }
+    const run=t=>{ if(!g.isConnected) return; const k=Math.min(1,(t-st)/260), q=1-(1-k)**3; g.setAttribute('transform',`translate(${x0+(h.x-x0)*q} ${y0+(h.y-y0)*q})`); if(k<1) requestAnimationFrame(run); }; requestAnimationFrame(run); }
   // damped spring motion of a length value
   function bouncer(get,set,draw){ let v=0, raf=0, target=get();
     const run=()=>{ const x=get(); v=(v+(target-x)*.12)*.82; const nx=Math.abs(target-x)<.01&&Math.abs(v)<.01?target:x+v; set(nx); draw(); raf=nx!==target?requestAnimationFrame(run):0; };
@@ -91,7 +91,7 @@ window.HookeWidgets = (function(){
         +(moved?'':`<text x="${RX+60}" y="${y-18}" font-size="14" font-weight="700" fill="${BLUE}" ${halo}>drag me ↓</text>`); }
     K.svgDrag(ptr,svg,{move(x,y){ if(st!=='read') return; moved=true; reading=Math.max(0,Math.min(25,Math.round((y-TOP)/PX))); drawPtr(); },
       end(){ if(st!=='read'||!moved) return; const L=L0+box().f*PER;
-        if(reading===L){ st='fill'; ptr.innerHTML=''; drawRead(); prompt(); setTimeout(()=>drawCal(true),400); }
+        if(reading===L){ st='fill'; ptr.innerHTML=''; drawRead(); prompt(); setTimeout(()=>{ if(svg.isConnected) drawCal(true); },400); }
         else ban(reading<L?'Too high. Line the pointer up with the <b>blue line at the bottom</b> of the spring.':'Too low. Line the pointer up with the <b>blue line at the bottom</b> of the spring.',true); }});
     // the measured length and the extension sum, beside the spring
     // step 1 result stays on the diagram: where 2 cm per N comes from
@@ -167,7 +167,7 @@ window.HookeWidgets = (function(){
         if(id==='w'){ st='calshow'; setLen(L0+PER); prompt(); setTimeout(()=>{if(svg.isConnected)drawCal(true);},900);
           setTimeout(()=>{ if(!svg.isConnected) return; $('#mfbricks').innerHTML=brick(0); },700);
           setTimeout(()=>{ if(!svg.isConnected) return; found.cal=1; drawCal(); hung=null; back(g,HOME.w); g.style.opacity=.45; setLen(L0); $('#mfbricks').innerHTML=''; st='hang'; prompt(); },3400); }
-        else if(st==='final'){ setLen(L0+box().f*PER); setTimeout(()=>{ st='end'; items.D.querySelector('text:last-child').textContent='4 N'; prompt(); drawSpring(); },900); }
+        else if(st==='final'){ setLen(L0+box().f*PER); setTimeout(()=>{ if(!svg.isConnected) return; st='end'; items.D.querySelector('text:last-child').textContent='4 N'; prompt(); drawSpring(); },900); }
         else { setLen(L0+box().f*PER); st='read'; prompt(); }
         wig(); return true; }}));
     drawSpring(); drawBricks(); drawScale(); prompt();

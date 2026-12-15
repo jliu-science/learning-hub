@@ -22,8 +22,10 @@ window.Kit = (function(){
   function svgDrag(target,svg,cb){
     target.addEventListener('pointerdown',e=>{ if(e.button>0) return; e.preventDefault(); target.setPointerCapture&&target.setPointerCapture(e.pointerId);
       cb.start&&cb.start(pt(svg,e));
-      const mv=ev=>{ const p=pt(svg,ev); cb.move(p.x,p.y); };
-      const up=ev=>{ target.removeEventListener('pointermove',mv); target.removeEventListener('pointerup',up); target.removeEventListener('pointercancel',up); cb.end&&cb.end(pt(svg,ev)); };
+      let raf=0, lastEv=null;
+      const flush=()=>{ raf=0; if(!lastEv) return; const p=pt(svg,lastEv); lastEv=null; cb.move(p.x,p.y); };
+      const mv=ev=>{ lastEv=ev; if(typeof requestAnimationFrame==='function'){ if(!raf) raf=requestAnimationFrame(flush); } else flush(); };
+      const up=ev=>{ if(raf){ cancelAnimationFrame(raf); raf=0; } lastEv=null; target.removeEventListener('pointermove',mv); target.removeEventListener('pointerup',up); target.removeEventListener('pointercancel',up); cb.end&&cb.end(pt(svg,ev)); };
       target.addEventListener('pointermove',mv); target.addEventListener('pointerup',up); target.addEventListener('pointercancel',up); });
   }
   const arrow=(x1,y1,x2,y2,col,w=4,head=10)=>{ const L=Math.hypot(x2-x1,y2-y1); if(L<2) return ''; const ux=(x2-x1)/L, uy=(y2-y1)/L; const hx=x2-ux*head, hy=y2-uy*head;
@@ -108,8 +110,9 @@ window.Kit = (function(){
      t = element to press/drag; o.to = element (or {dx,dy} in px) to show a ghost drag towards; o.tap = show a press only.
      The cue stops as soon as the user touches anything in the widget. ---- */
   function cue(tt,o={}){
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const get=()=>typeof tt==='function'?tt():tt, w=o.watch||get(); if(!w) return; const host=o.host||w.closest('.stage')?.parentNode||document.body;
-    host.dataset.cued='1'; let done=false, chk=0; const bits=[]; const stop=()=>{ done=true; clearInterval(chk); bits.forEach(b=>b.remove()); };
+    host.dataset.cued='1'; let done=false, chk=0, io=null; const bits=[]; const stop=()=>{ done=true; clearInterval(chk); if(io){ io.disconnect(); io=null; } bits.forEach(b=>b.remove()); };
     host.addEventListener('pointerdown',stop,{once:true,capture:true});
     function play(){ const t=get(); if(done||!t||!t.isConnected) return; const r=t.getBoundingClientRect(); if(!r.width) return;
       chk=setInterval(()=>{ if(!w.isConnected||!w.getClientRects().length) stop(); },150); setTimeout(()=>clearInterval(chk),4500);
@@ -129,14 +132,26 @@ window.Kit = (function(){
       h.animate(k,{duration:1700,delay:350,iterations:2,easing:'ease-in-out',fill:'both'}).onfinish=()=>h.remove();
     }
     if(!('IntersectionObserver' in window)) return setTimeout(play,500);
-    const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); setTimeout(play,o.delay||450); } },{threshold:.4});
+    io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); io=null; setTimeout(play,o.delay||450); } },{threshold:.4});
     io.observe(w);
   }
 
   /* ---- guide: keep the control for the NEXT step pulsing (blue glow). pick() returns that element, or null.
      Checked a few times a second, so it follows the widget's own state without changing the widget. ---- */
-  function guide(el,pick){ let cur=null; const id=setInterval(()=>{ if(!el.isConnected){ clearInterval(id); cur&&cur.classList.remove('cue-on'); return; }
-      let t=null; try{ t=pick(); }catch(e){} if(t!==cur){ cur&&cur.classList.remove('cue-on'); cur=t; t&&t.classList.add('cue-on'); } },300); }
+  function guide(el,pick){
+    let cur=null, id=0;
+    const step=()=>{
+      if(!el.isConnected){ stop(); cur&&cur.classList.remove('cue-on'); return; }
+      if(document.hidden) return;
+      let t=null; try{ t=pick(); }catch(e){}
+      if(t!==cur){ cur&&cur.classList.remove('cue-on'); cur=t; t&&t.classList.add('cue-on'); }
+    };
+    const start=()=>{ if(!id&&!document.hidden) id=setInterval(step,300); };
+    const stop=()=>{ if(id){ clearInterval(id); id=0; } document.removeEventListener('visibilitychange',onVis); };
+    const onVis=()=>{ if(!el.isConnected){ stop(); cur&&cur.classList.remove('cue-on'); return; } if(document.hidden){ if(id){ clearInterval(id); id=0; } } else { step(); start(); } };
+    document.addEventListener('visibilitychange',onVis);
+    start();
+  }
   /* ---- callout: move the widget's explanation box(es) to the top of the picture ---- */
   function callout(stage,...nodes){ if(!stage) return; const box=document.createElement('div'); box.className='k-callout';
     nodes.filter(Boolean).forEach(n=>{ n.style.margin='0'; box.appendChild(n); });

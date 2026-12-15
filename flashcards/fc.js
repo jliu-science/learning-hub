@@ -16,9 +16,10 @@
 
   /* ---------- storage ---------- */
   const KEY='lh-flashcards-v1';
-  const load=()=>{ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } };
+  const load=()=>{ try{ const v=JSON.parse(localStorage.getItem(KEY)); return v&&typeof v==='object'&&!Array.isArray(v)?v:{}; }catch(e){ return {}; } };
   const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} };
-  const S = Object.assign({seen:{},plans:{}}, load());
+  const raw=load();
+  const S={ seen:raw.seen&&typeof raw.seen==='object'&&!Array.isArray(raw.seen)?raw.seen:{}, plans:raw.plans&&typeof raw.plans==='object'&&!Array.isArray(raw.plans)?raw.plans:{} };
   const pad=n=>String(n).padStart(2,'0');
   const now=new Date(), TODAY=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
 
@@ -44,7 +45,7 @@
     for(let i=1;i<seq.length;i++) if(seq[i].mode===seq[i-1].mode){ const j=seq.findIndex((c,x)=>x>i&&c.mode!==seq[i].mode&&c.mode!==seq[i-1].mode); if(j>0) [seq[i],seq[j]]=[seq[j],seq[i]]; }
     return seq.map(c=>c.id);
   }
-  if(!S.plans[TODAY]||!S.plans[TODAY].every(id=>ALL.some(c=>c.id===id))){ S.plans[TODAY]=makePlan(); save(); }
+  if(!Array.isArray(S.plans[TODAY])||!S.plans[TODAY].length||!S.plans[TODAY].every(id=>ALL.some(c=>c.id===id))){ S.plans[TODAY]=makePlan(); save(); }
   let cards=S.plans[TODAY].map(id=>ALL.find(c=>c.id===id));
   const initNotYet=()=>new Set(cards.filter(c=>S.seen[c.id]&&S.seen[c.id].ok===false).map(c=>c.id));
   let wasNotYet=initNotYet(), comebacks=new Set();
@@ -243,9 +244,9 @@
     const ta=$('#fctext');
     if(SR) $('#fcmic').onclick=()=>{ const b=$('#fcmic'); if(rec){ stopMic(); return; }
       rec=new SR(); rec.lang='en-GB'; rec.continuous=true; rec.interimResults=true; const base=ta.value?ta.value.trim()+' ':''; let fin='';
-      rec.onresult=e=>{ let int=''; for(let k=e.resultIndex;k<e.results.length;k++){ const t=e.results[k][0].transcript; if(e.results[k].isFinal) fin+=t.trim()+' '; else int+=t; } ta.value=base+fin; $('#fcint').textContent=int; };
-      rec.onerror=e=>{ $('#fcint').textContent=e.error==='not-allowed'?'The microphone is blocked in this browser.':'Could not hear that. Try again.'; };
-      rec.onend=()=>{ rec=null; b.classList.remove('on'); b.querySelector('span').textContent='Speak'; $('#fcint').textContent=''; };
+      rec.onresult=e=>{ let int=''; for(let k=e.resultIndex;k<e.results.length;k++){ const t=e.results[k][0].transcript; if(e.results[k].isFinal) fin+=t.trim()+' '; else int+=t; } ta.value=base+fin; const elInt=$('#fcint'); if(elInt) elInt.textContent=int; };
+      rec.onerror=e=>{ const elInt=$('#fcint'); if(elInt) elInt.textContent=e.error==='not-allowed'?'The microphone is blocked in this browser.':'Could not hear that. Try again.'; };
+      rec.onend=()=>{ rec=null; b.classList.remove('on'); const sp=b.querySelector('span'); if(sp) sp.textContent='Speak'; const elInt=$('#fcint'); if(elInt) elInt.textContent=''; };
       rec.start(); b.classList.add('on'); b.querySelector('span').textContent='Stop'; };
     const pts=c.pts||(c.keys||[]).map(k=>({t:k[0],k}));
     const btn=()=>{ const b=$('#fcshow'); if(b) b.firstChild.textContent=ta.value.trim()&&pts.length?'Submit ':'Show answer '; };
@@ -367,12 +368,15 @@
 
   /* ---------- keys: Space = start / show answer, → next, ← back, G / N rate ---------- */
   document.addEventListener('keydown',e=>{
-    if(e.target.closest&&e.target.closest('textarea,input,select')) return;
-    const c=cards[at];
-    if(e.key===' '||e.key==='Enter'){ e.preventDefault(); if(at<0) start(); else if($('#fcshow')) $('#fcshow').click(); else if($('#fcnext')) next(); }
+    if(e.target.closest&&e.target.closest('textarea,input,select,[contenteditable]')) return;
+    const c=cards[at], k=e.key.toLowerCase();
+    if(e.key===' '||e.key==='Enter'){
+      if(e.target.closest&&e.target.closest('button,a,[role="button"]')) return;
+      e.preventDefault(); if(at<0) start(); else if($('#fcshow')) $('#fcshow').click(); else if($('#fcnext')) next();
+    }
     else if(e.key==='ArrowRight'&&at>=0&&$('#fcnext')) next();
     else if(e.key==='ArrowLeft'&&at>0) go(at-1);
-    else if((e.key==='g'||e.key==='n')&&c&&$('#fcnext')) rate(c,e.key==='g');
+    else if((k==='g'||k==='n')&&c&&$('#fcnext')) rate(c,k==='g');
   });
 
   frame(); intro();

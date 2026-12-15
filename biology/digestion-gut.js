@@ -33,7 +33,7 @@
     const $=s=>el.querySelector(s);
     const path=$('#g-path'), L=path.getTotalLength();
     const R=24;                       // resting radius of the gut
-    let fibre=true, pos=60, n=0, squeeze=null, timer=null, done=false, slip=0;
+    let fibre=true, pos=60, n=0, squeeze=null, timer=null, raf=0, done=false, slip=0;
 
     const pt=s=>{ const a=path.getPointAtLength(Math.max(0,Math.min(L,s))), b=path.getPointAtLength(Math.max(0,Math.min(L,s+1))); const dx=b.x-a.x, dy=b.y-a.y, m=Math.hypot(dx,dy)||1; return {x:a.x,y:a.y,nx:-dy/m,ny:dx/m}; };
     const bolusR=()=>fibre?22:10;
@@ -59,21 +59,23 @@
       $('#g-food').innerHTML = fibre
         ? `<circle cx="${f.x}" cy="${f.y}" r="${br}" fill="url(#gut-meal)" stroke="#8a6a35" stroke-width="2"/>${[[-8,-6],[6,-9],[-2,7],[9,5],[-11,4]].map(([a,b])=>`<path d="M${f.x+a-3} ${f.y+b} l6 -2" stroke="#7c8f3a" stroke-width="2.4" stroke-linecap="round"/>`).join('')}`
         : `<circle cx="${f.x}" cy="${f.y}" r="${br}" fill="#8a6a35" stroke="#5e4622" stroke-width="2"/>`;
-      $('#g-n').textContent=n; $('#g-d').textContent=Math.round((pos-60)/(L-110)*100)+'%';
+      $('#g-n').textContent=n; $('#g-d').textContent=Math.max(0,Math.min(100,Math.round((pos-60)/(L-110)*100)))+'%';
     }
     function once(){
+      if(!el.isConnected){ stop(); return; }
       if(squeeze||done) return; n++;
       const br=bolusR(), start=pos-br-14;
       const step = fibre ? 48 : 12;   // low fibre: little to push against (model setting only)
       slip++;
       const from=pos, t0=performance.now(), dur=520;
       squeeze={at:start,amp:0};
-      const f=now=>{ const t=Math.min(1,(now-t0)/dur);
+      const f=now=>{ if(!el.isConnected||!squeeze){ raf=0; return; }
+        const t=Math.min(1,(now-t0)/dur);
         squeeze.amp=Math.sin(Math.PI*t); squeeze.at=start+ step*t;
         pos=from+step*Math.min(1,t*1.15);
         draw();
-        if(t<1) requestAnimationFrame(f); else { squeeze=null; draw(); after(); } };
-      requestAnimationFrame(f);
+        if(t<1) raf=requestAnimationFrame(f); else { raf=0; squeeze=null; draw(); after(); } };
+      raf=requestAnimationFrame(f);
     }
     function after(){
       const msg=$('#g-msg');
@@ -85,13 +87,15 @@
       if(!fibre && n===10) msg.innerHTML='Hardly moving. With so little fibre there is very little bulk for the muscles to push against. Keep going, or switch to the high-fibre meal and compare.';
       else if(fibre && n===1) msg.innerHTML='The muscles in the gut wall <b>squeeze</b> the food along, a bit like squeezing a tube of toothpaste.';
     }
-    const stop=()=>{ clearInterval(timer); timer=null; $('#g-sq').classList.remove('held'); };
+    const stop=()=>{ clearInterval(timer); timer=null; const b=$('#g-sq'); if(b) b.classList.remove('held'); };
     const sq=$('#g-sq');
     sq.addEventListener('pointerdown',e=>{ e.preventDefault(); once(); sq.classList.add('held'); clearInterval(timer); timer=setInterval(once,560); });
     ['pointerup','pointerleave','pointercancel'].forEach(t=>sq.addEventListener(t,stop));
+    const onBlur=()=>{ if(!el.isConnected){ window.removeEventListener('blur',onBlur); } stop(); };
+    window.addEventListener('blur',onBlur);
     sq.addEventListener('keydown',e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); once(); } });
     el.addEventListener('keydown',e=>{ if(e.key===' '&&e.target.tagName!=='BUTTON'){ e.preventDefault(); once(); } });
-    function reset(){ stop(); pos=60; n=0; slip=0; done=false; squeeze=null; $('#g-msg').innerHTML = fibre
+    function reset(){ stop(); cancelAnimationFrame(raf); raf=0; pos=60; n=0; slip=0; done=false; squeeze=null; $('#g-msg').innerHTML = fibre
       ? 'A meal with plenty of fibre (vegetables, wholemeal bread). Squeeze the muscles to move it along.'
       : 'A meal with very little fibre. Squeeze the muscles and see what happens.'; draw(); }
     el.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ el.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b)); fibre=b.dataset.f==='1'; reset(); });

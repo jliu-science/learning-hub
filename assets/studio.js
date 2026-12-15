@@ -30,14 +30,14 @@
     for(let i=0;i<W;i++){ let run=-1e9; for(let y=0;y<H;y++){ if(tmp[y*W+i]) run=y; wall[y*W+i]=y-run<=r?1:0; } run=1e9; for(let y=H-1;y>=0;y--){ if(tmp[y*W+i]) run=y; if(run-y<=r) wall[y*W+i]=1; } }
     const gone=new Uint8Array(N), st=[];
     for(const p of border) if(!gone[p]&&!wall[p]){ gone[p]=1; st.push(p); }
-    const nbs=p=>{ const px=p%W, py=(p/W)|0, o=[]; if(px>0)o.push(p-1); if(px<W-1)o.push(p+1); if(py>0)o.push(p-W); if(py<H-1)o.push(p+W); return o; };
-    while(st.length){ const p=st.pop(); for(const q of nbs(p)) if(!gone[q]&&!wall[q]){ gone[q]=1; st.push(q); } }
+    const pushNb=(p,fn)=>{ const px=p%W, py=(p/W)|0; if(px>0)fn(p-1); if(px<W-1)fn(p+1); if(py>0)fn(p-W); if(py<H-1)fn(p+W); };
+    while(st.length){ const p=st.pop(); pushNb(p,q=>{ if(!gone[q]&&!wall[q]){ gone[q]=1; st.push(q); } }); }
     // clean the paper halo left round the lines: grow into paper-coloured pixels, at most r steps
-    let front=[]; for(let p=0;p<N;p++) if(gone[p]) for(const q of nbs(p)) if(!gone[q]&&!ink[q]){ front.push(p); break; }
-    for(let s=0;s<r&&front.length;s++){ const nx=[]; for(const p of front) for(const q of nbs(p)) if(!gone[q]&&!ink[q]){ gone[q]=1; nx.push(q); } front=nx; }
+    let front=[]; for(let p=0;p<N;p++) if(gone[p]){ let add=false; pushNb(p,q=>{ if(!gone[q]&&!ink[q]) add=true; }); if(add) front.push(p); }
+    for(let s=0;s<r&&front.length;s++){ const nx=[]; for(let i=0;i<front.length;i++) pushNb(front[i],q=>{ if(!gone[q]&&!ink[q]){ gone[q]=1; nx.push(q); } }); front=nx; }
     for(let p=0;p<N;p++) if(gone[p]) d[p*4+3]=0;
     // soften the cut edge: line pixels next to removed ones that are still close to the paper colour become partly see-through
-    for(let p=0;p<N;p++){ if(gone[p]||d[p*4+3]===0) continue; let nb=false; for(const q of nbs(p)) if(gone[q]){ nb=true; break; } if(!nb) continue;
+    for(let p=0;p<N;p++){ if(gone[p]||d[p*4+3]===0) continue; let nb=false; pushNb(p,q=>{ if(gone[q]) nb=true; }); if(!nb) continue;
       const dd=dist(p); if(dd<T2) d[p*4+3]=Math.round(d[p*4+3]*Math.min(1,Math.max(.15,(Math.sqrt(dd)-tol)/(tol*.7)))); }
     x.putImageData(im,0,0); return c;
   }
@@ -216,7 +216,7 @@
         // a picture that is already see-through needs no background removal
         const d=ctx2(base).getImageData(0,0,base.width,base.height).data; let clear=0; for(let p=3;p<d.length;p+=16) if(d[p]<200) clear++; remove=clear<(d.length/16)*.02;
         rebuild(); render(); };
-      img.onerror=()=>{ err='Sorry, that picture could not be opened.'; render(); };
+      img.onerror=()=>{ URL.revokeObjectURL(url); err='Sorry, that picture could not be opened.'; render(); };
       img.src=url;
     }
     function commit(){

@@ -1766,6 +1766,11 @@ body.studio-v1.maths .snav button.on{background:#142320!important;color:#fff!imp
 }
 .site-copy a,footer:not(.fc-copy) a{color:#185c86}
 
+@media (max-width:900px){
+  .lhead .lhead-row{position:relative}
+  .goals-pop{position:static}
+  .goals-pop .goals-list{left:0;right:0;top:calc(100% + 6px);min-width:0;width:auto;max-width:100%}
+}
 @media (max-width:760px){
   .topbar .wrap{padding:0 14px}
   body.studio-v1 .side,

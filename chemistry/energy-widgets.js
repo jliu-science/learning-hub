@@ -131,7 +131,7 @@ window.EnergyWidgets = (function(){
         else{ dl.textContent=`${d>0?'+':'−'}${Math.abs(d).toFixed(1)} °C ${d>0?'warmer':'cooler'}`; dl.setAttribute('fill',d>0?'#c2410c':'#0369a1'); } }
     };
     const animate=(to,ms,done)=>{ busy=true; const from=T, t0=performance.now();
-      const step=now=>{ const k=Math.min(1,(now-t0)/ms); const e=1-Math.pow(1-k,3); T=from+(to-from)*e; draw(); if(k<1) requestAnimationFrame(step); else { busy=false; done&&done(); } };
+      const step=now=>{ if(!el.isConnected){ busy=false; return; } const k=Math.min(1,(now-t0)/ms); const e=1-Math.pow(1-k,3); T=from+(to-from)*e; draw(); if(k<1) requestAnimationFrame(step); else { busy=false; done&&done(); } };
       requestAnimationFrame(step); };
     const bubbles=on=>{ $('#tbub').innerHTML=on?Array.from({length:14},(_,i)=>`<circle cx="${55+Math.random()*80}" cy="${170+Math.random()*80}" r="${2+Math.random()*3}" fill="#fff" opacity=".8"><animate attributeName="cy" from="${250}" to="${152}" dur="${1+Math.random()*1.4}s" repeatCount="indefinite" begin="${Math.random()}s"/></circle>`).join(''):''; };
     const predBtns=[...el.querySelectorAll('#tpred [data-g]')];
@@ -333,18 +333,18 @@ window.EnergyWidgets = (function(){
         <div class="row" style="margin-top:10px"><button class="btn" id="bnext" style="display:none"></button><button class="btn ghost small" id="breset">Start again</button></div>
       </div>
       <div class="stage"><svg viewBox="0 0 680 432" id="bsvg" aria-label="Energy level diagram: breaking and making bonds"></svg></div></div>`;
-    const $=s=>el.querySelector(s), svg=$('#bsvg');
+    const $=s=>el.querySelector(s), svg=$('#bsvg'); let runId=0;
     const atomSvg=(a,key)=>`<defs><radialGradient id="reaction-atom-${key}" cx=".3" cy=".24" r=".8"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".4" stop-color="${a==='H'?'#fff':R.xc}"/><stop offset="1" stop-color="${a==='H'?'#b7c7d5':R.xc}"/></radialGradient></defs><circle r="17" fill="url(#reaction-atom-${key})" stroke="${INK}" stroke-width="1.5"/><path d="M-11-7q4-7 11-6" fill="none" stroke="#fff" stroke-width="1.5" opacity=".55"/><text y="6" text-anchor="middle" font-size="17" font-weight="700" fill="${a==='H'?INK:R.xt}">${a}</text>`;
     const place=()=>atoms.forEach(a=>a.el.setAttribute('transform',`translate(${a.x},${a.y})`));
-    const moveTo=(pos,ms,done)=>{ const from=atoms.map(a=>[a.x,a.y]); tween(ms,e=>{ atoms.forEach((a,i)=>{ a.x=from[i][0]+(pos[i][0]-from[i][0])*e; a.y=from[i][1]+(pos[i][1]-from[i][1])*e; }); place(); },done); };
+    const moveTo=(pos,ms,done)=>{ const my=runId, from=atoms.map(a=>[a.x,a.y]); tween(ms,e=>{ if(my!==runId||!el.isConnected) return; atoms.forEach((a,i)=>{ a.x=from[i][0]+(pos[i][0]-from[i][0])*e; a.y=from[i][1]+(pos[i][1]-from[i][1])*e; }); place(); },()=>{ if(my===runId&&el.isConnected&&done) done(); }); };
     const slot=(cx,cy,need,i)=>`<g class="bslot" data-need="${need}" data-i="${i}" transform="translate(${cx},${cy})"><rect x="-35" y="-18" width="70" height="36" rx="2" fill="#fff" stroke="${MUTED}" stroke-dasharray="4 3" stroke-width="1.5"/><text y="7" text-anchor="middle" font-size="21" class="mono" fill="${MUTED}">?</text><line x1="0" y1="18" x2="0" y2="26" stroke="${MUTED}" stroke-width="1.5"/></g>`;
     const level=(x1,x2,y,lbl)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${INK}" stroke-width="4"/><text x="${(x1+x2)/2}" y="${y+22}" text-anchor="middle" font-size="16" fill="${MUTED}">${lbl.split('|').map((t,i)=>`<tspan x="${(x1+x2)/2}" dy="${i?19:0}">${t}</tspan>`).join('')}</text>`;
-    const grow=(id,x,y1,y2,col,done)=>tween(800,e=>{ $(id).innerHTML=K.arrow(x,y1,x,y1+(y2-y1)*e,col,4,11); },done);
+    const grow=(id,x,y1,y2,col,done)=>{ const my=runId; tween(800,e=>{ if(my!==runId||!el.isConnected) return; const t=$(id); if(t) t.innerHTML=K.arrow(x,y1,x,y1+(y2-y1)*e,col,4,11); },()=>{ if(my===runId&&el.isConnected&&done) done(); }); };
     const fade=(g,html)=>{ g.insertAdjacentHTML('beforeend',`<g class="fadein">${html}</g>`); };
     function setStep(s){ step=s; filled=0; vals=[];
       el.querySelectorAll('#bsteps li').forEach((li,i)=>{ li.classList.toggle('on',i===s); li.classList.toggle('done',i<s); });
       $('#bnext').style.display='none'; }
-    function setup(k){ k0=k; R=RXN[k]; busy=false; IN=R.hh+R.xx; OUT=2*R.hx; yR=TOP+IN*S; yP=TOP+OUT*S;
+    function setup(k){ runId++; k0=k; R=RXN[k]; busy=false; IN=R.hh+R.xx; OUT=2*R.hx; yR=TOP+IN*S; yP=TOP+OUT*S;
       $('#btab').innerHTML=[['H–H',R.hh],[`${R.X}–${R.X}`,R.xx],[`H–${R.X}`,R.hx]].map(([b,v])=>`<tr><td>${b}</td><td><span class="chip vchip" data-b="${b}" data-v="${v}">${v}</span></td></tr>`).join('');
       el.querySelectorAll('.vchip').forEach(c=>Engine.drag(c,{targets:'.bslot',onDrop:drop}));
       svg.innerHTML=`<defs><marker id="bah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${INK}"/></marker></defs>
@@ -374,8 +374,8 @@ window.EnergyWidgets = (function(){
       if(step===1){ const p=atoms.map(a=>[a.x,a.y]); const h=i===0?0:1, x=i===0?2:3; const c=i===0?280:375; p[h]=[c-13,TOP-24]; p[x]=[c+13,TOP-24]; busy=true; moveTo(p,350,()=>{ busy=false; if(filled===2) made(); }); }
       else if(filled===2) broken();
       return true; }
-    function broken(){ busy=true;
-      setTimeout(()=>{ $('#bsl').innerHTML=''; $('#blv').insertAdjacentHTML('beforeend',level(205,432,TOP,'separate atoms'));
+    function broken(){ const my=runId; busy=true;
+      setTimeout(()=>{ if(my!==runId||!el.isConnected) return; $('#bsl').innerHTML=''; $('#blv').insertAdjacentHTML('beforeend',level(205,432,TOP,'separate atoms'));
         moveTo([[250,TOP-24],[295,TOP-24],[345,TOP-24],[390,TOP-24]],900); grow('#bup',205,yR,TOP+2,BL,()=>{
           fade($('#blbl'),`<text x="214" y="${TOP+44}" font-size="16" fill="${BL}">bonds broken: energy in</text><text x="214" y="${TOP+66}" font-size="20" font-weight="700" class="mono" fill="${BL}">${IN} kJ/mol</text>`);
           busy=false; $('#btxt').innerHTML=`The molecules have split into separate atoms. That took in <b style="color:${BL}">${IN} kJ/mol</b>, so the atoms are now <b>higher</b> in energy.`;
@@ -384,8 +384,8 @@ window.EnergyWidgets = (function(){
       moveTo([[261,TOP-24],[356,TOP-24],[299,TOP-24],[394,TOP-24]],600,()=>{ busy=false;
         $('#bsl').innerHTML=slot(280,TOP-74,`H–${R.X}`,0)+slot(375,TOP-74,`H–${R.X}`,1); });
       $('#btxt').innerHTML=`Now the atoms join up in a new way to make 2H${R.X}. <b style="color:${RED}">Making bonds gives OUT energy.</b><br>2H${R.X} means two molecules, so there are <b>two</b> H–${R.X} bonds to make.<br>Drag <b>${R.hx}</b> into <b>both</b> <b>?</b> boxes.`; }
-    function made(){ busy=true;
-      setTimeout(()=>{ $('#bsl').innerHTML=''; const y=yP-24;
+    function made(){ const my=runId; busy=true;
+      setTimeout(()=>{ if(my!==runId||!el.isConnected) return; $('#bsl').innerHTML=''; const y=yP-24;
         $('#blv').insertAdjacentHTML('beforeend',level(432,655,yP,`products: 2H${R.X}`));
         moveTo([[492,y],[567,y],[518,y],[593,y]],900); grow('#bdn',432,TOP,yP-2,RED,()=>{
           fade($('#blbl'),`<text x="424" y="${TOP+98}" text-anchor="end" font-size="16" fill="${RED}">bonds made: energy out</text><text x="424" y="${TOP+120}" text-anchor="end" font-size="20" font-weight="700" class="mono" fill="${RED}">${OUT} kJ/mol</text>`);
@@ -457,7 +457,7 @@ window.EnergyWidgets = (function(){
             if(b0.s>=b0.T){ b0.broken=true; total+=b0.e; broke.push(b0); a.free=!B.some(b=>!b.broken&&(b.i===k||b.j===k)); burst(svg.parentNode,'0 0 520 350',(a.x+other(b0).x)/2,(a.y+other(b0).y)/2,BL,'energy in'); b0=null; calc(true); note(); } }
             redraw(); },
           end(){ if(b0&&!b0.broken){ const bb=b0, o=other(bb), ux=a.x-o.x, uy=a.y-o.y, L=Math.hypot(ux,uy)||1, fx=a.x, fy=a.y, tx=o.x+ux/L*bb.L, ty=o.y+uy/L*bb.L;
-              if(bb.s>4) setTimeout(()=>{ const g=svg.querySelector('#pnote'); g.innerHTML=`<rect x="12" y="38" width="404" height="44" fill="#fff" stroke="${MUTED}" stroke-dasharray="4 3"/><text x="22" y="56" font-size="14" font-weight="700">Not enough energy</text><text x="22" y="74" font-size="13">The bond pulled the atom back. Pull further.</text>`; clearTimeout(g._t); g._t=setTimeout(()=>{ g._t=0; g.innerHTML=''; },2500); },320);
+              if(bb.s>4) setTimeout(()=>{ if(!svg.isConnected) return; const g=svg.querySelector('#pnote'); if(!g) return; g.innerHTML=`<rect x="12" y="38" width="404" height="44" fill="#fff" stroke="${MUTED}" stroke-dasharray="4 3"/><text x="22" y="56" font-size="14" font-weight="700">Not enough energy</text><text x="22" y="74" font-size="13">The bond pulled the atom back. Pull further.</text>`; clearTimeout(g._t); g._t=setTimeout(()=>{ g._t=0; if(g.isConnected) g.innerHTML=''; },2500); },320);
               tween(300,e=>{ a.x=fx+(tx-fx)*e; a.y=fy+(ty-fy)*e; bb.s=Math.max(0,Math.hypot(a.x-o.x,a.y-o.y)-bb.L); redraw(); },()=>{ bb.s=0; redraw(); }); } } }); });
       // moving start cue on the right-most outside atom
       const ci=A.reduce((m,a,i)=>a.drag&&(m<0||a.x>A[m].x)?i:m,-1), ca=A[ci], ux0=ca.x-CX, uy0=ca.y-CY, L0=Math.hypot(ux0,uy0)||1, ux=ux0/L0, uy=uy0/L0;
@@ -547,7 +547,7 @@ window.EnergyWidgets = (function(){
     function setup(){ t1=0; t2=0; nIn=0; nOut=0; cmp=0; pos=POS.R.map(p=>[...p]); setStep(0); $('#mq').innerHTML='';
       $('#mtxt').innerHTML='Step 1: break the bonds'; draw(); }
     function brokeAll(){ $('#mtxt').innerHTML='All bonds broken';
-      setTimeout(()=>{ if(step!==0||t1<1) return; setStep(1); $('#mtxt').innerHTML='Step 2: make new bonds'; draw(); },900); }
+      setTimeout(()=>{ if(!el.isConnected||step!==0||t1<1) return; setStep(1); $('#mtxt').innerHTML='Step 2: make new bonds'; draw(); },900); }
     function madeAll(){ $('#mtxt').innerHTML='All new bonds made';
       $('#mnext').textContent='Next: compare →'; $('#mnext').style.display=''; $('#mnext').onclick=compare; }
     function compare(){ setStep(2); draw(); $('#mtxt').innerHTML='Step 3: compare';

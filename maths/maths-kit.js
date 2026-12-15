@@ -29,8 +29,8 @@
     return { svg, draw(html){ layer.innerHTML=html; },
       onDrag(fn){ svg.addEventListener('pointerdown',e=>{
         const t=e.target.closest('[data-h]'); if(!t) return; e.preventDefault(); const name=t.dataset.h; svg.classList.add('dragging');
-        const pt=ev=>new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse());
-        const mv=ev=>{ const p=pt(ev); fn(name,p.x,p.y); };
+        const pt=ev=>{ const ctm=svg.getScreenCTM(); return ctm?new DOMPoint(ev.clientX,ev.clientY).matrixTransform(ctm.inverse()):null; };
+        const mv=ev=>{ const p=pt(ev); if(p) fn(name,p.x,p.y); };
         const up=()=>{ removeEventListener('pointermove',mv); removeEventListener('pointerup',up); removeEventListener('pointercancel',up); svg.classList.remove('dragging'); fn(name,null,null,true); };
         addEventListener('pointermove',mv); addEventListener('pointerup',up); addEventListener('pointercancel',up);
       }); return this; } };
@@ -127,13 +127,13 @@
   const fr=(n,d)=>d===1?`${n}`:`<span class="fr"><i>${n}</i><i>${d}</i></span>`;
   const mixed=(n,d)=>{ const w=Math.floor(n/d), r=n%d; return w&&r?`${w}${fr(r,d)}`:w?`${w}`:fr(r,d); };
   /* "3/4", "1 2/3", "2", "0.5" → {n,d,form:'frac'|'mixed'|'int'|'dec'} or null */
-  function parseFrac(s){ s=String(s).trim().replace(/\s+/g,' ');
-    let m=s.match(/^(-?\d+) (\d+) ?\/ ?(\d+)$/); if(m&&+m[3]) return {n:+m[1]*+m[3]+(+m[1]<0?-1:1)*+m[2],d:+m[3],form:'mixed',fn:+m[2],fd:+m[3]};
+  function parseFrac(s){ s=String(s).replace(/[−–]/g,'-').trim().replace(/\s+/g,' ');
+    let m=s.match(/^(-?)(\d+) (\d+) ?\/ ?(\d+)$/); if(m&&+m[4]) return {n:(m[1]?-1:1)*(+m[2]*+m[4]+ +m[3]),d:+m[4],form:'mixed',fn:+m[3],fd:+m[4]};
     m=s.match(/^(-?\d+) ?\/ ?(\d+)$/); if(m&&+m[2]) return {n:+m[1],d:+m[2],form:'frac',fn:+m[1],fd:+m[2]};
     m=s.match(/^-?\d+$/); if(m) return {n:+s,d:1,form:'int'};
-    m=s.match(/^-?\d*\.\d+$/); if(m){ const k=s.split('.')[1].length, d=Math.pow(10,k); return {n:Math.round(parseFloat(s)*d),d,form:'dec'}; }
+    m=s.match(/^-?\d*\.\d+$/); if(m){ const k=s.split('.')[1].length, d=Math.pow(10,k); if(!Number.isFinite(d)) return null; return {n:Math.round(parseFloat(s)*d),d,form:'dec'}; }
     return null; }
-  function parseNum(s){ s=String(s).trim().replace(/,/g,'').replace(/\s+/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s); }
+  function parseNum(s){ s=String(s).replace(/[−–]/g,'-').trim().replace(/,/g,'').replace(/\s+/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s); }
   function checkNum(val,q){
     if(!Number.isFinite(val)) return 'bad';
     const dp=Number.isInteger(q.dp)?q.dp:null;

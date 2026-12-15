@@ -38,9 +38,11 @@
     async function digest(st,k){
       const m=MOL[k]; st.classList.add('busy');
       st.querySelectorAll('.cut').forEach(c=>c.classList.add('show')); await sleep(700);
+      if(!st.isConnected) return;
       st.querySelectorAll('.pc').forEach(g=>{ g.style.transform=`translate(${g.dataset.dx}px,${g.dataset.dy}px) rotate(${g.dataset.r}deg)`; });
       st.querySelectorAll('.cut').forEach(c=>c.classList.remove('show'));
       await sleep(900);
+      if(!st.isConnected) return;
       st.classList.remove('busy'); st.classList.add('done');
       st.querySelector('.eb-state').textContent='digested';
       st.querySelector('.eb-out').innerHTML=`<p><b>${m.enz}</b> breaks it down into <b>${m.prod}</b>.</p><p class="eb-where">${m.where}</p>`;
@@ -79,23 +81,25 @@
       lipase=true; const big=svg.querySelector('#bl-big'); big.style.transition='r 3s'; big.setAttribute('r',80);
       note('Lipase works, but one big drop is harder to digest');
       msg.innerHTML='<b>Lipase</b> starts to break the lipid into <b>fatty acids</b> and <b>glycerol</b>, but one big drop is <b>harder</b> for lipase to work on. Now add <b>bile</b>.';
-      for(const [i,ang] of [-2.6,-1.2,.9,2.6].entries()){ await sleep(700); if(bile) return;
+      for(const [i,ang] of [-2.6,-1.2,.9,2.6].entries()){ await sleep(700); if(bile||!svg.isConnected) return;
         svg.insertAdjacentHTML('beforeend', prod(300+Math.cos(ang)*98, 115+Math.sin(ang)*88, i)); }
     }
     async function addBile(){
       bile=true; const big=svg.querySelector('#bl-big'); big.style.transition='r .6s, opacity .6s'; big.setAttribute('r',40); big.style.opacity=0;
       await sleep(300);
+      if(!svg.isConnected) return;
       svg.insertAdjacentHTML('beforeend', drops.map((d,i)=>`<g class="bl-d" style="transform:translate(${300-d.x}px,${115-d.y}px) scale(.3)"><circle cx="${d.x}" cy="${d.y}" r="${d.r}" fill="url(#bile-oil)" stroke="#a88a1d" stroke-width="2"/></g>`).join(''));
-      await sleep(30); svg.querySelectorAll('.bl-d').forEach(g=>g.style.transform='');
+      await sleep(30); if(!svg.isConnected) return; svg.querySelectorAll('.bl-d').forEach(g=>g.style.transform='');
       note('Bile: small droplets, easier for lipase');
       msg.innerHTML='<b>Bile</b>, a substance made in the <b>liver</b>, breaks the lipids into <b>small droplets</b>. These are easier for lipase to work on.'+(lipase?'':' Now add lipase.');
-      if(lipase){ await sleep(900); addLipase(); }
+      if(lipase){ await sleep(900); if(!svg.isConnected) return; addLipase(); }
     }
     async function addLipase(){
       lipase=true; done=true;
       svg.querySelectorAll('.bl-d').forEach((g,i)=>{ const d=drops[i]; g.style.transition='opacity .5s'; g.style.opacity=0;
-        setTimeout(()=>svg.insertAdjacentHTML('beforeend', prod(d.x,d.y,i)), 350+i*40); });
+        setTimeout(()=>{ if(svg.isConnected) svg.insertAdjacentHTML('beforeend', prod(d.x,d.y,i)); }, 350+i*40); });
       await sleep(1100);
+      if(!svg.isConnected) return;
       note('Small droplets digested quickly');
       msg.innerHTML='<b>Lipase</b> breaks the lipids down into <b>fatty acids</b> (green) and <b>glycerol</b> (yellow). This happens in the <b>small intestine</b>. Small droplets are easier for lipase to work on, so with bile the lipid is digested more easily.';
     }

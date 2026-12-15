@@ -21,15 +21,26 @@
   const TAU=Math.PI*2;
   const artCache={};
   function makeRand(seed){ let s=seed; return ()=>(s=s*16807%2147483647)/2147483647; }
-  function addGrain(ctx,w,h,seed,amp=14){
-    const rand=makeRand(seed), img=ctx.getImageData(0,0,w,h), p=img.data;
-    for(let i=0;i<p.length;i+=4) if(p[i+3]>16){
-      const n=(rand()-.5)*amp;
-      p[i]=Math.max(0,Math.min(255,p[i]+n));
-      p[i+1]=Math.max(0,Math.min(255,p[i+1]+n));
-      p[i+2]=Math.max(0,Math.min(255,p[i+2]+n));
+  let grainPat=null;
+  function getGrainTile(){
+    if(grainPat) return grainPat;
+    const g=document.createElement('canvas'); g.width=g.height=64;
+    const gx=g.getContext('2d'), im=gx.createImageData(64,64), p=im.data, rand=makeRand(728);
+    for(let i=0;i<p.length;i+=4){
+      const v=rand()>.5?255:0;
+      p[i]=p[i+1]=p[i+2]=v;
+      p[i+3]=Math.floor(rand()*13);
     }
-    ctx.putImageData(img,0,0);
+    gx.putImageData(im,0,0);
+    return (grainPat=g);
+  }
+  function addGrain(ctx,w,h){
+    ctx.save();
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.globalCompositeOperation='source-atop';
+    const pat=ctx.createPattern(getGrainTile(),'repeat');
+    if(pat){ ctx.fillStyle=pat; ctx.fillRect(0,0,w,h); }
+    ctx.restore();
   }
   function drawStar(ctx,x,y,r,col){
     ctx.save(); ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x,y-r);

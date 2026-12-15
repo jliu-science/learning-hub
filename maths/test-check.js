@@ -4,8 +4,10 @@
   const TC=window.TC, U=TC.util, $=(s,el=document)=>el.querySelector(s);
   const SET=6;
   const KEY='lh-maths-testcheck-v1';
-  const load=()=>{ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } };
-  let S=load(); S.rate=S.rate||{}; S.best=S.best||{};
+  const load=()=>{ try{ const v=JSON.parse(localStorage.getItem(KEY)); return v&&typeof v==='object'&&!Array.isArray(v)?v:{}; }catch(e){ return {}; } };
+  let S=load();
+  S.rate=S.rate&&typeof S.rate==='object'&&!Array.isArray(S.rate)?S.rate:{};
+  S.best=S.best&&typeof S.best==='object'&&!Array.isArray(S.best)?S.best:{};
   const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} };
   const ALL=[]; TC.groups.forEach((g,gi)=>g.topics.forEach((t,ti)=>{ t.group=g; t.code=g.code+(ti+1); ALL.push(t); }));
   const byId=id=>ALL.find(t=>t.id===id);
@@ -27,7 +29,7 @@
     if(m&&+m[4]){ const w=+m[2], n=+m[3], d=+m[4]; return {n:(m[1]?-1:1)*(w*d+n),d,form:'mixed',low:U.gcd(n,d)===1&&n<d}; }
     m=s.match(/^(-?\d+) ?\/ ?(-?\d+)$/); if(m&&+m[2]){ return {n:+m[1],d:+m[2],form:'frac',low:U.gcd(+m[1],+m[2])===1}; }
     if(/^-?\d+$/.test(s)) return {n:+s,d:1,form:'int',low:true};
-    if(/^-?\d*\.\d+$/.test(s)){ const k=s.split('.')[1].length, d=Math.pow(10,k); return {n:Math.round(parseFloat(s)*d),d,form:'dec',low:true}; }
+    if(/^-?\d*\.\d+$/.test(s)){ const k=s.split('.')[1].length, d=Math.pow(10,k); if(!Number.isFinite(d)) return null; return {n:Math.round(parseFloat(s)*d),d,form:'dec',low:true}; }
     return null; }
   const supMap={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'};
   function parsePoly(raw,v){

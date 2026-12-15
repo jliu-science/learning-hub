@@ -50,6 +50,7 @@
 
     function draw(){
       const dpr = window.devicePixelRatio||1, w = cv.clientWidth, hpx = w*VH/VW;
+      if(!w) return;
       if(cv.width !== Math.round(w*dpr)){ cv.width = Math.round(w*dpr); cv.height = Math.round(hpx*dpr); }
       ctx.setTransform(cv.width/VW,0,0,cv.height/VH,0,0);
       ctx.clearRect(0,0,VW,VH);
@@ -137,12 +138,13 @@
     function loop(){
       cancelAnimationFrame(raf);
       const tick = () => {
+        if(!el.isConnected){ raf = 0; return; }
         t += (target - t)*0.12; if(Math.abs(target-t) < .002) t = target;
         if(running) step();
         draw(); stats();
         const busy = parts.some(p=>p.state==='free'||p.state==='in');
         if(running && !busy && !parts.length){ running = false; finish(); }
-        if(running || t !== target || parts.length) raf = requestAnimationFrame(tick);
+        if(running || t !== target || parts.length) raf = requestAnimationFrame(tick); else raf = 0;
       };
       raf = requestAnimationFrame(tick);
     }
@@ -160,7 +162,8 @@
     $('#vx-go').onclick = () => { if(running) return; released = 0; absorbed = 0; lost = 0; $('#vx-go').textContent = 'Food moving…';
       $('#vx-msg').textContent = 'Watch the small nutrient molecules. Any that touch the wall are absorbed and carried into the blood.'; release(); };
     $('#vx-cap').onclick = () => { caps = !caps; $('#vx-cap').textContent = caps ? 'Hide capillaries' : 'Show capillaries'; draw(); };
-    window.addEventListener('resize', draw);
-    requestAnimationFrame(()=>{ draw(); stats(); });
+    const onResize = () => { if(!el.isConnected){ window.removeEventListener('resize', onResize); return; } draw(); };
+    window.addEventListener('resize', onResize);
+    requestAnimationFrame(()=>{ if(el.isConnected){ draw(); stats(); } });
   };
 })();

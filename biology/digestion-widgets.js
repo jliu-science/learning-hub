@@ -77,28 +77,28 @@ window.DigestionWidgets = (function(){
       const nut = test.id==='paper' ? 'lipid' : test.id;
       const positive = !!food.has[nut];
       if(test.paper){
-        $('#paper').style.opacity=1; $('#res').textContent=test.steps[0]; await sleep(1300);
-        $('#res').textContent=test.steps[1]; if(positive) $('#spot').style.opacity=1; await sleep(1500);
+        $('#paper').style.opacity=1; $('#res').textContent=test.steps[0]; await sleep(1300); if(el.isConnected===false) return;
+        $('#res').textContent=test.steps[1]; if(positive) $('#spot').style.opacity=1; await sleep(1500); if(el.isConnected===false) return;
       } else {
-        $('#res').textContent='Sample ready in the test tube…'; await sleep(900);
+        $('#res').textContent='Sample ready in the test tube…'; await sleep(900); if(el.isConnected===false) return;
         const drop=$('#drop'); drop.setAttribute('fill',test.start);
         $('#res').textContent=test.steps[0];
-        for(let i=0;i<3;i++){ drop.setAttribute('cy',-10); drop.animate([{transform:'translateY(0)'},{transform:'translateY(130px)'}],{duration:450,easing:'ease-in'}); await sleep(470); }
+        for(let i=0;i<3;i++){ drop.setAttribute('cy',-10); drop.animate([{transform:'translateY(0)'},{transform:'translateY(130px)'}],{duration:450,easing:'ease-in'}); await sleep(470); if(el.isConnected===false) return; }
         $('#liquid').style.fill = mix(test.start);
-        await sleep(900);
+        await sleep(900); if(el.isConnected===false) return;
         for(const step of test.steps.slice(1,-1)){
           $('#res').textContent=step;
-          if(test.heat){ $('#bath').setAttribute('opacity',.9); bub.setAttribute('opacity',1); await sleep(1800); }
-          else if(test.cloudy) await sleep(1200);
+          if(test.heat){ $('#bath').setAttribute('opacity',.9); bub.setAttribute('opacity',1); await sleep(1800); if(el.isConnected===false) return; }
+          else if(test.cloudy){ await sleep(1200); if(el.isConnected===false) return; }
           else {
             // Show the second reagent being added before revealing the Biuret result.
             drop.setAttribute('fill','#e9f4fb');
-            for(let i=0;i<3;i++){ drop.setAttribute('cy',-10); drop.animate([{transform:'translateY(0)'},{transform:'translateY(130px)'}],{duration:450,easing:'ease-in'}); await sleep(470); }
+            for(let i=0;i<3;i++){ drop.setAttribute('cy',-10); drop.animate([{transform:'translateY(0)'},{transform:'translateY(130px)'}],{duration:450,easing:'ease-in'}); await sleep(470); if(el.isConnected===false) return; }
           }
         }
         $('#res').textContent=test.steps[test.steps.length-1];
         if(positive){ if(test.cloudy) $('#cloud').style.opacity=.85; else $('#liquid').style.fill=test.pos; }
-        await sleep(1500);
+        await sleep(1500); if(el.isConnected===false) return;
       }
       const txt = positive ? test.posTxt : test.negTxt;
       const note = test.paper ? '<br><span class="hint">Use filter paper for a <b>solid</b> piece of food. For a food solution, use the <b>ethanol</b> test.</span>' : '';

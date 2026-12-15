@@ -88,21 +88,22 @@ window.MagnetWidgets = (function(){
     function marksDraw(){ $('#cpmarks').innerHTML=marks.map(([x,y])=>{ const [fx,fy]=field(x,y); return `<g transform="translate(${x} ${y}) rotate(${Math.atan2(fy,fx)*180/Math.PI})"><path d="M-12 0 L10 0" stroke="${INK}" stroke-width="2"/><path d="M12 0 L4 -5 L4 5Z" fill="${NC}"/></g>`; }).join(''); }
     K.svgDrag($('#cpc'),$('#cpsvg'),{move(x,y){ if(mode) return; cx=Math.max(30,Math.min(590,x)); cy=Math.max(30,Math.min(290,y)); if(inMag(cx,cy)) cy=cy<160?110:210; readout(cx,cy); nudge(); paintC(); },end(){ if(mode) return; marks.push([cx,cy]); marksDraw(); text(); }});
     // iron filings: sprinkle them (they land at random), then they turn to line up with the field
-    let fil=[];
-    function sprinkle(){ fil=[]; let tries=0; while(fil.length<700&&tries<20000){ tries++; const x=Math.random()*620, y=Math.random()*320; if(inMag(x,y)) continue; const m=field(x,y)[2]; if(Math.random()>Math.min(1,.12+Math.sqrt(m/0.0004))) continue; fil.push({x,y,a:Math.random()*180,t:Math.atan2(field(x,y)[1],field(x,y)[0])*180/Math.PI}); }
-      setFL(false); drawFil(0); $('#cpv').innerHTML='The filings land in random directions…'; setTimeout(()=>{ if(el.isConnected&&mode) tap(); },500); }
+    let fil=[], filRun=0, filRaf=0;
+    function stopFil(){ filRun++; cancelAnimationFrame(filRaf); filRaf=0; }
+    function sprinkle(){ stopFil(); const myRun=filRun; fil=[]; let tries=0; while(fil.length<700&&tries<20000){ tries++; const x=Math.random()*620, y=Math.random()*320; if(inMag(x,y)) continue; const m=field(x,y)[2]; if(Math.random()>Math.min(1,.12+Math.sqrt(m/0.0004))) continue; fil.push({x,y,a:Math.random()*180,t:Math.atan2(field(x,y)[1],field(x,y)[0])*180/Math.PI}); }
+      setFL(false); drawFil(0); $('#cpv').innerHTML='The filings land in random directions…'; setTimeout(()=>{ if(el.isConnected&&mode&&myRun===filRun) tap(myRun); },500); }
     function drawFil(k){ $('#cpfil').innerHTML=fil.map(f=>{ let d=((f.t-f.a+540)%360)-180; if(d>90) d-=180; if(d<-90) d+=180; const a=f.a+d*k; return `<line x1="-4.5" y1="0" x2="4.5" y2="0" stroke="#3f3a32" stroke-width="1.6" stroke-linecap="round" transform="translate(${f.x.toFixed(1)} ${f.y.toFixed(1)}) rotate(${a.toFixed(1)})"/>`; }).join(''); }
-    function tap(){ if(!fil.length) sprinkle(); const st=performance.now();
-      const run=t=>{ const k=Math.min(1,(t-st)/1400); drawFil(1-(1-k)**3); if(k<1&&el.isConnected) requestAnimationFrame(run); else { setFL(true); $('#cpv').innerHTML='The <b>iron filings</b> line up with the <b>magnetic field</b>. The <b>magnetic field lines</b> go from the <b>north pole</b> to the <b>south pole</b>. Where the lines are <b>closer together</b>, the field is <b>stronger</b>.'; } }; requestAnimationFrame(run); }
-    function setFL(v){ const g=$('#cpfl'); g.innerHTML=v?lines():''; g.style.opacity=0; if(v) requestAnimationFrame(()=>requestAnimationFrame(()=>g.style.opacity=1)); $('#cplt').textContent=v?'Hide field lines':'Show field lines'; }
+    function tap(myRun=filRun){ if(!fil.length){ sprinkle(); return; } cancelAnimationFrame(filRaf); const st=performance.now();
+      const run=t=>{ if(!el.isConnected||!mode||myRun!==filRun){ filRaf=0; return; } const k=Math.min(1,(t-st)/1400); drawFil(1-(1-k)**3); if(k<1) filRaf=requestAnimationFrame(run); else { filRaf=0; setFL(true); $('#cpv').innerHTML='The <b>iron filings</b> line up with the <b>magnetic field</b>. The <b>magnetic field lines</b> go from the <b>north pole</b> to the <b>south pole</b>. Where the lines are <b>closer together</b>, the field is <b>stronger</b>.'; } }; filRaf=requestAnimationFrame(run); }
+    function setFL(v){ const g=$('#cpfl'); if(!g) return; g.innerHTML=v?lines():''; g.style.opacity=0; if(v) requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(g.isConnected) g.style.opacity=1; })); $('#cplt').textContent=v?'Hide field lines':'Show field lines'; }
     $('#cplt').onclick=()=>setFL(!$('#cpfl').innerHTML);
-    function text(){ setTimeout(()=>$('#cpv').animate([{background:'#f9c9c2'},{background:'#fdecea'}],{duration:900}),0); $('#cpv').innerHTML=mode?'Sprinkle <b>iron filings</b> around the magnet and watch what they do.':marks.length<6?`The <b>needle</b> lines up with the <b>magnetic field</b>. Its red end points along the field, from <b>N</b> to <b>S</b>. Drop the compass in at least 6 places.`:
+    function text(){ setTimeout(()=>{ const v=$('#cpv'); if(v&&el.isConnected) v.animate([{background:'#f9c9c2'},{background:'#fdecea'}],{duration:900}); },0); $('#cpv').innerHTML=mode?'Sprinkle <b>iron filings</b> around the magnet and watch what they do.':marks.length<6?`The <b>needle</b> lines up with the <b>magnetic field</b>. Its red end points along the field, from <b>N</b> to <b>S</b>. Drop the compass in at least 6 places.`:
       `You have plotted ${marks.length} points. Press <b>Show field lines</b> to see how your arrows follow them: the field lines go from the <b>north pole</b> to the <b>south pole</b>, and where they are <b>closer together</b>, the field is <b>stronger</b>.`; }
-    function setMode(i){ mode=i; $('#cph').innerHTML=i?'Press <b>Sprinkle iron filings</b>.':'<b>Drag</b> the compass. Each drop leaves an arrow.';
+    function setMode(i){ stopFil(); mode=i; $('#cph').innerHTML=i?'Press <b>Sprinkle iron filings</b>.':'<b>Drag</b> the compass. Each drop leaves an arrow.';
       $('#cpr').textContent='Clear'; $('#cpl').textContent=i?'Sprinkle iron filings':(showLines?'Hide field lines':'Show field lines');
       $('#cpfil').style.display=i?'':'none'; $('#cpfl').style.display=i?'':'none'; $('#cplt').style.display=i?'':'none'; $('#cpstrrow').style.display=i?'none':''; $('#cpmarks').style.display=i?'none':''; paintC(); text(); }
     $('#cpl').onclick=()=>{ if(mode){ sprinkle(); return; } showLines=!showLines; $('#cplines').innerHTML=showLines?lines():''; setMode(0); };
-    $('#cpr').onclick=()=>{ if(mode){ fil=[]; drawFil(0); setFL(false); text(); return; } marks.length=0; marksDraw(); text(); };
+    $('#cpr').onclick=()=>{ if(mode){ stopFil(); fil=[]; drawFil(0); setFL(false); text(); return; } marks.length=0; marksDraw(); text(); };
     K.choices($('#cpm'),['Plotting compass','Iron filings'],setMode,0);
     readout(cx,cy); nudge();
     K.cue(()=>$('#cpc g'),{watch:$('#cpsvg'),host:el,to:{dx:130,dy:60}});
@@ -283,10 +284,9 @@ window.MagnetWidgets = (function(){
       draw(st); const busy=st.pressed||st.a>0||st.dir!==0||performance.now()-st.ringT<800;
       if(busy&&el.isConnected) raf=requestAnimationFrame(tick); else raf=0; }
     const go=()=>{ if(!raf){ last=0; raf=requestAnimationFrame(tick); } };
-    st.down=e=>{ e&&e.preventDefault(); st.pressed=true; if(st.dir<=0&&st.a<.15) st.dir=1; go(); };
-    st.up=()=>{ if(!st.pressed) return; st.pressed=false; go(); };
+    st.down=e=>{ e&&e.preventDefault(); if(!st.pressed){ document.addEventListener('pointerup',st.up); document.addEventListener('pointercancel',st.up); } st.pressed=true; if(st.dir<=0&&st.a<.15) st.dir=1; go(); };
+    st.up=()=>{ document.removeEventListener?.('pointerup',st.up); document.removeEventListener?.('pointercancel',st.up); if(!st.pressed) return; st.pressed=false; if(el.isConnected!==false) go(); };
     st.idle=()=>!raf;
-    document.addEventListener('pointerup',st.up); document.addEventListener('pointercancel',st.up);
     return st;
   }
   function bellLabel(el,U){
@@ -343,10 +343,9 @@ window.MagnetWidgets = (function(){
       frame(); const busy=pressed||a>0||dir!==0||performance.now()-ringT<800;
       if(busy&&el.isConnected) raf=requestAnimationFrame(tick); else raf=0; }
     const go=()=>{ if(!raf){ last=0; raf=requestAnimationFrame(tick); } };
-    const down=e=>{ e.preventDefault(); pressed=true; if(dir<=0&&a<.15) dir=1; go(); };
-    const up=()=>{ if(!pressed) return; pressed=false; go(); };
+    const down=e=>{ e.preventDefault(); if(!pressed){ document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up); } pressed=true; if(dir<=0&&a<.15) dir=1; go(); };
+    const up=()=>{ document.removeEventListener?.('pointerup',up); document.removeEventListener?.('pointercancel',up); if(!pressed) return; pressed=false; if(el.isConnected!==false) go(); };
     $('#bstage').addEventListener('pointerdown',e=>{ if(e.target.closest('#bpush')) down(e); });
-    document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up);
     $('#bsnd').onchange=e=>{ sound=e.target.checked; };
     K.ranges(el,([v])=>{ speed=v/10; if(!raf) frame(); });
     frame();
@@ -428,7 +427,7 @@ window.MagnetWidgets = (function(){
     function animate(){ if(!breakerStage.isConnected) return; const tC=tripped?8:I/TRIP*2.5, tA=tripped?14:0; catchA+=(tC-catchA)*.25; armA+=(tA-armA)*.3; if(spark) spark--; draw();
       if((Math.abs(tC-catchA)>.05||Math.abs(tA-armA)>.05||spark)&&el.isConnected) raf=requestAnimationFrame(animate); else raf=0; }
     const go=()=>{ if(!raf) raf=requestAnimationFrame(animate); };
-    let timer=0; const check=()=>{ clearTimeout(timer); if(I>=TRIP&&!tripped) timer=setTimeout(()=>{ tripped=true; spark=10; go(); },450); };
+    let timer=0; const check=()=>{ clearTimeout(timer); if(I>=TRIP&&!tripped) timer=setTimeout(()=>{ if(el.isConnected===false) return; tripped=true; spark=10; go(); },450); };
     function reset(){ if(!tripped) return; tripped=false; go(); check(); }
     K.ranges(el,([v])=>{ I=v; go(); check(); });
     $('#cbf').onclick=()=>{ const r=el.querySelector('.kit-range input'); r.value=9; r.dispatchEvent(new Event('input')); };
